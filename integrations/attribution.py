@@ -71,6 +71,11 @@ def bounds(items, sources):
     return items
 
 
+def same_scope(candidate, settings, prior):
+    return (all(candidate[k] == prior["metric"][k] for k in ("name", "scope", "direction"))
+            and settings == premise_key(prior["assumptions"]))
+
+
 def compare(check, priors, *, post_run=False):
     """Conservative same-scope dominance test. It can withhold credit, never establish priority."""
     result = {"phase": "post_run" if post_run else "investigation", "priority": "unestablished"}
@@ -86,12 +91,7 @@ def compare(check, priors, *, post_run=False):
         return dict(result, relation="uncertain_premises")
     if not metric(candidate):
         return dict(result, relation="no_numeric_metric")
-    comparable = []
-    for prior in priors:
-        baseline = prior["metric"]
-        if (all(candidate[k] == baseline[k] for k in ("name", "scope", "direction"))
-                and scope == premise_key(prior["assumptions"])):
-            comparable.append(prior)
+    comparable = [prior for prior in priors if same_scope(candidate, scope, prior)]
     if not comparable:
         return dict(result, relation="no_matching_baseline")
     # A refreshed copy of an equally strong source can clear a stale reading.
@@ -116,13 +116,23 @@ def compare(check, priors, *, post_run=False):
                 baseline=best, signed_gain=str(gain))
 
 
-def applies(check, comparison):
+def applies(check, report):
     """A repeated sentence can describe two incompatible experiments."""
+    comparison = report.get("comparison")
+    if not comparison:
+        return True
     settings = check.get("assumptions", [])
     if check.get("status") == "conditional" and not settings:
         return False
     expected = premise_key(settings)
-    return expected is not None and expected == premise_key(comparison.get("assumptions", []))
+    if expected is None or expected != premise_key(comparison.get("assumptions", [])):
+        return False
+    # The same passage can describe multiple experiments. Keep their numeric
+    # bounds but withhold an ambiguous interpretation of the passage.
+    linked = [p for p in report.get("prior_bounds", [])
+              if p["source"] == comparison["source"] and p["locator"] == comparison["locator"]]
+    candidate = check.get("progress_metric")
+    return not linked or (metric(candidate) and all(same_scope(candidate, expected, p) for p in linked))
 
 
 def assessments(state):
@@ -155,7 +165,7 @@ def for_finding(state, check, attempt, *, reports=None):
     priors, indexed, pending = reports if reports is not None else assessments(state)
     claim = check.get("verified_claim")
     reviews = indexed.get(claim, []) if isinstance(claim, str) else []
-    reviews = [r for r in reviews if "comparison" not in r or applies(check, r["comparison"])]
+    reviews = [r for r in reviews if applies(check, r)]
     if not priors and not reviews:
         return None
     if user_context.affects(state, attempt):
@@ -259,7 +269,7 @@ def post_run(trace, value, *others):
         for item in report.get("prior_bounds", []):
             priors.append(dict(item, assessment=i) if multiple else item)
         if "comparison" in report:
-            reviews.setdefault(report["candidate"], []).append((i, report["comparison"]))
+            reviews.setdefault(report["candidate"], []).append((i, report))
 
     for row in trace["findings"]:
         if row["state"] != "current":
@@ -269,7 +279,7 @@ def post_run(trace, value, *others):
         if outcome["relation"] == "candidate_improvement":
             outcome["relation"] = "weaker_reference"
         readings = reviews.get(row["statement"], []) if isinstance(row["statement"], str) else []
-        matches = [dict(assessment=i, relation=m["relation"]) for i, m in readings if applies(row, m)]
+        matches = [dict(assessment=i, relation=r["comparison"]["relation"]) for i, r in readings if applies(row, r)]
         if matches:
             if multiple:
                 outcome["comparisons"] = matches

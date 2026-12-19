@@ -90,6 +90,19 @@ class History(unittest.TestCase):
         self.assertFalse((self.root / "stale.zip").exists())
         self.assertEqual(json.loads(record.read_bytes()), self.state)
 
+    def test_old_inference_missing_a_conditional_detail_needs_retest(self):
+        self.add("red")
+        source, = self.state["history"]
+        source["check"].update(status="conditional", assumptions=["Calibrated"], detail="Below 20 C.")
+        self.add("blue", 1)
+        child = self.state["history"][1]["check"]
+        child.update(status="conditional", assumptions=["Calibrated"])
+        response = source["response"]
+        old = [response["request_id"], response["certificate"], xfactor.scientific_fields(source["check"])]
+        child["dependency_sha256"]["1"] = lineage.digest(old)
+        self.assertEqual(lineage.impact(self.state)["counts"], {"current": 1, "blocked": 1})
+        self.assertEqual(xfactor.attempt_receipt(self.state, 2)["evidence_status"], "stale")
+
     def test_invalid_path_does_not_taint_a_sibling_or_another_ledger(self):
         self.add("red")
         self.add("blue")

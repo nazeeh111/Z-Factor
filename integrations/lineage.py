@@ -47,7 +47,12 @@ def digest(value):
 def claim_digest(response, check):
     """A stable link from a dependent verdict to a version of a supporting attempt."""
     import xfactor
-    return digest([response["request_id"], response["certificate"], xfactor.scientific_fields(check)])
+    link = [response["request_id"], response["certificate"], xfactor.scientific_fields(check)]
+    if check["status"] == "conditional":
+        # Older dependent checks never received this part of the premise.
+        # Retest those inferences once, leaving the original receipts intact.
+        link.append("premises.detail")
+    return digest(link)
 
 
 def _parents(config, response, before):
@@ -226,6 +231,10 @@ def rows(state, *, project=True, snapshots=None, attempt=None):
                    statement=check.get("verified_claim"), assumptions=check.get("assumptions", []),
                    sources=reply.get("sources", []), evidence_sha256=check.get("evidence_sha256", {}),
                    certificate_sha256=digest(reply["certificate"]))
+        if check["status"] == "conditional":
+            row["detail"] = check["detail"]
+            if not observations.usable_premises(check.get("assumptions")):
+                row["assumptions_unrecorded"] = True
         if locator and "recheck" in locator:
             row["recheck"] = locator["recheck"]
         if "request_id" in reply and check.get("verified_claim"):
@@ -414,5 +423,10 @@ def premises(state, dependencies, snapshots=None):
     import xfactor
     lookup = xfactor.attempt_checks(state, snapshots)
     fields = ("status", "verified_claim", "assumptions", "verifier_scope")
-    return {key: {f: check[f] for f in fields if f in check}
-            for key in dependencies for check, _ in [lookup(int(key))]}
+    result = {}
+    for key in dependencies:
+        check, _ = lookup(int(key))
+        result[key] = {f: check[f] for f in fields if f in check}
+        if check["status"] == "conditional":
+            result[key]["detail"] = check["detail"]
+    return result

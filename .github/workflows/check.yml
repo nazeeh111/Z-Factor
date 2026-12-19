@@ -573,6 +573,10 @@ jobs:
           C="$D/components"
           python3 -IBS "$C/experiment.py" --help
           python3 -IBS "$C/replay.py" --test
+          python3 -IBS "$C/replay.py" > "$RUNNER_TEMP/components.json"
+          cmp "$RUNNER_TEMP/components.json" "$C/results.json"
+          python3 -IBS "$C/crosscheck.py"
+          python3 -IBS "$D/operations.py" --components
           python3 -IBS "$C/test_deadline.py"
           python3 -IBS "$C/test_oracle.py"
           python3 -IBS "$C/controls.py" | cmp - "$C/examples.jsonl"

@@ -23,6 +23,19 @@ In a separate sensitivity calculation, suppose similar new case blocks were inde
 
 The corrected release reached the first hit sooner in 5 pairs and later in 19. It closed sooner in 2 and used less CPU in 1. The opening accounted for 1.55 of the 1.64 extra CPU seconds per attempt. All 24 paired CPU comparisons of the opening favored native use. Mean first-hit differences ranged from −23.13 to +41.77 seconds across cases. These are descriptive comparisons.
 
+### How does the apparent ranking change during a run?
+
+The four- and twelve-minute observations were registered. The first three whole minutes below are a **post-run sensitivity analysis**. Participants had been given twelve minutes. We checked that none of their first successes was subsequently lost. These are progress curves for the original windows. Announcing a different deadline could change the work.
+
+| Workflow | 60 s | 120 s | 180 s | 240 s | Mean child CPU to first hit (s) |
+|---|---:|---:|---:|---:|---:|
+| Native | 11 | 17 | 24 | 24 | 1.0526 |
+| Previous release | 5 | 16 | 23 | 24 | 2.4018 |
+| Corrected release | 2 | 19 | 22 | 24 | 2.3431 |
+| AutoResearch | 0 | 15 | 22 | 24 | 1.2286 |
+
+Quoting just the two-minute observation would make the corrected release look best. Native was ahead at one and three minutes and used less CPU through the first verified save. The [reporting script](report.py) reconstructs every column.
+
 ### Reliability and effort
 
 | Workflow | Commands | Failed | Refresh CPU (s) | Refresh wall (s) | Setup CPU (s) | Setup wall (s) | Instruction tokens |

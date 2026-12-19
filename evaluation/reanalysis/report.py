@@ -111,9 +111,34 @@ def sensitivities(lock, records):
               round(mean(v[2] for k,v in methods.items() if k[2] == arm), 3))
 
 
+def timing_curve(lock, records):
+    """Post-run timing sensitivity at every whole minute through the original early cutoff."""
+    from scoring import grade, require
+    from freeze import EARLY
+
+    times = {arm: [] for arm in ("native", "prior", "current", "auto")}
+    for slot, record in zip(lock["allocation"], records, strict=True):
+        target = lock["cases"][slot["case"]]["expected"]
+        hit = None
+        for frame in record["snapshots"]:
+            passed = grade(target, frame)["success"]
+            require(hit is None or passed, "First and latest scores diverge")
+            if passed and hit is None:
+                cpu = sum(e.get("cpu", 0) for e in record["events"][:frame["events"]])
+                hit = (frame["elapsed"], cpu)
+        require(hit is not None, "Recalculate the sensitivity with censoring")
+        require(hit[0] == decode(target, record)["first"], "First success moved")
+        times[slot["arm"]].append(hit)
+    print("Post-run counts by elapsed minute, and mean CPU through the first verified save")
+    for arm, hits in times.items():
+        counts = [sum(s <= t for s, _ in hits) for t in range(60, EARLY+1, 60)]
+        print(arm, *counts, round(mean(c for _, c in hits), 4))
+
+
 if __name__ == "__main__":
     frozen = released()
     validate_series(*frozen)
     display(analyze(*frozen), diagnostic(*frozen))
     resources(*frozen)
     sensitivities(*frozen)
+    timing_curve(*frozen)

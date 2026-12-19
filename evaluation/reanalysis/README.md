@@ -78,6 +78,10 @@ python3 -IBS evaluation/reanalysis/archive.py
 
 The [first solver](cases.py) enumerates replacements. The [second implementation](reader.py) uses a [separate method for each objective](READER.md) and searches ranked bitsets for the best legal repair. The controls compare every answer field and challenge the grader with wrong designs, borrowed optima and malformed submissions. The [historical audit](audit.md) rechecks a different set of 32 previous investigations. No prior result enters this trial count.
 
+## A public design where reserve choice matters
+
+For the twelve-change tree example [two failures require seven standby options](seven.md) to guarantee 600 spanning trees. Naming three in advance drops the best guarantee to 591. Run `python3 -IBS evaluation/reanalysis/seven.py` for an independent enumeration using only the 14 eligible rows. This consequence of the [harder task](components/question.md) was worked out during review, outside the agent trials.
+
 ## When did rechecking pay?
 
 The separate [scripted comparison](refresh/protocol.md) executed 32 updates on six public designs in four rotating orders. Every method produced the same six independently checked results in each block. No models ran. Median CPU seconds were as follows.
@@ -91,14 +95,17 @@ Against direct recomputation, selective retest saved CPU in every one-change blo
 
 The [log](refresh/timings.jsonl) includes setup and four blocks per load. Baseline cache creation cost 0.99 CPU seconds, registration cost 2.02, and independent calculation of both sets of targets cost 11.87. Timing included both controller and waited-for child CPU. The protocol described a child-only measurement and a separate directory per checker. Each checker actually read one case in a directory containing all six inputs and earlier records. Revised targets remained with the controller. No filesystem restriction prevented access to earlier answers. Wall times varied under contention. With four changes, selective retest finished earlier in three blocks even though its median elapsed time across blocks was higher.
 
+The first controller logged expected digests and comparison outcomes. An independent review reconstructed every target and found four ways a changed copy of the log could pass its original summary check. Malformed replies could also fail before a row was saved. No such discrepancy was found among the 35 recorded rows. We preserved the original file, added [regression tests](refresh/test_log.py) and [ran all blocks again](refresh/repeated.jsonl) with the observed output digests retained. All 32 new comparisons agreed with their targets. The median paired CPU saving against recomputation was 0.365 seconds for one change and a loss of 0.455 for four. This is a rerun of the same inputs after review.
+
 ```sh
 python3 -IBS evaluation/reanalysis/refresh/paired.py
+python3 -IBS evaluation/reanalysis/refresh/paired.py evaluation/reanalysis/refresh/repeated.jsonl
 python3 -IBS evaluation/reanalysis/refresh/compare.py new-timings.jsonl
 ```
 
-The first command rebuilds target hashes and compares saved times. The second times a new run in a fresh file from a full Git checkout. The agents' much cheaper median-reading task has a different cost model. [The declared sensitivity calculation](audit.md#additional-diagnostics-declared-before-participant-assignment) puts the warm break-even cost of additional work at 0.065 CPU seconds per record for four edits and 0.367 for twelve. Charging registration to one update raises those estimates to 0.254 and 0.809. These are estimates, separate from observed costs.
+The first two commands rebuild target hashes and compare saved times. The last times a new run in a fresh file from a full Git checkout. The agents' much cheaper median-reading task has a different cost model. [The declared sensitivity calculation](audit.md#additional-diagnostics-declared-before-participant-assignment) puts the warm break-even cost of additional work at 0.065 CPU seconds per record for four edits and 0.367 for twelve. Charging registration to one update raises those estimates to 0.254 and 0.809. These are estimates, separate from observed costs.
 
-### Open an unsealed example
+## Open an unsealed example
 
 This creates a fresh desk for an optical design and populates its earlier measurement run. Choose an empty parent and run the commands from the repository root. The registered methods require Git history through the pinned releases.
 

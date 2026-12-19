@@ -44,14 +44,15 @@ def selection(run, state, attempt, claim, snapshots):
         response, check = owner["response"], owner["check"]
         ref = {"role": "supplementary", "attempt": attempt, "claim_receipt": claim}
     else:
-        timeline = xfactor.check_timeline(state, attempt)
-        check, owner = xfactor.attempt_checks(state)(attempt)
-        if owner is not state or check is not timeline[-1][1]:
+        entry = xfactor.attempt_entry(state, attempt)
+        check, owner, locator = xfactor.attempt_checks(state, snapshots)(attempt, locate=True)
+        if owner is not state or locator is None:
             raise ValueError("Recheck this submission under the current configuration before exporting.")
-        response = state["history"][attempt - 1]["response"]
-        ref = dict(timeline[-1][0], role="primary")
+        response = entry["response"]
+        ref = dict(locator, role="primary")
         if "recheck" in ref:
-            ref["original_assessment"] = {"status": timeline[0][1]["status"], "scope": scope_of(timeline[0][1])}
+            original = entry["check"]
+            ref["original_assessment"] = {"status": original["status"], "scope": scope_of(original)}
     if user_context.affects(state, attempt):
         raise ValueError(user_context.PENDING_REVIEW)
     if not manuscript.checker_statement(check) or response.get("certificate") is None:
@@ -70,7 +71,7 @@ def selection(run, state, attempt, claim, snapshots):
     request = dict(objective=state["objective"], response={k: response[k] for k in ("request_id", "certificate")})
     if check.get("dependency_sha256"):
         request["response"]["depends_on"] = response["depends_on"]
-        request["premises"] = xfactor.lineage.premises(state, check["dependency_sha256"])
+        request["premises"] = xfactor.lineage.premises(state, check["dependency_sha256"], snapshots)
     return owner, check, ref, request, receipt
 
 

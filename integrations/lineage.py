@@ -409,10 +409,10 @@ def require_conditions(check, inputs):
                 "Carry the assumptions in a conditional verdict or establish the claim independently.")
 
 
-def premises(state, dependencies):
+def premises(state, dependencies, snapshots=None):
     """Give the trusted checker the exact statements it may use, never the proposer's prose."""
     import xfactor
-    lookup = xfactor.attempt_checks(state)
+    lookup = xfactor.attempt_checks(state, snapshots)
     fields = ("status", "verified_claim", "assumptions", "verifier_scope")
     return {key: {f: check[f] for f in fields if f in check}
             for key in dependencies for check, _ in [lookup(int(key))]}

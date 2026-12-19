@@ -869,11 +869,15 @@ def scientific_fields(check):
     return fields
 
 
-def check_timeline(state, attempt):
-    """Saved assessments of one submitted candidate, in the order they were recorded."""
+def attempt_entry(state, attempt):
     if type(attempt) is not int or not 1 <= attempt <= len(state["history"]):
         raise ValueError("Choose an existing research attempt.")
-    records = [({"attempt": attempt}, state["history"][attempt - 1]["check"])]
+    return state["history"][attempt - 1]
+
+
+def check_timeline(state, attempt):
+    """Saved assessments of one submitted candidate, in the order they were recorded."""
+    records = [({"attempt": attempt}, attempt_entry(state, attempt)["check"])]
     for number, record in enumerate(state.get("rechecks", []), 1):
         if record["attempt"] == attempt:
             records.append(({"attempt": attempt, "recheck": number}, record["check"]))
@@ -937,9 +941,7 @@ def effective_attempt_check(state, attempt, saved, owner, snapshots=None):
 
 
 def attempt_receipt(state, attempt, snapshots=None):
-    if type(attempt) is not int or not 1 <= attempt <= len(state["history"]):
-        raise ValueError("Choose an existing research attempt.")
-    response = state["history"][attempt - 1]["response"]
+    response = attempt_entry(state, attempt)["response"]
     if response.get("certificate") is None:
         raise ValueError("No submitted certificate at that attempt.")
     check, owner, locator = attempt_checks(state, snapshots)(attempt, locate=True)

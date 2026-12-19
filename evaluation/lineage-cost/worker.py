@@ -11,6 +11,8 @@ from unittest.mock import patch
 
 
 def make(root, length, *, chain=True):
+    from integrations import lineage
+
     # Independent, small certificates. Eagerly compute their version links
     # once so identical, immutable states can be handed to both readers.
     code = "raise RuntimeError('the verifier should never be invoked')\n"

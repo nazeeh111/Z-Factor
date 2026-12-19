@@ -568,6 +568,7 @@ jobs:
           python3 -IBS "$D/archive.py"
           python3 -IBS "$D/structural.py"
           C="$D/components"
+          python3 -IBS "$C/experiment.py" --help
           python3 -IBS "$C/replay.py" --test
           python3 -IBS "$C/test_deadline.py"
           python3 -IBS "$C/test_oracle.py"

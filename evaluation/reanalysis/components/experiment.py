@@ -5,7 +5,7 @@ from random import Random
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE), str(HERE.parent)]
 from collect import collect, export
 from freeze import cases, CPU, freeze, read, stage
 from scoring import require

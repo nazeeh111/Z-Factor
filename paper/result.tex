@@ -1,0 +1,47 @@
+\section{All four workflows reached the ceiling}\label{sec:result}
+
+Every investigator reached the joint endpoint within 209 seconds of
+opening. All 96 had a complete answer at both four and twelve minutes.
+The primary estimate was $\widehat\Delta=0$, with no wins or losses
+in 24 matched pairs. All twelve $d_i$ were zero, so $p=1$. This also
+holds within either correction load, on omitting any one objective,
+and against the other two comparators. The design cannot distinguish
+the workflows by closing success.
+
+\begin{figure}[ht]
+\centering
+\input{trajectory}
+\caption{Number of investigators who had saved at least one independently
+verified joint result by elapsed time in seconds, out of 24 in each
+workflow. The dashed line marks the first registered observation.
+Every trajectory stays at 24 through the full twelve-minute deadline.}
+\label{fig:time}
+\end{figure}
+
+\runin{Uncertainty after a perfect score}
+Zero observed differences give little assurance about the next case.
+For a sensitivity calculation, let $p_i$ be the probability that native
+and corrected workflows disagree on closing success in at least one
+of two repeats of case block $i$. Suppose that the twelve generated
+blocks are independent, allowing probabilities to differ across
+objectives and loads. By the arithmetic--geometric mean inequality,
+\[
+ \Pr(\mathrm{no\ discordant\ block})=\prod_{i=1}^{12}(1-p_i)
+ \ \le\ (1-\bar p)^{12},\qquad
+ \bar p=\tfrac1{12}\sum_i p_i .
+\]
+Inverting at the observed zero gives a one-sided 95\% upper bound
+$1-0.05^{1/12}=0.221$ on average discordance under that assumption.
+Shared service and scheduling conditions can induce dependence. This
+post-run sensitivity calculation concerns the same task mixture and
+does not establish equivalence.
+
+\runin{When an interim lead reverses}
+Reading Figure~\ref{fig:time} at every whole minute before the
+registered observation gives a cautionary example. Native use led
+the corrected release 11 to 2 at one minute, trailed 17 to 19 at two
+and led 24 to 22 at three. These times were examined after the trial.
+The trajectories reflect an announced twelve-minute budget. A shorter
+deadline could have changed behavior. None of the first successes
+was lost. Of 487 saves, 120 contained only a design and 367 matched
+the full target.

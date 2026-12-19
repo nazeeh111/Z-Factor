@@ -1,0 +1,38 @@
+\section{What should a research harness improve?}
+
+A corrected calibration file poses two questions. Which claims in an
+existing analysis still hold? Can the investigator use the corrected
+evidence to establish something that the earlier analysis left open?
+A tool that saves the cost of rereading files may help with the first
+question while leaving less time for the second. We measure the two
+outcomes separately and require both for a successful follow-up.
+
+Cost-aware evaluation matters because a more elaborate agent can consume
+more resources for the same answer~\cite{cost}. RE-Bench varies time
+budgets for research engineering~\cite{rebench}. CORE-Bench asks agents
+to reproduce computational results~\cite{core}, and PaperBench tests the
+reconstruction of research from papers~\cite{paperbench}. For open
+follow-ups, Kim et al.\ report that 114 of 135 submitted manuscripts
+failed an integrity check~\cite{unknown}. The distinction between a
+reported result and evidence that actually supports it motivates our
+choice of a smaller scientific endpoint with an exact answer.
+
+An agent can predict well and miss the mechanism that explains its
+predictions~\cite{eureka}. A final experimental round can also lose
+evidence that an earlier round established~\cite{audit}. These are reasons
+to record both the first answer that survives checking and the answer
+left at the deadline. We measure a particular step in an investigation,
+the transition from a known result to a new calculation under changed
+conditions. We make no inference about performance with unrestricted
+tools or human guidance~\cite{wild}.
+
+We study a research harness that records claims, their declared
+prerequisites, the inputs to a trusted checker and its verdict. A change
+can invalidate downstream work. Selective retesting resembles an
+incremental build~\cite{build}, with an additional scientific constraint.
+A measurement can remain numerically identical while its domain of
+validity changes. For instance, a power reading certified below
+$20^\circ\mathrm{C}$ may imply an energy estimate at
+$15^\circ\mathrm{C}$. A correction lowering the operating limit to
+$10^\circ\mathrm{C}$ withdraws that inference even when the measured
+wattage stays fixed.

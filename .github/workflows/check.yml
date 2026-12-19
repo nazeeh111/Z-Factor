@@ -544,6 +544,20 @@ jobs:
           sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended
           command -v pdflatex
           python3 -B -S -m unittest discover -s tests -p test_paper.py -v
+      - name: Regenerate the research comparison and compile the complete TeX delivery
+        run: |
+          python3 -IBS paper/derived.py
+          python3 -IBS integrations/paper.py paper/main.tex --engine pdflatex --out "$RUNNER_TEMP/reanalysis-paper"
+          python3 -IBS - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import os
+          expected = {p.name: p.read_bytes() for p in Path("paper").glob("*.tex")}
+          for path in (Path("paper/source.zip"), Path(os.environ["RUNNER_TEMP"])/"reanalysis-paper/source.zip"):
+              with ZipFile(path) as z:
+                  assert sorted(z.namelist()) == sorted(expected), path
+                  assert all(z.read(k) == data for k, data in expected.items()), path
+          PY
       - name: Reproduce the scheduling paper and rebuild its complete archive
         run: python3 -B -S evaluation/release-field/paper/package.py --out "$RUNNER_TEMP/ta32-paper"
   verification:

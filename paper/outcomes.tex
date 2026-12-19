@@ -1,0 +1,53 @@
+\subsection{Results under advance commitment}
+
+All 48 participants finished within the deadline with complete
+answers. The average saving from displaying instructions was
+$-3.28$ seconds. Four cases favored display and eight favored
+omission (Table~\ref{tab:case}). Of 4,096 sign changes, 2,090 were
+at least as extreme as observed ($p=0.5103$). Omitting flow, optics
+or trees gave $-6.05$, $-1.14$ and $-2.63$ seconds, respectively.
+The point estimate contradicts the prediction. The experiment leaves
+considerable uncertainty about both size and direction.
+
+\begin{table}[ht]
+\centering\small
+\caption{Seconds to first verified answer. Each label gives the objective,
+number of edits and draw. Non-hits cost 240 seconds. Bars show the
+mean saving from displaying the instructions on a common scale. Right
+indicates faster and left slower. Calculations use microsecond precision.}
+\label{tab:case}
+\setlength{\unitlength}{1pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrc@{}}
+\toprule
+Case & $D$ & $DS$ & $R$ & $RS$ & $b_i$ & Display effect\\
+\midrule
+\CaseRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Twelve investigations per condition. Hit counts sessions with
+any verified save. Joint and full use the final eligible save.
+Closed counts confirmed finishes. Errors count unsuccessful commands.
+Wait is mean capped time to first hit, CPU is total charged child CPU
+and cost is elapsed time per joint result. All times are in seconds.}
+\label{tab:factor}
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Cell & Hit & Joint & Full & Closed & Errors & Wait & CPU & Cost\\
+\midrule
+\ComponentRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The mean wait was 104.61 seconds under retest and 113.36 under
+direct refresh. Retest consumed 2.09 child CPU seconds per assignment
+versus 0.97 for direct refresh. Retest itself took 24.89 elapsed seconds
+versus 3.05. The shorter overall wait came from the remaining part
+of the session. Display saved 2.77 seconds under direct refresh and
+cost 9.32 under retest, an interaction of $-12.09$ seconds. These
+are descriptive comparisons on a shared host. The median start
+spread was 93.37 seconds and median four-way overlap was 46.00 seconds.

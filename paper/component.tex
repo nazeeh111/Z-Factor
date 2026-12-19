@@ -1,0 +1,66 @@
+\subsection{Separating the opening operation from the instructions}
+
+The first comparison changed both the instructions and the way in
+which measurements were refreshed. We randomized these components
+separately on new inputs. Every investigator had the same tools.
+
+\runin{Assignment}
+We froze the question, budget, design, scoring rule and contrast before a
+new draw of twelve cases, with the same two per objective and correction
+load. We assigned one fresh session per cell in each quartet, giving 48
+additional sessions. Each received the same corrected engine, original
+ledger and public evaluator. All worked under an announced limit of 240
+elapsed and 45 child CPU seconds. We randomized the order within each
+quartet. The primary event again required correct reconciliation and a
+verified optimum, now with a nine-ID witness naming both the initial
+design and its three standbys. Completeness also required the first
+maximizing witness in lexicographic order, the count of all maximizing
+pairs and the fifteen ordered payoffs.
+
+The opening either recalculated all limits directly ($D$) or retested
+affected measurements on the ledger ($R$). Both produced identical
+initial designs and limit vectors in rehearsal. Retesting also updated
+the ledger. We independently varied whether the opening message
+included the release's short research instructions (suffix $S$).
+These recommend checking prior implications, saving early witnesses
+and testing likely errors. The text remained available on disk in
+all conditions. This measures its display, including its length, and
+cannot tell us who chose to follow it.
+
+\runin{Prespecified comparison}
+We predicted that showing the instructions would reduce time to the
+first verified answer. Let $T_{ia}$ be this time in seconds capped at
+240 for any non-hit. Per case the estimated saving is
+\[
+ b_i=\tfrac12\big[(T_{iD}-T_{iDS})+(T_{iR}-T_{iRS})\big].
+\]
+We test the average over twelve cases with the same two-sided
+sign enumeration as before, now swapping display labels jointly for
+both openings within each case. Under the sharp null of no display
+effect, this conditions on the opening assignments and assumes
+exchangeable labels and no interference. We report the opening contrast
+and the difference of the two display savings descriptively. Each
+experiment has its own 5\% reference threshold. We make no pooled or
+family-wide claim. Changing both the task and the deadline precludes
+estimating a deadline effect by comparing the experiments.
+
+
+\runin{Handling a timeout}
+A command could begin inside the window and finish outside it. Its
+answer then earned no credit. We retained the last eligible earlier
+save. Before assignment, a synthetic test showed that deleting an
+intermediate failed answer from a timed-out record could falsely
+restore a previous success. The final validator therefore requires
+a record for each completed, eligible command. For copies that finish
+late, it retains only timing and position. A test placing the same
+correct answer one microsecond before, exactly at and one microsecond
+after 240 seconds accepts only the first two copies.
+
+\runin{Overheads}
+The 48 desks cost 6.39 CPU and 57.41 elapsed seconds to prepare,
+in addition to 34.14 CPU and 398.20 elapsed seconds for registering
+twelve earlier studies. Display added 141 prescribed tokens per
+assignment. The first grading process stopped after five cases
+without writing a result file. Regrading the same submissions took
+17.89 CPU and 277.08 elapsed seconds. CPU used by the interrupted
+pass is unknown. No investigator was rerun.

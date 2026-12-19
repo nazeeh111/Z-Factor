@@ -1,0 +1,66 @@
+\section{A follow-up problem with an exact answer}\label{sec:problem}
+
+A lab has 18 optional items. The median of five readings must reach a
+setting of 100 for an item to qualify. An earlier investigator supplied the
+best feasible six-item design for nominal performance, before recalibration.
+The agent receives that record and the new readings. It must establish
+what remains true and answer a new question. If two selected items fail,
+which initial choice guarantees the best performance after repair?
+
+Let $E$ contain the 14 currently eligible items. Write $c(S)$ for total cost
+and $\mathcal F=\{S\subset E: |S|=6,\ c(S)\le29\}$. For the nominal
+objective $f$, define the best response to losing a pair $L\subset S$ by
+\begin{equation}
+r(S,L)=
+\max_{\substack{P\subseteq E\setminus S,\ |P|=2\\
+                 (S\setminus L)\cup P\in\mathcal F}}
+       f\big((S\setminus L)\cup P\big),
+\label{eq:repair}
+\end{equation}
+with zero for an empty choice. Lost items incur no cost. The performance
+guarantee and its optimum are
+\begin{equation}
+g(S)=\min\left\{f(S),\ \min_{L\in\binom S2} r(S,L)\right\},
+\qquad
+G=\max_{S\in\mathcal F}g(S).
+\label{eq:guarantee}
+\end{equation}
+This is a finite instance of recoverable robustness~\cite{recovery}.
+The order of decisions matters. The two replacements may depend on the
+loss. A failure can also force an improvement over a poorly chosen initial
+design, so dropping $f(S)$ can overstate its guarantee.
+
+\begin{table}[ht]
+\centering\small
+\caption{Three objectives and two routes to each exact value. Both
+implementations use integer arithmetic.}
+\label{tab:objectives}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l>{\raggedright\arraybackslash}p{.366\linewidth}>{\raggedright\arraybackslash}p{.364\linewidth}@{}}
+\toprule
+Family & Nominal value $f(S)$ & Independent computations\\
+\midrule
+Trees & Spanning trees of an eight-vertex path with six extra edges
+      & Laplacian cofactor versus edge subsets and path-edge contraction\\[4pt]
+Optics & $\det(X^\top X)$ for six response rows $(1,a,b,c)$, including an unknown offset
+       & Fraction-free elimination versus a sum of squared four-row minors\\[4pt]
+Flow & Sum of maximum flows for two terminal pairs, each with fresh capacities
+     & Enumeration of all separating cuts versus shortest augmenting paths\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The tasks share a small search space. There are at most
+$\binom{14}{6}=3{,}003$ designs and 28 replacement pairs for each of
+15 possible losses. One checker enumerates repairs directly. A second,
+written independently from the task description, ranks feasible designs
+by nominal value. It intersects membership bitsets for the four survivors,
+excludes both lost IDs and reads the first remaining design. Each such
+design contains precisely two eligible outsiders, so this implements
+equation~\eqref{eq:repair}. Both checks also include the no-loss case.
+
+
+All four workflows received the same raw data, earlier nominal witness,
+original and refreshed limits, and public nominal evaluator. A proposal
+check returned a lower bound for a chosen repair plan, by default using
+the two cheapest eligible outsiders. No tool revealed the optimum.
+Investigators could use any method within the shared access limits.

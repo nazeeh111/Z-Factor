@@ -6,6 +6,8 @@ Z Factor was called X Factor in the early trials. We keep the names, evidence an
 python3 -IBS evaluation/reanalysis/report.py
 ```
 
+[Read the paper](../paper/paper.pdf) · [Source bundle](../paper/source.zip) · [Follow-up on three standby options](reanalysis/components/README.md)
+
 ## Current evidence
 
 | Question | How to check it |

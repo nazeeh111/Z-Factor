@@ -1,10 +1,12 @@
 # <img src="docs/media/masthead.svg" width="960" alt="Z Factor">
 
-**Z Factor is a research harness for coding agents.** Bring an open question and use your own model and tools. Keep the evidence, failed attempts, and remaining budget in a local run. When an input changes, recheck the conclusions that depended on it.
+**Z Factor is a research harness for coding agents.** Start with a paper, an open question or an interrupted experiment. Keep claims, assumptions, failed attempts and runnable checks together in a local project. When an input changes, trace the conclusions that relied on it and recheck them.
+
+[Read the paper](paper/paper.pdf) · [LaTeX source](paper/source.zip) · [Replay the comparison](evaluation/reanalysis/README.md#reproduce-the-comparison) · [Command reference](CLI.md)
 
 ## Start in your project
 
-Open your project in a coding agent that can read files and run commands, such as Codex, OpenCode or Claude Code. Paste this into the chat.
+Open a project in Codex, OpenCode, Claude Code or another agent that can read local files and run commands. Paste this into the chat.
 
 ```text
 Install Z Factor in this project from https://github.com/nazeeh111/Z-Factor.
@@ -15,17 +17,58 @@ Attach a paper and ask, “Can you reproduce Figure 2 from the parameters in the
 
 [Project setup](docs/connect.md#set-up-z-factor-in-a-project) · [Resume from notes](docs/connect.md#continue-work-already-in-progress) · [Connect a model command](docs/connect.md#run-a-model-command)
 
-For a quick offline check, [replay a proof](#replay-a-checked-result) in two rounds or [reproduce the five-level thermal result](evaluation/frontiers/thermal-limits/README.md#reproduce).
-
 ## What has been checked?
 
-We tested the framework under its earlier name, X Factor. In [32 timed investigations](evaluation/frontiers/limits/README.md), two readers per field checked progress at 15 and 45 minutes. Native use and AutoResearch reached a verified milestone in 6 of 6 assignments each. Both X Factor versions and the shorter skill reached 5 of 6 each. MathRSI reached 2 of 2 on mathematics alone. There were only two repeats per question. Most investigators worked directly, so this tests the workflows offered to the model. [All trials and costs](evaluation/frontiers/limits/results.md) · [Why the skill is shorter](evaluation/skill-transfer/README.md)
+[**When does a research harness help after the evidence changes?**](paper/paper.pdf) · Nazeeh Abdul-Hadi
+
+In [96 assignments on 12 matched cases](evaluation/reanalysis/README.md), agents had to reconcile revised measurements and choose a design that could withstand any two failures. All four workflows solved every case. Native use had the shortest average wait for a verified answer.
+
+| Workflow | Verified by 4 min | Mean first result | Elapsed per success |
+|---|---:|---:|---:|
+| Native | 24/24 | 86.71 s | 138.71 s |
+| Previous release | 24/24 | 96.03 s | 163.79 s |
+| Z Factor | 24/24 | 95.83 s | 168.26 s |
+| AutoResearch | 24/24 | 121.83 s | 191.75 s |
+
+In a [second experiment](evaluation/reanalysis/components/README.md), agents had to name their reserves before learning which items failed. All 48 attempts succeeded. Showing the research instructions added 3.28 seconds on average, with substantial uncertainty (*p* = 0.51). Both experiments used one model service. Neither established a discovery advantage.
+
+**When did reuse pay?** In [scripted updates](evaluation/reanalysis/README.md#when-did-rechecking-pay), selectively rechecking one changed design used less CPU than recomputing all six. Direct recomputation won when four changed. A simple file cache was fastest in both settings.
+
+From a checkout with Python 3.11 or newer, reproduce the comparison and check [why two failures can require seven reserves](evaluation/reanalysis/seven.md).
+
+```sh
+python3 -IBS evaluation/reanalysis/report.py
+python3 -IBS evaluation/reanalysis/seven.py
+```
+
+## Continue after a correction
+
+From a standalone checkout, use the following commands. In an installed project, replace `./research` with `./.z-factor/engine/research`. Replace `RUN` with your run directory. Review the configured verifier and its inputs before running code from someone else's project.
+
+```sh
+./research --progress
+./research --recall RUN --find "sensor offset"
+./research --trace RUN --impact
+./research --retest RUN --claims
+./research --resume RUN
+```
+
+The trace shows which evidence changed and which claims lost support. Retest runs the verifier and returns current claims with their assumptions and sources. To record a change in interpretation, add `--context "…"` when resuming.
+
+[Register inputs and prior bounds](CLI.md#trace-a-claim-and-test-a-correction) · [When literal search helped](evaluation/recall/interference/README.md) · [Compare reuse with a fresh start](evaluation/repair-transfer/README.md)
+
+## Investigations and follow-up proofs
+
+The archive preserves research under the original X Factor name. In [32 timed investigations](evaluation/frontiers/limits/README.md), native use and AutoResearch each reached a verified milestone in 6 of 6 assignments. Both X Factor versions and a shorter skill reached 5 of 6 each. MathRSI reached 2 of 2 in mathematics. Requiring explicit delivery reverses one ranking in [a separate audit](evaluation/reanalysis/audit.md). The original snapshot rule governs the historical result.
+
+<details>
+<summary>Explore the mathematics, physics and engineering results and their limits</summary>
 
 | Research question | Result and limit |
 |---|---|
 | How much must a narrower 343-term admissible tuple change? | [At least 30 entries](evaluation/frontiers/limits/results/math/paper-06/report.md) of the supplied record, assuming the published 342-term catalogue is complete. The [prior-work review](evaluation/frontiers/limits/prior/math/REVIEW.md) explains the weaker bound without that premise. |
 | Can a four-state system reverse its thermal relaxation when every triplet test fails? | [An exact boundary](evaluation/frontiers/limits/results/physics/paper-08/report.md) relates energy span to preparation temperature for strict reversal. A [separate check](evaluation/frontiers/limits/prior/physics/REVIEW.md) covers prescribed margins and corrects a decimal inequality. |
-| How many endpoints can four ports serve in three hops? | Three arguments across the comparison support [41 to 48 vertices](evaluation/frontiers/limits/prior/engineering/REVIEW.md). Whether 42 is attainable remains open. |
+| How many endpoints can four ports serve in three hops? | Three arguments across the comparison support [41 to 48 vertices](evaluation/frontiers/limits/prior/engineering/REVIEW.md). The supplied arguments leave 42 unresolved. |
 
 These are findings across several workflows. Publication priority remains unverified. The [research archive](evaluation/README.md) separates trial results, earlier implications and later work.
 
@@ -37,24 +80,14 @@ These are findings across several workflows. Publication priority remains unveri
 ### Earlier results and follow-up proofs
 
 - **Paths in a 9-cube.** The best timed proof improved 255 to 250. A [prior table already implies 247](evaluation/prior-credit/README.md), so this earned no discovery credit. [Lean checks the 247 deduction and a later 244 argument](evaluation/frontiers/face-limits/README.md). Two later searches support **at most 219 edges** under the earlier forest bounds. They share lower-dimensional code. [First search](evaluation/frontiers/cube219/README.md) · [Second implementation](evaluation/frontiers/prefix/README.md) · [Fresh Linux replay](https://github.com/nazeeh111/Z-Factor/actions/runs/49442522261/job/152195292086)
-- **Numerical semigroups.** With four left primitives $m,m+1,a,b$, the Eliahou number is nonnegative for [every residue through depth 24](evaluation/frontiers/depth/README.md). The proof characterizes equality. A [separate criterion at any depth](evaluation/frontiers/depth/review/PATHS.md) needs an additional hypothesis. The unrestricted case remains open.
-- **Ta32 scheduling.** A shorter schedule must change [at least 14 machine orders](evaluation/frontiers/ta32/README.md) and [reverse at least 38 pairs](evaluation/frontiers/movement/37.md). The optimal length remains between 1774 and 1783.
+- **Numerical semigroups.** With four left primitives $m,m+1,a,b$, the Eliahou number is nonnegative for [every residue through depth 24](evaluation/frontiers/depth/README.md). The proof characterizes equality. A [separate criterion at any depth](evaluation/frontiers/depth/review/PATHS.md) needs an additional hypothesis. These checks leave the unrestricted case unresolved.
+- **Ta32 scheduling.** A shorter schedule must change [at least 14 machine orders](evaluation/frontiers/ta32/README.md) and [reverse at least 38 pairs](evaluation/frontiers/movement/37.md). The archived bounds were 1774 to 1783.
 - **Reproducing a paper.** The [three-state cooling example](evaluation/frontiers/physics/README.md) reproduces near time 8.4317. Its printed heating parameters give no strict reversal under the specified divergences. [Four-page note](evaluation/frontiers/physics/mpemba.pdf) · [Rounding analysis](evaluation/frontiers/power/README.md)
 - **A negative result.** [Reducing information sharing between color channels](evaluation/into-the-unknown/README.md) cost 8.5–25.1 times the training CPU of ordinary consensus, including diagnostic work. The two unused draws split on training and test losses.
 
-## Continue after a correction
+[All trial costs](evaluation/frontiers/limits/results.md) · [Why the skill is shorter](evaluation/skill-transfer/README.md)
 
-These commands use a standalone checkout. From an installed project, run `./.z-factor/engine/research` in place of `./research`.
-
-```sh
-./research --progress
-./research --recall RUN --find "sensor offset"
-./research --trace RUN --impact
-./research --retest RUN --claims
-./research --resume RUN
-```
-
-Replace `RUN` with a local run directory. Use your own search terms to find shared records containing every word, then inspect the supporting evidence and assumptions. [When literal search helped](evaluation/recall/interference/README.md) The impact view shows what changed and which premises lost support. Retest uses the configured verifier. The claims view returns the current statements with their assumptions and sources. [Compare reuse and a fresh start on three new problems](evaluation/repair-transfer/README.md) Review that command and its inputs before using it on another person's run. For an interpretation or assumption that changed, attach a note with `--resume RUN --context "…"`. [Register inputs, earlier premises and prior bounds](CLI.md#trace-a-claim-and-test-a-correction)
+</details>
 
 ## Replay a checked result
 

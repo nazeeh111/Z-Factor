@@ -1,0 +1,72 @@
+\section{When does selective rechecking pay?}\label{sec:reuse}
+
+\runin{A sensitivity calculation}
+A limit based on five readings costs almost nothing to recompute.
+Suppose instead that each measurement adds $x$ CPU seconds on either
+path. Let $D$ and $R$ denote the observed mean CPU costs of direct and
+selective refresh at a particular correction load. With $m$ edits to
+18 measurements and registration cost $K$ spread across $J$ updates,
+the selective path saves CPU when
+\[
+ R+mx+K/J<D+18x,\qquad
+ x>x_*=\frac{R-D+K/J}{18-m}.
+\]
+For $m=4$, we measured $D=0.204$, $R=1.108$ and $K=2.648$ seconds.
+The threshold is 0.065 seconds with an existing record and 0.254 for
+a single update including registration. At $m=12$, the respective
+thresholds rise to 0.367 and 0.809 seconds. These figures charge $K$ as fixed overhead. They
+assume both methods already paid for the original measurements and
+that direct refresh recomputes every item.
+
+Registration actually visits all eighteen rows. If it alone must
+pay $x$ extra for each initial check, the condition becomes
+\[
+ (18-m-18/J)x > R-D+K/J .
+\]
+At $J=1$ the left side is nonpositive for $x\ge0$, whereas the
+right side is positive here. No single update pays back that setup.
+A direct program can also retain its own cache.
+
+\runin{A measured test on expensive calculations}
+We specified a separate comparison on the six public examples before
+reading the agent scores. The unit of reuse is now a complete exact
+design calculation. For each change count, we rotated four methods
+through four orders. We recomputed the expected seven fields of every
+output by exhaustive enumeration outside the timed code. All 32
+updates passed the comparison.
+
+\begin{table}[ht]
+\centering\small
+\caption{Median CPU seconds for a six-case update over four orders.
+The same ranked solver performs every calculation. Prior records are
+already available. No model is involved.}
+\label{tab:script}
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Revised & Direct & File cache & Selective retest & Full retest\\
+\midrule
+\RefreshRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For one change, selective retesting saved CPU over direct recomputation
+in all four blocks, with a median paired saving of 0.370 seconds.
+For four changes it cost more in every block, a median penalty of
+0.565 seconds. Selective retesting beat full retesting in all eight
+blocks. A flat cache matching digests of input and code files was
+cheapest throughout. The dependency structure here was fully specified.
+The comparison places no value on recording support, withdrawing
+dependent claims or exporting a checked result.
+
+The timer includes controller and child CPU, a broader scope than the
+child-only wording of the protocol. Checkers read one case by index in
+a directory also containing the other cases and earlier answers.
+Revised targets remained with the controller. Its original log records
+expected digests and equality decisions. It does not preserve each
+worker output.
+ Review showed that the original log reader could accept
+some corrupted copies. The original file passed stricter validation.
+We repeated all 32 updates retaining the observed output digests.
+All matched. The median paired CPU saving over direct work was
+0.365 seconds after one change and a loss of 0.455 after four.

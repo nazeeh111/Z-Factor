@@ -1,15 +1,16 @@
 # Research archive
 
-Z Factor was called X Factor during the archived trials. We keep the names, evidence and costs from each version. The records below include the original questions, inputs, submitted results and independent checks. To reproduce one result from this checkout, run the exact experimental-design checker with Python 3.10 or later.
+Z Factor was called X Factor in the early trials. We keep the names, evidence and costs from each version. For a recent comparison, [replay 96 matched assignments](reanalysis/README.md) from the masked evidence using Python 3.11 or later. Six public examples include raw inputs for checking the underlying science.
 
 ```sh
-python3 -B -S evaluation/constructive-search/check_ceiling.py
+python3 -IBS evaluation/reanalysis/report.py
 ```
 
 ## Current evidence
 
 | Question | How to check it |
 | --- | --- |
+| What changed after recalibration? | [Four workflows](reanalysis/README.md) each solved 24 of 24 finite designs. Native use reached the first verified result sooner on average. [Recheck earlier scoring and prior implications](reanalysis/audit.md). |
 | What follows from earlier work? | [Replay the six 9-cube scores in a closed run](prior-credit/README.md) against both 255 and 247. [Read the later 244 deduction](frontiers/cube/review/literature-244.md) and [reproduce two searches for the 221 bound](frontiers/cube221/README.md). Recheck the independent [equal-layer calculation](frontiers/equal/review/REVIEW.md) for 220 and [unequal-layer calculation](frontiers/prefix/README.md) for 219. Both depend on earlier finite exclusions. |
 | Can Z Factor detect a changed theorem? | [Eliahou criterion](frontiers/eliahou/README.md) proves an unbounded family in Lean, tries a stronger statement, changes the source and checks the effect on an existing run. An [extension with two integer calculations](frontiers/eliahou/adjacent/README.md) reaches a residue cutoff of 12. [A separate subdivision](frontiers/depth/README.md) covers every residue through depth 24. |
 | Which open problems advanced? | [X-DiscoveryBench investigations](frontiers/README.md) include separate programs for the 9-cube and Ta32, and an independent thermodynamics calculation. |

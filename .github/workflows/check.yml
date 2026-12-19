@@ -553,6 +553,22 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           fetch-depth: 0
+      - name: Replay masked reanalysis, challenge both scientific graders and audit the earlier windows
+        run: |
+          D=evaluation/reanalysis
+          python3 -IBS "$D/analysis.py" > "$RUNNER_TEMP/reanalysis.json"
+          cmp "$RUNNER_TEMP/reanalysis.json" "$D/results.json"
+          python3 -IBS "$D/report.py"
+          python3 -IBS "$D/crosscheck.py"
+          python3 -IBS "$D/operations.py"
+          python3 -IBS "$D/refresh/paired.py"
+          python3 -IBS "$D/test_protocol.py"
+          python3 -BS "$D/test_reader.py"
+          python3 -IBS "$D/controls.py" | cmp - "$D/examples.jsonl"
+          python3 -IBS "$D/archive.py"
+          python3 -IBS "$D/structural.py"
+          python3 -IBS evaluation/lineage-cost/export.py .
+
       - name: Test three fresh checkouts and restore the archive under a live request
         run: |
           python3 -IBS evaluation/mailbox/compare.py

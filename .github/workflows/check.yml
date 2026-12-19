@@ -544,10 +544,22 @@ jobs:
           sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended
           command -v pdflatex
           python3 -B -S -m unittest discover -s tests -p test_paper.py -v
-      - name: Regenerate the research comparison and compile the complete TeX delivery
+      - name: Recompute the article tables and figure
+        run: python3 -IBS paper/derived.py
+      - name: Compile the article from its bundled TeX files
         run: |
-          python3 -IBS paper/derived.py
-          python3 -IBS integrations/paper.py paper/main.tex --engine pdflatex --out "$RUNNER_TEMP/reanalysis-paper"
+          if ! python3 -IBS integrations/paper.py paper/main.tex --engine pdflatex --out "$RUNNER_TEMP/reanalysis-paper" 2>"$RUNNER_TEMP/build.err"; then
+            python3 -IBS - "$RUNNER_TEMP/build.err" <<'PY'
+          from pathlib import Path
+          import sys
+          error = Path(sys.argv[1]).read_text(errors="replace").strip()
+          message = error.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print("::error file=paper/main.tex,title=Article compilation failed::" + message)
+          PY
+            exit 1
+          fi
+      - name: Check every file in the published and regenerated source bundles
+        run: |
           python3 -IBS - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile

@@ -113,10 +113,17 @@ def compare(check, priors, *, post_run=False):
         result["integer_bound"] = dict(kind=kind, candidate=current, baseline=prior, raw_signed_gain=str(gain))
         gain = sign * (prior - current)
     return dict(result, relation="candidate_improvement" if gain > 0 else "prior_implies_candidate",
-                baseline=best, signed_gain=str(gain))
+                baseline=dict(best), signed_gain=str(gain))
 
 
-def applies(check, report):
+def passage(report, citation):
+    # Source numbers are local to one assessment. A new reading of the same
+    # edition must retain the scope recorded at the cited passage.
+    source = report["sources"][citation["source"] - 1]
+    return source["url"], source["version"], citation["locator"]
+
+
+def applies(check, report, passages):
     """A repeated sentence can describe two incompatible experiments."""
     comparison = report.get("comparison")
     if not comparison:
@@ -129,8 +136,7 @@ def applies(check, report):
         return False
     # The same passage can describe multiple experiments. Keep their numeric
     # bounds but withhold an ambiguous interpretation of the passage.
-    linked = [p for p in report.get("prior_bounds", [])
-              if p["source"] == comparison["source"] and p["locator"] == comparison["locator"]]
+    linked = passages.get(passage(report, comparison), ())
     candidate = check.get("progress_metric")
     return not linked or (metric(candidate) and all(same_scope(candidate, expected, p) for p in linked))
 
@@ -138,10 +144,16 @@ def applies(check, report):
 def assessments(state):
     """Read the applicable source assessments once for a complete trace."""
     from integrations import user_context
-    priors, reviews = [], {}
+    priors, reviews, passages = [], {}, {}
     for index, entry in enumerate(state["history"], 1):
         record = entry.get("research", {}).get("assessment")
-        if not record or user_context.affects(state, index):
+        if not record:
+            continue
+        # Withdrawing a bound cannot broaden another reading of this passage.
+        # Its scope can restrict, never supply a numerical result.
+        for item in record.get("prior_bounds", []):
+            passages.setdefault(passage(record, item), []).append(item)
+        if user_context.affects(state, index):
             continue
         if record.get("phase") == "novelty" and isinstance(record.get("candidate"), str):
             reviews.setdefault(record["candidate"], []).append(dict(record, attempt=index))
@@ -155,17 +167,17 @@ def assessments(state):
         pending = research_policy.current(state)[2]
     else:
         pending = None
-    return priors, reviews, pending
+    return priors, reviews, pending, passages
 
 
 def for_finding(state, check, attempt, *, reports=None):
     """Keep every applicable report. Reassessment can retract a source or a finding."""
     from integrations import user_context
 
-    priors, indexed, pending = reports if reports is not None else assessments(state)
+    priors, indexed, pending, passages = reports if reports is not None else assessments(state)
     claim = check.get("verified_claim")
     reviews = indexed.get(claim, []) if isinstance(claim, str) else []
-    reviews = [r for r in reviews if applies(check, r)]
+    reviews = [r for r in reviews if applies(check, r, passages)]
     if not priors and not reviews:
         return None
     if user_context.affects(state, attempt):
@@ -264,9 +276,10 @@ def post_run(trace, value, *others):
         trace["post_run_assessments"] = reports
     else:
         trace["post_run_assessment"] = reports[0]
-    priors, reviews = [], {}
+    priors, reviews, passages = [], {}, {}
     for i, report in enumerate(reports, 1):
         for item in report.get("prior_bounds", []):
+            passages.setdefault(passage(report, item), []).append(item)
             priors.append(dict(item, assessment=i) if multiple else item)
         if "comparison" in report:
             reviews.setdefault(report["candidate"], []).append((i, report))
@@ -279,7 +292,8 @@ def post_run(trace, value, *others):
         if outcome["relation"] == "candidate_improvement":
             outcome["relation"] = "weaker_reference"
         readings = reviews.get(row["statement"], []) if isinstance(row["statement"], str) else []
-        matches = [dict(assessment=i, relation=r["comparison"]["relation"]) for i, r in readings if applies(row, r)]
+        matches = [dict(assessment=i, relation=r["comparison"]["relation"]) for i, r in readings
+                   if applies(row, r, passages)]
         if matches:
             if multiple:
                 outcome["comparisons"] = matches

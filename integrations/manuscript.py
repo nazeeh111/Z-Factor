@@ -174,12 +174,13 @@ def manuscript(run, exact_locators=False, review_attempts=(), *, prior_attempts=
     primary = finding(check, response, primary_record, role="primary")
     primary["source_ids"] = refs(response.get("sources", []))
     checks = [check] if primary["statement"] else []
+    reports = xfactor.attribution.assessments(state)
 
     def provenance(finding, verdict, number):
         if verdict.get("dependency_sha256") and not verdict.get("needs_recheck"):
             finding["dependency_sha256"] = verdict["dependency_sha256"]
             finding["premises"] = xfactor.lineage.premises(state, verdict["dependency_sha256"])
-        prior = xfactor.attribution.for_finding(state, verdict, number)
+        prior = xfactor.attribution.for_finding(state, verdict, number, reports=reports)
         if not prior:
             return
         if "baseline" in prior:
@@ -248,10 +249,12 @@ def manuscript(run, exact_locators=False, review_attempts=(), *, prior_attempts=
     # A later search can concern different sources. Keep the decisive implication
     # as well as the latest review, with stable attempt numbers and full locators.
     exact = {}
+    _, by_claim, _, passages = reports
     for c in checks:
-        review = reviews.get(c["verified_claim"])
-        if review and xfactor.attribution.applies(c, review):
-            exact[review["attempt"]] = review
+        for review in reversed(by_claim.get(c["verified_claim"], [])):
+            if xfactor.attribution.applies(c, review, passages):
+                exact[review["attempt"]] = review
+                break
     for entry in findings:
         number = entry.get("prior_work", {}).get("review_attempt")
         if number and number not in exact and entry["statement"] is not None:
@@ -264,7 +267,7 @@ def manuscript(run, exact_locators=False, review_attempts=(), *, prior_attempts=
     if other:
         assessments["other_review_attempts"] = sorted(other)
     selected = set(review_attempts)
-    if selected - {r["attempt"] for r in reviews.values()}:
+    if selected - exact.keys() - other.keys():
         raise ValueError("Select a current completed novelty assessment by its attempt number.")
     background = [search_assessment(other[n], sources, exact_locators) for n in sorted(selected & other.keys())]
     if background:

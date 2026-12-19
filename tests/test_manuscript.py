@@ -131,6 +131,11 @@ else:
         key = reviewed[prior["review_attempt"]]["model_reported_comparison"]
         self.assertEqual((key["locator"], key["reasoning"]), ("Lemma 1", earlier["reasoning"]))
         self.assertNotIn("?q=private", json.dumps(packet))
+        self.submit(novelty_review=STATEMENT, research_check=self.assessment(
+            "novelty", [source], candidate=STATEMENT, comparison=dict(later, assumptions=["other graph"])))
+        latest = json.loads(self.export("--review-attempt", "3"))["literature"]
+        self.assertEqual([r["attempt"] for r in latest["exact_claim_reviews"]], [2, 3])
+        self.assertEqual(latest["other_review_attempts"], [4])
 
     def test_retesting_a_different_experiment_moves_its_old_review_to_background(self):
         script = self.directory / "count.py"

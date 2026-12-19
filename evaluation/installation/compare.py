@@ -124,7 +124,7 @@ def run(args):
                 t=elapsed()
                 try:
                     dest=(nullcontext(args.keep.resolve()/f"{trial}-{kind}") if args.keep
-                          else tempfile.TemporaryDirectory(dir=args.output.parent.resolve()))
+                          else tempfile.TemporaryDirectory(prefix="z-factor-install-"))
                     with dest as d:
                         measure(kind,branch,head,args.remote,Path(d),item,args.expand)
                 except (OSError,ValueError,subprocess.SubprocessError) as exc:

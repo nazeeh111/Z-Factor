@@ -1,10 +1,12 @@
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from integrations import paper
@@ -93,6 +95,16 @@ See~\cite{arithmetic}.
             self.assertEqual(set(archive.namelist()), {"main.tex", "proof.tex", "references.bib"})
         explicit = paper.package(self.main, self.root / "explicit", ["private.tex"], self.engine)
         self.assertEqual(set(explicit["files"]), {"main.tex", "proof.tex", "references.bib", "private.tex"})
+
+    def test_generated_fonts_do_not_use_the_callers_cache(self):
+        # A minimal TeX Live generates the TS1 degree symbol on the first run.
+        (self.source / "proof.tex").write_text(r"Rotation by 15\textdegree.")
+        cache = self.root / "user-cache"
+        with patch.dict(os.environ, TEXMFVAR=str(cache), VARTEXFONTS=str(cache / "fonts")):
+            result = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(cache.exists())
+        self.assertEqual(json.loads(result.stdout)["files"], ["main.tex", "proof.tex"])
 
     def test_compiler_discovered_external_input_is_rejected(self):
         outside = self.root / "outside.tex"

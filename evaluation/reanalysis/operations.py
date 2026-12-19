@@ -11,7 +11,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from analysis import released
-from freeze import BUDGET, read
+from freeze import read
 from scoring import require
 from stage import digest
 
@@ -83,7 +83,7 @@ def schedule(lock, records, observation):
         group = slots[i:i+4]
         t = [starts[r["id"]] for r in group]
         require(t == sorted(t) and min(t) >= end-.002, "Launch order or wave overlap")
-        closed = [s+(r["closed"] if r["closed"] is not None else BUDGET)
+        closed = [s+(r["closed"] if r["closed"] is not None else lock["limits"]["wall"])
                   for s, r in zip(t, records[i:i+4], strict=True)]
         end = max(closed)
         widths.append(max(t)-min(t))
@@ -100,8 +100,17 @@ def schedule(lock, records, observation):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--inspect", type=Path, help="private store after all windows closed")
+    p.add_argument("--components", action="store_true", help="inspect the follow-up start times")
     args = p.parse_args()
     if args.inspect:
         print(json.dumps(inspect(args.inspect), indent=2, sort_keys=True))
+    elif args.components:
+        import gzip
+        base = HERE/"components"
+        lock = read(base/"lock.json")
+        with gzip.open(base/"receipts.jsonl.gz") as data:
+            rows = [json.loads(line) for line in data]
+        require([r["id"] for r in rows] == [a["id"] for a in lock["allocation"]], "Wrong assignment")
+        schedule(lock, rows, read(base/"operations.json"))
     else:
         schedule(*released(), read(HERE/"operations.json"))

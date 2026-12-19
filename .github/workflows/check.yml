@@ -567,6 +567,12 @@ jobs:
           python3 -IBS "$D/controls.py" | cmp - "$D/examples.jsonl"
           python3 -IBS "$D/archive.py"
           python3 -IBS "$D/structural.py"
+          C="$D/components"
+          python3 -IBS "$C/replay.py" --test
+          python3 -IBS "$C/test_deadline.py"
+          python3 -IBS "$C/test_oracle.py"
+          python3 -IBS "$C/controls.py" | cmp - "$C/examples.jsonl"
+          python3 -IBS "$C/rehearse.py"
           python3 -IBS evaluation/lineage-cost/export.py .
 
       - name: Test three fresh checkouts and restore the archive under a live request

@@ -33,7 +33,7 @@ def scope_of(check):
     return "claim" if manuscript.checker_statement(check) else "unresolved"
 
 
-def selection(run, state, attempt, claim):
+def selection(run, state, attempt, claim, snapshots):
     if (attempt is None) == (claim is None):
         raise ValueError("Select one primary attempt or one supplementary claim receipt.")
     receipt = None
@@ -59,7 +59,7 @@ def selection(run, state, attempt, claim):
     if check["status"] == "conditional" and not observations.usable_premises(check.get("assumptions")):
         raise ValueError("Record explicit assumptions in the checker and recheck before exporting a conditional finding.")
     if "depends_on" in response or "dependency_sha256" in check:
-        if xfactor.current_evidence(check, owner, response=response) is not check:
+        if xfactor.current_evidence(check, owner, snapshots, response=response, before=attempt) is not check:
             raise ValueError("Supporting claims have pending rechecks.")
     files = xfactor.lineage.files(owner["config"], response)
     hashes = check.get("evidence_sha256")
@@ -177,7 +177,8 @@ def export(run, output, *, attempt=None, claim=None, test_replay=False):
     run = run.resolve(strict=True)
     original = (run / "state.json").read_bytes()
     state = xfactor.restore_state(json.loads(original))
-    owner, check, ref, request, receipt = selection(run, state, attempt, claim)
+    snapshots = {}
+    owner, check, ref, request, receipt = selection(run, state, attempt, claim, snapshots)
     config = owner["config"]
     cwd = Path(owner["cwd"]).resolve(strict=True)
     root = xfactor.verification_root(owner).resolve(strict=True)
@@ -201,7 +202,7 @@ def export(run, output, *, attempt=None, claim=None, test_replay=False):
         number = pending.pop()
         if number in support:
             continue
-        _, earlier, record, packet, _ = selection(run, state, number, None)
+        _, earlier, record, packet, _ = selection(run, state, number, None, snapshots)
         pending.extend(packet["response"].get("depends_on", []))
         for name, value in earlier["evidence_sha256"].items():
             if hashes.setdefault(name, value) != value:

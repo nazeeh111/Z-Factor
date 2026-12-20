@@ -1,0 +1,71 @@
+\section{Scope and reproducibility}
+
+\runin{Scope}
+These are finite optimizations under changed inputs. All three
+objectives share a search problem. The public nominal evaluator
+makes independent implementation optional. A months-long experiment
+with dependencies that are easy to overlook could benefit more from a
+research record. Neither experiment measures that possibility.
+Conversely, a researcher may already have a faster incremental method.
+
+Both studies ran via Codex on a shared arm64 Mac using Python 3.14.7.
+The service used the same inherited model and reasoning settings.
+We cannot verify checkpoint identity or report provider charges.
+The service and host were shared. Concurrent sessions can interfere
+and start times can be far apart. The sign tests rely on exchangeability
+under their respective sharp nulls. The scientific checkers use different
+algorithms, yet could share a mistaken interpretation. Independent
+reviewers used fresh contexts on the same service.
+
+\runin{Intervention and isolation}
+An AI coordinator dispatched 144 sessions. Human input specified
+the project objective, release scope and byline. No human coached a
+participant, chose a retry or judged an answer. Human preparation and
+reading time were unmetered. Each investigator had a fresh directory,
+child home and temporary space. The controller checked the supplied
+files and the event sequence. A scan of 212 participant Python files
+found none of the specified cross-desk or network indicators.
+The 144 solvers had distinct exact hashes. Instructions prohibited
+outside reads, network use and communication. These checks cannot
+reconstruct every shell action, prove isolation or rule out earlier exposure.
+
+\runin{Reproduction}
+The \href{https://github.com/nazeeh111/Z-Factor/commit/7984d579aec01171179b3e4a3374a9993315166a}{initial protocol}
+and \href{https://github.com/nazeeh111/Z-Factor/commit/665b578cda55cbfc88dd0db19153e94dc5d4a7aa}{first allocation}
+preceded the first comparison. After its
+\href{https://github.com/nazeeh111/Z-Factor/commit/dbfab26152dbe170d8ae0763af12f5782dfe9285}{release}
+we published the \href{https://github.com/nazeeh111/Z-Factor/commit/bcf03e4b330df10c4e610d1f54c177a082e922fa}{follow-up protocol}.
+The standalone controller initially failed to import a module.
+A \href{https://github.com/nazeeh111/Z-Factor/commit/eb37ed303a29fe40490aa4e2bd3844b7329cd884}{path correction} preceded seed creation.
+The \href{https://github.com/nazeeh111/Z-Factor/commit/e95d1cf7bf1997430e21b78e539f72f8f2784d07}{second allocation}
+again preceded all assignments.
+
+The \href{https://github.com/nazeeh111/Z-Factor/tree/6f318b676a0a1c044004230e3fb7ee3967755dd8/evaluation/reanalysis}{reproduction archive}
+contains questions, committed targets, event records, scoring code
+and scripts for fresh cases. Each submitted field is represented by
+a case-specific salted digest of its name and canonical JSON value.
+Readers can check equality against the original targets, consistency
+with the verifier outputs, eligibility at the deadlines and the
+arithmetic of the comparisons. Inputs, answer text and salts of
+sealed cases remain private. Replay relies on the private measurements
+for the scientific meaning of the masked values. Public examples
+permit recomputation from raw inputs with both algorithms.
+
+\runin{Clock checks}
+The timer for a command starts just before recording its launch.
+In 30 of 391 commands in the first comparison and 23 of 141 in the
+follow-up, reported duration exceeded the difference between event
+timestamps. The largest discrepancies were 0.633 and 0.493 seconds
+rounded upward. Eligibility uses save times and event ordering.
+Independent reconstruction from masked records recovered all scores.
+
+\runin{Replay}
+From a full checkout run the following with Python 3.11 or later.
+\begin{flushleft}\small\ttfamily
+python3 -IBS evaluation/reanalysis/report.py\\
+python3 -IBS evaluation/reanalysis/components/replay.py
+\end{flushleft}
+
+\runin{Disclosure}
+Codex assisted with design, implementation, investigation, independent
+checks and writing. These checks do not constitute human peer review.

@@ -1,0 +1,227 @@
+{
+  "conditions": {
+    "D": {
+      "calls": 33,
+      "complete": 12,
+      "cpu": 12.566973,
+      "cpu_observed": 12.566973,
+      "cpu_per_result": 1.0472,
+      "errors": 0,
+      "finished": 12,
+      "first": 1376.956787,
+      "hit": 12,
+      "incorrect": 0,
+      "instructions_bytes": 49596,
+      "instructions_tokens": 10480,
+      "invalid": 0,
+      "loop_log": 0,
+      "lost": 0,
+      "malformed": 0,
+      "mean_wait": 114.746,
+      "n": 12,
+      "optimum": 12,
+      "reconciled": 12,
+      "refresh_cpu": 2.333014,
+      "refresh_wall": 38.446041,
+      "refreshed": 12,
+      "setup_cpu": 1.57,
+      "setup_wall": 15.644752,
+      "success": 12,
+      "supported_value": 12,
+      "wall": 1817.722069,
+      "wall_per_result": 151.4768
+    },
+    "DS": {
+      "calls": 35,
+      "complete": 12,
+      "cpu": 10.776818,
+      "cpu_observed": 10.776818,
+      "cpu_per_result": 0.8981,
+      "errors": 0,
+      "finished": 12,
+      "first": 1343.732186,
+      "hit": 12,
+      "incorrect": 0,
+      "instructions_bytes": 58032,
+      "instructions_tokens": 12172,
+      "invalid": 0,
+      "loop_log": 0,
+      "lost": 0,
+      "malformed": 0,
+      "mean_wait": 111.978,
+      "n": 12,
+      "optimum": 12,
+      "reconciled": 12,
+      "refresh_cpu": 2.227369,
+      "refresh_wall": 34.75094,
+      "refreshed": 12,
+      "setup_cpu": 1.66,
+      "setup_wall": 13.569439,
+      "success": 12,
+      "supported_value": 12,
+      "wall": 1855.680357,
+      "wall_per_result": 154.64
+    },
+    "R": {
+      "calls": 36,
+      "complete": 12,
+      "cpu": 24.768748,
+      "cpu_observed": 24.768748,
+      "cpu_per_result": 2.0641,
+      "errors": 0,
+      "finished": 12,
+      "first": 1199.436747,
+      "hit": 12,
+      "incorrect": 0,
+      "instructions_bytes": 49596,
+      "instructions_tokens": 10480,
+      "invalid": 0,
+      "loop_log": 0,
+      "lost": 0,
+      "malformed": 0,
+      "mean_wait": 99.953,
+      "n": 12,
+      "optimum": 12,
+      "reconciled": 12,
+      "refresh_cpu": 19.714274,
+      "refresh_wall": 297.862274,
+      "refreshed": 12,
+      "setup_cpu": 1.64,
+      "setup_wall": 14.566934,
+      "success": 12,
+      "supported_value": 12,
+      "wall": 1528.712966,
+      "wall_per_result": 127.3927
+    },
+    "RS": {
+      "calls": 37,
+      "complete": 12,
+      "cpu": 25.394981,
+      "cpu_observed": 25.394981,
+      "cpu_per_result": 2.1162,
+      "errors": 0,
+      "finished": 12,
+      "first": 1311.268947,
+      "hit": 12,
+      "incorrect": 0,
+      "instructions_bytes": 58032,
+      "instructions_tokens": 12172,
+      "invalid": 0,
+      "loop_log": 0,
+      "lost": 0,
+      "malformed": 0,
+      "mean_wait": 109.272,
+      "n": 12,
+      "optimum": 12,
+      "reconciled": 12,
+      "refresh_cpu": 19.664656,
+      "refresh_wall": 299.424301,
+      "refreshed": 12,
+      "setup_cpu": 1.52,
+      "setup_wall": 13.628225,
+      "success": 12,
+      "supported_value": 12,
+      "wall": 1725.745594,
+      "wall_per_result": 143.8121
+    }
+  },
+  "contrasts": {
+    "interaction_s": -12.088066833333334,
+    "omit_field_s": {
+      "flow": -6.0487365,
+      "optics": -1.1448308125,
+      "trees": -2.6323824375
+    },
+    "refresh_s": 8.74930325,
+    "skill_case_s": {
+      "flow-12-1": -19.6508555,
+      "flow-12-2": 20.7996195,
+      "flow-4-1": 23.938263,
+      "flow-4-2": -16.000934,
+      "optics-12-1": -10.2705965,
+      "optics-12-2": -29.4226135,
+      "optics-4-1": -0.3498605,
+      "optics-4-2": 9.897918,
+      "trees-12-1": -0.6477205,
+      "trees-12-2": -2.9830445,
+      "trees-4-1": 6.6090475,
+      "trees-4-2": -21.223022
+    },
+    "skill_s": -3.2753165833333333,
+    "two_sided": 0.51025390625
+  },
+  "seconds": {
+    "flow-12-1": {
+      "D": 117.43461179199221,
+      "DS": 132.39489941600186,
+      "R": 103.85282158399059,
+      "RS": 128.19424625000102
+    },
+    "flow-12-2": {
+      "D": 163.47875641701103,
+      "DS": 122.45802191700204,
+      "R": 125.02542033299687,
+      "RS": 124.44691466599761
+    },
+    "flow-4-1": {
+      "D": 129.02557854099723,
+      "DS": 108.70243966700218,
+      "R": 100.78575795800134,
+      "RS": 73.23237058300583
+    },
+    "flow-4-2": {
+      "D": 80.1087045000022,
+      "DS": 95.49038687499706,
+      "R": 108.00051212499966,
+      "RS": 124.62069783300103
+    },
+    "optics-12-1": {
+      "D": 117.98004208299972,
+      "DS": 130.392958832992,
+      "R": 95.15995916699467,
+      "RS": 103.28823529099463
+    },
+    "optics-12-2": {
+      "D": 112.00594137499866,
+      "DS": 161.01829112500127,
+      "R": 99.35597787500592,
+      "RS": 109.18885549998959
+    },
+    "optics-4-1": {
+      "D": 94.06304133399681,
+      "DS": 83.00636537501123,
+      "R": 112.93392591600423,
+      "RS": 124.69032320800761
+    },
+    "optics-4-2": {
+      "D": 99.36419283298892,
+      "DS": 82.69317424998735,
+      "R": 109.24232137500076,
+      "RS": 106.11750387499342
+    },
+    "trees-12-1": {
+      "D": 89.27746416600712,
+      "DS": 102.95198608399369,
+      "R": 76.81244791700738,
+      "RS": 64.43336683299276
+    },
+    "trees-12-2": {
+      "D": 97.43878108401259,
+      "DS": 63.808692457998404,
+      "R": 63.91391979200125,
+      "RS": 103.5100977080001
+    },
+    "trees-4-1": {
+      "D": 87.67036820900103,
+      "DS": 78.1528966659971,
+      "R": 88.66592466599832,
+      "RS": 84.96530104099656
+    },
+    "trees-4-2": {
+      "D": 189.10930491700128,
+      "DS": 182.66207345799194,
+      "R": 115.6877577920095,
+      "RS": 164.58103425000445
+    }
+  }
+}

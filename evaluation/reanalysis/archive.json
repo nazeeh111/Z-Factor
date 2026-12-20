@@ -1,0 +1,96 @@
+{
+  "arms": {
+    "auto": {
+      "confirmed": 5,
+      "cpu": 159.01,
+      "early": 5,
+      "failed": 2,
+      "joint": 6,
+      "n": 6,
+      "registered": 0,
+      "stop": {
+        "deadline": 1,
+        "participant": 5
+      },
+      "wall": 15436.68
+    },
+    "current": {
+      "confirmed": 5,
+      "cpu": 380.68,
+      "early": 4,
+      "failed": 5,
+      "joint": 5,
+      "n": 6,
+      "registered": 1,
+      "stop": {
+        "interrupted_command": 1,
+        "participant": 5
+      },
+      "wall": 15368.3
+    },
+    "frozen": {
+      "confirmed": 4,
+      "cpu": 228.45,
+      "early": 4,
+      "failed": 3,
+      "joint": 5,
+      "n": 6,
+      "registered": 0,
+      "stop": {
+        "deadline": 2,
+        "participant": 4
+      },
+      "wall": 15202.53
+    },
+    "mathrsi": {
+      "confirmed": 2,
+      "cpu": 94.04,
+      "early": 2,
+      "failed": 2,
+      "joint": 2,
+      "n": 2,
+      "registered": 0,
+      "stop": {
+        "participant": 2
+      },
+      "wall": 5231.06
+    },
+    "native": {
+      "confirmed": 4,
+      "cpu": 155.86,
+      "early": 5,
+      "failed": 3,
+      "joint": 6,
+      "n": 6,
+      "registered": 0,
+      "stop": {
+        "deadline": 2,
+        "participant": 4
+      },
+      "wall": 15655.38
+    },
+    "short": {
+      "confirmed": 4,
+      "cpu": 184.31,
+      "early": 4,
+      "failed": 7,
+      "joint": 5,
+      "n": 6,
+      "registered": 2,
+      "stop": {
+        "deadline": 1,
+        "invalid": 1,
+        "participant": 4
+      },
+      "wall": 15658.99
+    }
+  },
+  "disagreement": 0,
+  "disputed": 1,
+  "identical_reports_across_windows": [],
+  "interrupted": 1,
+  "observations": 64,
+  "unexpected_paths": [],
+  "windows": 32,
+  "workflow_names": []
+}

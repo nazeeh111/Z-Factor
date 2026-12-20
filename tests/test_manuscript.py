@@ -131,6 +131,43 @@ else:
         key = reviewed[prior["review_attempt"]]["model_reported_comparison"]
         self.assertEqual((key["locator"], key["reasoning"]), ("Lemma 1", earlier["reasoning"]))
         self.assertNotIn("?q=private", json.dumps(packet))
+        self.submit(novelty_review=STATEMENT, research_check=self.assessment(
+            "novelty", [source], candidate=STATEMENT, comparison=dict(later, assumptions=["other graph"])))
+        latest = json.loads(self.export("--review-attempt", "3"))["literature"]
+        self.assertEqual([r["attempt"] for r in latest["exact_claim_reviews"]], [2, 3])
+        self.assertEqual(latest["other_review_attempts"], [4])
+
+    def test_retesting_a_different_experiment_moves_its_old_review_to_background(self):
+        script = self.directory / "count.py"
+        script.write_text("""import json
+from pathlib import Path
+tray, light, colors = json.loads(Path('sample').read_text())
+assert colors.count('r') <= 5
+print(json.dumps(dict(status='conditional', detail='Counted tiles.', verified_claim='At most 5 red tiles.',
+    assumptions={'light':light}, progress_metric=dict(name='red', scope=tray, direction='min', value=5))))
+""")
+        sample = self.directory / "sample"
+        sample.write_text('["A", "day", "rrrrbbbb"]')
+        self.start(live_research=True, verifier=[sys.executable, script.name], evidence_files=[script.name, "sample"])
+        paper = dict(url="https://example.org/table", title="Earlier count", version="1",
+                     accessed_on=datetime.now(timezone.utc).date().isoformat(), observation="A has four.")
+        self.submit(certificate=5, research_check=self.assessment("intake", [paper]))
+        citation = dict(source=1, locator="Table 1", assumptions={"light":"day"})
+        bound = dict(citation, derivation="Count red entries.", metric=dict(name="red", scope="A", direction="min", value=4))
+        comparison = dict(citation, published_result="Four", relation="implies_candidate", reasoning="Four implies at most five.")
+        claim = "At most 5 red tiles."
+        self.submit(novelty_review=claim, research_check=self.assessment(
+            "novelty", [paper], candidate=claim, prior_bounds=[bound], comparison=comparison))
+        for tray, light in (("B", "day"), ("A", "night"), ("A", "day")):
+            sample.write_text(json.dumps([tray, light, "rrrrbbbb"]))
+            self.cli("research", "--retest", self.run_dir)
+            packet = json.loads(self.export("--review-attempt", "2"))
+            literature = packet["literature"]
+            self.assertEqual(packet["primary"]["statement"], claim)
+            exact = tray == "A" and light == "day"
+            self.assertEqual(bool(literature["exact_claim_reviews"]), exact)
+            self.assertEqual("background_assessments" in literature, not exact)
+            self.assertEqual("reported_relation" in packet["primary"]["prior_work"], exact)
 
     def test_background_review_tracks_refresh_without_rebinding_primary(self):
         self.start(live_research=True)

@@ -38,6 +38,13 @@ def replay(work):
          and b["assumptions"][:-1] == a["assumptions"]
          and [a["statement"], b["statement"]] == [row["claim"] for row in submissions],
          "Wrong scope or verdict")
+    premise = dict(status=a["status"], verified_claim=a["statement"], assumptions=a["assumptions"],
+                   detail="The reductions have been withdrawn.")
+    changed = dict(objective=trace["objective"], response=submissions[1], premises={"1": premise})
+    result = subprocess.run([sys.executable, "-IBS", "check.py"], input=json.dumps(changed),
+                            cwd=work, capture_output=True, text=True, check=True)
+    need(json.loads(result.stdout) == {"status": "unresolved", "detail": "Missing or changed square exclusion."},
+         "An altered qualification still supported the second inference")
     print(a["statement"], b["statement"], "Both require the reviewed reductions.", flush=True)
     def scientific(page):
         # The original and a later reading have different receipt numbers.

@@ -1,0 +1,43 @@
+\subsection{A faster export need not improve reasoning}\label{sec:export}
+
+We isolated a different cost by replaying five constructed histories on
+an arm64 Mac with Python 3.14.7. Each contained two passes of rechecks
+in opposite order. The task was to export a single supported conclusion,
+preserving the latest applicable receipt for each ancestor. The first
+change shares validated evidence for the duration of one export. The
+second also reuses the lookup from an attempt to its latest applicable
+assessment. No cache persists across exports.
+
+\begin{table}[ht]
+\centering\small
+\caption{Median CPU seconds per passive export over three cyclic orders.
+These are measurements of the export function alone. No models or
+scientific checkers ran in the timed interval.}
+\label{tab:export}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+History & Previous & Shared evidence & Also share lookup\\
+\midrule
+Single claim   & 0.00493 & 0.00529 & 0.00423\\
+16 in sequence & 0.02183 & 0.00870 & 0.00842\\
+256 in a tree & 0.01621 & 0.01312 & 0.01079\\
+256 in sequence & 1.50237 & 0.11121 & 0.05363\\
+1,200 in sequence & 35.17595 & 1.99403 & 0.22938\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In a chain of $n$ claims, separately validating every prefix evaluates
+$n(n-1)/2$ ancestor digests. Within one immutable read, $n-1$ suffice.
+At $n=1{,}200$ a separate instrumented run counted 719,400 and 1,199
+respectively. In the tree, the selected leaf has only eight ancestors.
+Sharing evidence alone increased median CPU on a single claim and
+increased median elapsed time on the tree. We make no general timing
+claim for short histories.
+
+For each workload all nine outputs matched byte for byte. Withdrawing
+the first input blocked all 36 subsequent attempts on nontrivial
+histories. The final candidate matched the five archive hashes in three
+more passes. This ablation identifies a reduction in the cost of carrying
+an existing verified argument to another machine. It cannot show that
+the agent found a better argument.

@@ -173,12 +173,14 @@ def manuscript(run, exact_locators=False, review_attempts=(), *, prior_attempts=
                 break
     primary = finding(check, response, primary_record, role="primary")
     primary["source_ids"] = refs(response.get("sources", []))
+    checks = [check] if primary["statement"] else []
+    reports = xfactor.attribution.assessments(state)
 
     def provenance(finding, verdict, number):
         if verdict.get("dependency_sha256") and not verdict.get("needs_recheck"):
             finding["dependency_sha256"] = verdict["dependency_sha256"]
             finding["premises"] = xfactor.lineage.premises(state, verdict["dependency_sha256"])
-        prior = xfactor.attribution.for_finding(state, verdict, number)
+        prior = xfactor.attribution.for_finding(state, verdict, number, reports=reports)
         if not prior:
             return
         if "baseline" in prior:
@@ -215,6 +217,8 @@ def manuscript(run, exact_locators=False, review_attempts=(), *, prior_attempts=
                                                 request_id=submitted["request_id"]), role="supplementary")
         entry["source_ids"] = refs(history[attempt - 1]["response"].get("sources", []))
         supplementary.append(entry)
+        if entry["statement"]:
+            checks.append(scoped)
         snapshots.append((receipt.stem, receipt_snapshot, record, current))
 
     progress = xfactor.checked_progress(state)
@@ -226,6 +230,8 @@ def manuscript(run, exact_locators=False, review_attempts=(), *, prior_attempts=
         locator = next(loc for loc, prior in reversed(xfactor.check_timeline(state, attempt)) if prior is saved)
         submission = history[attempt - 1]["response"]
         best = finding(saved, submission, check_record(history, locator), role="best_comparable")
+        if best["statement"]:
+            checks.append(saved)
         provenance(best, saved, attempt)
         if saved["status"] != "conditional":
             best.pop("detail")
@@ -234,15 +240,21 @@ def manuscript(run, exact_locators=False, review_attempts=(), *, prior_attempts=
 
     question_sources = refs(config.get("sources", [])) + refs(brief.get("sources", []))
     _, intake, pending, reviews = research_policy.current(state)
-    # Bind on exact checker text. Search is a dated model report, regardless of coverage.
+    # A review must agree with a current statement and its experimental scope.
     findings = [primary, *supplementary]
     if best:
         findings.append(best)
-    statements = {entry["statement"] for entry in findings if entry["statement"] is not None}
+    statements = {c["verified_claim"] for c in checks}
     intake = search_assessment(intake, sources, exact_locators)
     # A later search can concern different sources. Keep the decisive implication
     # as well as the latest review, with stable attempt numbers and full locators.
-    exact = {r["attempt"]: r for claim, r in reviews.items() if claim in statements}
+    exact = {}
+    _, by_claim, _, passages = reports
+    for c in checks:
+        for review in reversed(by_claim.get(c["verified_claim"], [])):
+            if xfactor.attribution.applies(c, review, passages):
+                exact[review["attempt"]] = review
+                break
     for entry in findings:
         number = entry.get("prior_work", {}).get("review_attempt")
         if number and number not in exact and entry["statement"] is not None:
@@ -251,11 +263,11 @@ def manuscript(run, exact_locators=False, review_attempts=(), *, prior_attempts=
     literature = [search_assessment(exact[n], sources, exact_locators) for n in sorted(exact)]
     assessments = {"intake": intake, "exact_claim_reviews": literature,
                    "pending_for_checked_claim": pending if pending in statements else None}
-    other = {r["attempt"]: r for claim, r in reviews.items() if claim not in statements}
+    other = {r["attempt"]: r for r in reviews.values() if r["attempt"] not in exact}
     if other:
         assessments["other_review_attempts"] = sorted(other)
     selected = set(review_attempts)
-    if selected - {r["attempt"] for r in reviews.values()}:
+    if selected - exact.keys() - other.keys():
         raise ValueError("Select a current completed novelty assessment by its attempt number.")
     background = [search_assessment(other[n], sources, exact_locators) for n in sorted(selected & other.keys())]
     if background:

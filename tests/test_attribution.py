@@ -157,6 +157,52 @@ class Attribution(unittest.TestCase):
             self.assertEqual(relation(), "candidate_improvement")
             self.assertEqual(relation(assumptions=conditions), "reported_prior_implication")
 
+    def test_implication_cannot_reuse_a_conflicting_bound_at_the_cited_passage(self):
+        comparison = dict(source=1, locator=self.prior["locator"], published_result="Cost at most 247.",
+                          relation="implies_candidate", reasoning="247 is below 250.")
+        report = dict(self.assessment, phase="novelty", candidate="A bound", comparison=comparison)
+        for field, value in (("scope", "new population"), ("direction", "max"), ("name", "time")):
+            revised = dict(self.check, progress_metric=dict(self.check["progress_metric"], **{field: value}))
+            state = {"history": [{"research": {"assessment": research_policy.assessment(report)}}]}
+            trace = dict(findings=[dict(revised, state="current", statement="A bound")])
+            self.assertEqual(attribution.for_finding(state, revised, 1)["relation"], "no_matching_baseline")
+            row, = attribution.post_run(trace, report)["findings"]
+            self.assertNotIn("post_run", row)
+            self.assertIn("post_run_assessment", trace)
+            second = dict(self.prior, metric=dict(revised["progress_metric"], value=255))
+            mixed = dict(report, prior_bounds=[self.prior, second])
+            row, = attribution.post_run(deepcopy(trace), mixed)["findings"]
+            self.assertEqual(row["post_run"]["baseline"], second)
+            self.assertNotIn("reported_relation", row["post_run"])
+            text_only = {k: v for k, v in report.items() if k != "prior_bounds"}
+            for pair in ((self.assessment, text_only), (text_only, self.assessment)):
+                row, = attribution.post_run(deepcopy(trace), *pair)["findings"]
+                self.assertNotIn("post_run", row)
+            other = dict(text_only, sources=[dict(report["sources"][0], version="v2")])
+            row, = attribution.post_run(deepcopy(trace), self.assessment, other)["findings"]
+            self.assertEqual(row["post_run"]["relation"], "reported_prior_implication")
+            separate = dict(report, comparison=dict(comparison, locator="Another theorem"))
+            row, = attribution.post_run(trace, separate)["findings"]
+            self.assertEqual(row["post_run"]["relation"], "reported_prior_implication")
+
+    def test_withdrawal_does_not_expand_another_assessments_scope(self):
+        report = dict(self.assessment, phase="novelty", candidate="A bound",
+                      comparison=dict(source=1, locator=self.prior["locator"], published_result="Bound",
+                                      relation="implies_candidate", reasoning="The same data."))
+        del report["prior_bounds"]
+        state = {"history": [{"research":{"assessment": research_policy.assessment(a)}}
+                             for a in (self.assessment, report)]}
+        other = dict(self.check, progress_metric=dict(self.check["progress_metric"], scope="other"))
+        reports = attribution.assessments(state)
+        first = attribution.for_finding(state, self.check, 1, reports=reports)
+        first["baseline"].pop("source")  # An export substitutes its own source ID.
+        second = attribution.for_finding(state, self.check, 1, reports=reports)
+        self.assertEqual(second["baseline"]["source"], self.assessment["sources"][0]["url"])
+        self.assertEqual(attribution.for_finding(state, other, 1)["relation"], "no_matching_baseline")
+        state["user_context"] = [dict(applies_to_attempt=1, after_attempt=2)]
+        self.assertIsNone(attribution.for_finding(state, other, 2))
+        self.assertNotIn("baseline", attribution.for_finding(state, self.check, 2))
+
     def test_fresh_tie_beats_a_stale_numeric_report_but_no_weaker_bound_can(self):
         stale = dict(self.prior, stale_at_assessment=True)
         same = dict(self.prior, stale_at_assessment=False)

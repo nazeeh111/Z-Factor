@@ -1,12 +1,14 @@
 """A saved dependency belongs to one reader snapshot. New observations must be visible."""
 from copy import deepcopy
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 import xfactor
-from integrations import lineage
+from integrations import lineage, reproduce_package
 
 
 class History(unittest.TestCase):
@@ -48,11 +50,14 @@ class History(unittest.TestCase):
             lineage.selection(self.state,1200)
         self.assertEqual(xfactor.attempt_receipt(self.state,1200)["evidence_status"],"stale")
 
-    def test_target_rejects_noncertificates_and_deduplicates_a_diamond(self):
+    def diamond(self):
         self.add("red")
         self.add("blue",1)
         self.add("blue",1)
         self.add("blue",3,2)
+
+    def test_target_rejects_noncertificates_and_deduplicates_a_diamond(self):
+        self.diamond()
         self.assertEqual(lineage.selection(self.state,4),[1,2,3,4])
         for bad in (True,-1,5,2.0):
             with self.assertRaises(ValueError):
@@ -62,6 +67,41 @@ class History(unittest.TestCase):
             list(lineage.rows(self.state,attempt=4))
         with self.assertRaisesRegex(ValueError,"not a certificate"):
             lineage.selection(self.state,1)
+
+    def test_export_checks_shared_ancestors_once_and_reopens_inputs_next_time(self):
+        self.diamond()
+        self.state["rechecks"] = [dict(attempt=i, revision=0, check=self.state["history"][i-1]["check"])
+                                  for i in (1, 4, 1)]
+        record = self.root / "state.json"
+        record.write_text(json.dumps(self.state))
+        output = self.root / "result.zip"
+        with patch.object(lineage, "claim_digest", wraps=lineage.claim_digest) as hashed:
+            reproduce_package.export(self.root, output, attempt=4)
+            self.assertEqual(hashed.call_count, 3)
+        with ZipFile(output) as archive:
+            manifest = json.loads(archive.read("manifest.json"))
+            self.assertEqual(manifest["source_record"]["recheck"], 2)
+            refs = [item["source_record"] for item in manifest["support"]]
+            self.assertEqual([ref["attempt"] for ref in refs], [1, 2, 3])
+            self.assertEqual(refs[0]["recheck"], 3)
+        (self.root / "red").write_text("withdrawn")
+        with self.assertRaisesRegex(ValueError, "pending"):
+            reproduce_package.export(self.root, self.root / "stale.zip", attempt=4)
+        self.assertFalse((self.root / "stale.zip").exists())
+        self.assertEqual(json.loads(record.read_bytes()), self.state)
+
+    def test_old_inference_missing_a_conditional_detail_needs_retest(self):
+        self.add("red")
+        source, = self.state["history"]
+        source["check"].update(status="conditional", assumptions=["Calibrated"], detail="Below 20 C.")
+        self.add("blue", 1)
+        child = self.state["history"][1]["check"]
+        child.update(status="conditional", assumptions=["Calibrated"])
+        response = source["response"]
+        old = [response["request_id"], response["certificate"], xfactor.scientific_fields(source["check"])]
+        child["dependency_sha256"]["1"] = lineage.digest(old)
+        self.assertEqual(lineage.impact(self.state)["counts"], {"current": 1, "blocked": 1})
+        self.assertEqual(xfactor.attempt_receipt(self.state, 2)["evidence_status"], "stale")
 
     def test_invalid_path_does_not_taint_a_sibling_or_another_ledger(self):
         self.add("red")

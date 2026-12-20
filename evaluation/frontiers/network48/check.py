@@ -17,6 +17,7 @@ PINS = {
 MODEL = "A simple undirected graph on 48 vertices has maximum degree four and diameter at most three."
 REDUCTION = "The walk count and the matching reduction in square.md hold."
 LAYERS = "The layer count and necessary incidences in pent.md hold."
+DETAIL = "The independent finite check passed. The reductions use the reviewed proof."
 CLAIMS = {"square": "The graph has no triangles or squares.",
           "pentagon": "The graph has girth six and every vertex is on a six-cycle."}
 
@@ -29,7 +30,8 @@ def verify(packet):
         return dict(status="unresolved", detail="Different statement or objective.")
     assumptions = [MODEL, REDUCTION]
     if group == "pentagon":
-        expected = {"1": dict(status="conditional", verified_claim=CLAIMS["square"], assumptions=assumptions)}
+        expected = {"1": dict(status="conditional", verified_claim=CLAIMS["square"],
+                              assumptions=assumptions, detail=DETAIL)}
         if packet.get("premises") != expected:
             return dict(status="unresolved", detail="Missing or changed square exclusion.")
         assumptions = assumptions + [LAYERS]
@@ -41,8 +43,7 @@ def verify(packet):
             return dict(status="unresolved", detail="Review needed for " + path)
     with redirect_stdout(sys.stderr):
         runpy.run_path(str(ROOT/"adversary/check.py"))[group]()
-    return dict(status="conditional", verified_claim=CLAIMS[group], assumptions=assumptions,
-                detail="The independent finite check passed. The reductions use the reviewed proof.")
+    return dict(status="conditional", verified_claim=CLAIMS[group], assumptions=assumptions, detail=DETAIL)
 
 
 if __name__ == "__main__":

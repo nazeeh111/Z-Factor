@@ -1,0 +1,65 @@
+\section{Choosing reserves before failure}\label{sec:standby}
+
+We retired the first task as a way of distinguishing success rates.
+The follow-up required the investigator to commit to a small set of
+standby items \emph{before} seeing the loss. This changes the
+optimization problem even at the same costs and operating limits.
+
+For each design $S$, choose $H\subset E\setminus S$ of size $h$.
+Reserve items cost nothing until used. Write $r_H$ for
+equation~\eqref{eq:repair} with the extra restriction $P\subset H$.
+Then
+\[
+ G_h=\max_{S,H}\min\left\{ f(S),\ \min_{L\in\binom S2}r_H(S,L)\right\},
+ \qquad G_2\le G_3\le \cdots \le G_8=G .
+\]
+At $h=3$ there are up to $3{,}003\binom83=168{,}168$ distinct
+decisions. One verifier enumerates the triples, caching each pair's
+payoffs for all losses. The other asks which triples reach a candidate
+threshold. At zero all triples qualify, even without a feasible repair.
+At a positive threshold take, for each loss, the union of triples containing
+at least one qualifying repair pair. The intersection over all losses,
+after filtering $S$ on its own nominal value, is exactly the set of
+qualifying triples. A search over feasible objective values and zero
+finds the highest threshold with a surviving choice.
+
+\begin{table}[ht]
+\centering\small
+\caption{Exact optima on the six public examples. Requiring three
+preselected standbys changes four optima. These are development cases
+with public inputs, excluded from both agent comparisons.}
+\label{tab:public}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Objective & Edits & Flexible $G$ & Standby $G_3$ & Optimal $(S,H)$ pairs\\
+\midrule
+\PublicRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\runin{Two losses can require seven reserves}
+The twelve-edit tree example has 2,406 affordable six-sets. Only
+$S=\{0,1,2,3,8,13\}$ reaches $G=600$. It costs 27 and has 687 spanning
+trees. Nine losses have a unique repair reaching 600. The four shown
+below already force the use of seven distinct reserves.
+
+\begin{center}\small
+\begin{tabular*}{.88\linewidth}{@{\extracolsep{\fill}}ccrr@{}}
+\toprule
+Lost IDs & Required pair & Trees & Best alternative\\
+\midrule
+0, 3 & 4, 17 & 631 & 576\\
+1, 2 & 6, 16 & 615 & 589\\
+1, 13 & 12, 15 & 638 & 595\\
+2, 3 & 10, 16 & 604 & 578\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The union of these pairs suffices for all
+fifteen losses, so $G_6<600=G_7$. A
+\href{https://github.com/nazeeh111/Z-Factor/blob/85ee3c08c7dfb1f4238ddf80d751a5d96a25de90/evaluation/reanalysis/seven.py}{standalone check}
+enumerates seven-edge subsets of the 21-edge graph, counts trees by
+their extra edges and reproduces this result. This calculation was
+made during review. It earns no investigator credit.

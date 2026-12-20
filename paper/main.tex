@@ -1,0 +1,91 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=6.28in,textheight=8.83in,top=1.00in,headheight=14pt,headsep=16pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,graphicx,microtype,xcolor}
+\definecolor{ink}{RGB}{24,41,55}
+\definecolor{series}{RGB}{0,91,96}
+\definecolor{muted}{RGB}{71,90,106}
+\definecolor{rulegray}{RGB}{194,203,210}
+\definecolor{rust}{RGB}{144,64,31}
+\usepackage[colorlinks=true,citecolor=series,linkcolor=series,urlcolor=series,breaklinks=true]{hyperref}
+\urlstyle{same}
+\hypersetup{pdftitle={When does a research harness help after the evidence changes?},pdfauthor={Nazeeh Abdul-Hadi}}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{0pt plus .5pt}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.14}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\textfraction}{.09}
+\newtheorem{proposition}{Proposition}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\runin}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-2.3ex plus -.6ex minus -.3ex}{.95ex plus .2ex}{\normalfont\large\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-1.9ex plus -.6ex minus -.2ex}{.72ex plus .2ex}{\normalfont\normalsize\bfseries\color{ink}}}
+\def\ps@paper{\let\@oddfoot\@empty\let\@evenfoot\@empty
+  \def\@oddhead{\vbox{\hbox to\textwidth{\footnotesize\color{muted}\textbf{Research after a correction}\hfil N.\ Abdul-Hadi\hspace{1.6em}\textbf{\thepage}}\vskip4pt{\color{rulegray}\hrule height .5pt}}}
+  \let\@evenhead\@oddhead}
+\makeatother
+\pagestyle{paper}
+\raggedbottom
+\input{tables}
+\begin{document}
+\thispagestyle{plain}
+\begingroup
+\centering
+{\fontsize{21}{25}\selectfont\bfseries\color{ink}
+When does a research harness help\\after the evidence changes?\par}
+\vspace{10pt}{\large Nazeeh Abdul-Hadi\par}
+\endgroup
+\vspace{10pt}
+
+
+\begin{abstract}
+A research harness can spend time tracking evidence that an agent
+could recompute. We tested the trade-off in two preregistered experiments
+on one model service. In 96 assignments across 12 cases, agents reconciled
+revised measurements and optimized a six-item design against two
+failures. Native use, two releases of the harness and a third-party
+workflow each achieved 24 of 24 independently verified results. An
+interim comparison would favor native use at one minute and the
+corrected harness at two. All four tied by the registered four-minute
+observation. Native use was fastest on average, with 86.71 seconds
+to first verified evidence versus 95.83 for the corrected harness.
+All 48 sessions on 12 fresh cases also succeeded when investigators
+had to choose reserves in advance. Displaying the research instructions
+added 3.28 seconds on average (exact two-sided $p=0.510$). In scripted updates,
+selective rechecking saved CPU over recomputation when one of six
+calculations changed and cost more when four changed. A file cache
+was cheapest in both settings. We find evidence for a conditional
+computational saving and no increase in verified yield.
+\end{abstract}
+\input{opening}
+\clearpage
+\input{prior}
+\clearpage
+\input{question}
+\clearpage
+\input{structure}
+\input{methods}
+\clearpage
+\input{result}
+\clearpage
+\input{cost}
+\clearpage
+\input{standby}
+\clearpage
+\input{component}
+\clearpage
+\input{outcomes}
+\clearpage
+\input{reuse}
+\clearpage
+\input{ablation}
+\input{discussion}
+\clearpage
+\input{limits}
+\clearpage
+\input{references}
+\end{document}

@@ -544,6 +544,32 @@ jobs:
           sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended
           command -v pdflatex
           python3 -B -S -m unittest discover -s tests -p test_paper.py -v
+      - name: Recompute the article tables and figure
+        run: python3 -IBS paper/derived.py
+      - name: Compile the article from its bundled TeX files
+        run: |
+          if ! python3 -IBS integrations/paper.py paper/main.tex --engine pdflatex --out "$RUNNER_TEMP/reanalysis-paper" 2>"$RUNNER_TEMP/build.err"; then
+            python3 -IBS - "$RUNNER_TEMP/build.err" <<'PY'
+          from pathlib import Path
+          import sys
+          error = Path(sys.argv[1]).read_text(errors="replace").strip()
+          message = error.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print("::error file=paper/main.tex,title=Article compilation failed::" + message)
+          PY
+            exit 1
+          fi
+      - name: Check every file in the published and regenerated source bundles
+        run: |
+          python3 -IBS - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import os
+          expected = {p.name: p.read_bytes() for p in Path("paper").glob("*.tex")}
+          for path in (Path("paper/source.zip"), Path(os.environ["RUNNER_TEMP"])/"reanalysis-paper/source.zip"):
+              with ZipFile(path) as z:
+                  assert sorted(z.namelist()) == sorted(expected), path
+                  assert all(z.read(k) == data for k, data in expected.items()), path
+          PY
       - name: Reproduce the scheduling paper and rebuild its complete archive
         run: python3 -B -S evaluation/release-field/paper/package.py --out "$RUNNER_TEMP/ta32-paper"
   verification:
@@ -553,6 +579,36 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           fetch-depth: 0
+      - name: Replay masked reanalysis, challenge both scientific graders and audit the earlier windows
+        run: |
+          D=evaluation/reanalysis
+          python3 -IBS "$D/analysis.py" > "$RUNNER_TEMP/reanalysis.json"
+          cmp "$RUNNER_TEMP/reanalysis.json" "$D/results.json"
+          python3 -IBS "$D/report.py"
+          python3 -IBS "$D/crosscheck.py"
+          python3 -IBS "$D/operations.py"
+          python3 -IBS "$D/refresh/paired.py"
+          python3 -IBS "$D/refresh/paired.py" "$D/refresh/repeated.jsonl"
+          python3 -IBS "$D/refresh/test_log.py"
+          python3 -IBS "$D/seven.py"
+          python3 -IBS "$D/test_protocol.py"
+          python3 -BS "$D/test_reader.py"
+          python3 -IBS "$D/controls.py" | cmp - "$D/examples.jsonl"
+          python3 -IBS "$D/archive.py"
+          python3 -IBS "$D/structural.py"
+          C="$D/components"
+          python3 -IBS "$C/experiment.py" --help
+          python3 -IBS "$C/replay.py" --test
+          python3 -IBS "$C/replay.py" > "$RUNNER_TEMP/components.json"
+          cmp "$RUNNER_TEMP/components.json" "$C/results.json"
+          python3 -IBS "$C/crosscheck.py"
+          python3 -IBS "$D/operations.py" --components
+          python3 -IBS "$C/test_deadline.py"
+          python3 -IBS "$C/test_oracle.py"
+          python3 -IBS "$C/controls.py" | cmp - "$C/examples.jsonl"
+          python3 -IBS "$C/rehearse.py"
+          python3 -IBS evaluation/lineage-cost/export.py .
+
       - name: Test three fresh checkouts and restore the archive under a live request
         run: |
           python3 -IBS evaluation/mailbox/compare.py

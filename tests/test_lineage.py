@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE = ROOT / "xfactor.py"
+ENGINE = ROOT / "zfactor.py"
 CLI = ROOT / "research"
 CHECK = '''import json, sys
 from pathlib import Path
@@ -29,7 +29,7 @@ print(json.dumps(dict(status=c.get("status","partial") if ok else "unresolved", 
 
 class Lineage(unittest.TestCase):
     def call(self, *args, data=None, ok=True):
-        r = subprocess.run([sys.executable, "-B", "-S", *args], input=json.dumps(data), cwd=self.d,
+        r = subprocess.run([sys.executable, "-IBS", *args], input=json.dumps(data), cwd=self.d,
                            capture_output=True, text=True, timeout=120)
         self.assertEqual(ok, r.returncode == 0, r.stderr + r.stdout[:500])
         return json.loads(r.stdout) if ok else r.stderr
@@ -366,6 +366,58 @@ class Lineage(unittest.TestCase):
         self.assertEqual(result["status"],"conditional")
         self.assertEqual(result["assumptions"],["dry day"])
         self.call(CLI,"--export",self.run,"--attempt","4","--out","dry.zip","--test-replay")
+
+    def test_temperature_limit_reaches_every_checker_and_detached_replay(self):
+        (self.d / "verify.py").write_text('''import json, sys
+from pathlib import Path
+p = json.load(sys.stdin)
+group = p["response"]["certificate"]["evidence_group"]
+if group == "a":
+    limit = "Only below " + Path("a.txt").read_text() + " degrees C."
+else:
+    limit = " ".join(q.get("detail", "Missing") for q in p["premises"].values())
+print(json.dumps(dict(status="conditional", verified_claim=group, detail=limit, assumptions=["Calibrated"])))
+''')
+        source = self.d / "a.txt"
+        source.write_text("20")
+        self.submit("a", fields={"claim": "PRIVATE PROPOSAL"})
+        self.submit("b", [1])
+        self.submit("c", [1, 2])
+        for temp in ("20", "10"):
+            if temp == "10":
+                source.write_text(temp)
+                impact = self.call(CLI, "--trace", self.run, "--impact")
+                self.assertEqual(impact["counts"], {"stale": 1, "blocked": 2})
+                self.assertEqual(self.call(CLI, "--retest", self.run)["rechecked"], [1, 2, 3])
+            limit = f"Only below {temp} degrees C."
+            for view in ([], ["--claims"]):
+                trace = self.call(CLI, "--trace", self.run, *view)
+                self.assertEqual([row.get("detail") for row in trace["findings"]],
+                                 [limit, limit, limit + " " + limit])
+                self.assertEqual(trace["remaining"], 5)
+            self.call(CLI, "--export", self.run, "--attempt", "3", "--out", temp+".zip", "--test-replay")
+            with ZipFile(self.d / (temp+".zip")) as archive:
+                package = b"".join(archive.read(n) for n in archive.namelist())
+                self.assertNotIn(b"PRIVATE PROPOSAL", package)
+                self.assertNotIn(limit.encode(), package)
+                manifest = json.loads(archive.read("manifest.json"))
+                self.assertEqual(manifest["format"], 3)
+                self.assertEqual(manifest["replay_validation"], "matched_in_fresh_directory")
+                request = json.loads(archive.read("request.json"))
+                self.assertEqual(request["premises"]["1"]["conditional_detail_sha256"],
+                                 manifest["support"][0]["conditional_detail_sha256"])
+                instructions = archive.read("REPRODUCE.md").decode().split("```sh\n", 1)[1].split("```", 1)[0]
+                archive.extractall(self.d / temp)
+            result = subprocess.run(["sh", "-eu"], cwd=self.d / temp, text=True, input=instructions,
+                                    capture_output=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(limit + " " + limit, result.stdout)
+            detached = self.d / temp / "work" / "verify.py"
+            detached.write_text(detached.read_text().replace("verified_claim=group", "verified_claim='other'"))
+            changed = subprocess.run(["sh", "-eu"], cwd=self.d / temp, text=True, input=instructions,
+                                     capture_output=True, timeout=60)
+            self.assertNotEqual(changed.returncode, 0)
+            self.assertIn("Changed verdict in support/1.json", changed.stderr)
 
     def test_identical_restoration_reuses_verified_objective_without_another_round(self):
         self.submit("a")

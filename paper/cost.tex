@@ -1,0 +1,68 @@
+\subsection{The cost of equal outcomes}\label{sec:cost}
+
+The corrected release saved the first verified answer earlier in
+5 of the 24 matched comparisons against native use and later in 19.
+The mean delay was 9.12 seconds and the median delay was 12.51.
+The case means ranged from a 23.13-second saving to a 41.77-second
+delay. Closure took an additional 29.56 seconds per result on average
+(Table~\ref{tab:cost}). Of that difference, 20.44 seconds occurred
+\emph{after} first success. Ending a trial at first success would silently
+remove much of the measured cost of preparing the final delivery.
+
+\begin{table}[ht]
+\centering\small
+\caption{Seconds for the 96 assignments. The first column of numbers
+gives the mean time to a first verified save. Totals include all
+commands within the meter, even unsuccessful ones. CPU excludes model
+inference. Every denominator in the last two columns is 24.}
+\label{tab:cost}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Total charged} & \multicolumn{2}{c}{Per closing success}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Workflow & First save & Elapsed & CPU & Elapsed & CPU\\
+\midrule
+\CostRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The corrected release consumed an extra 1.64 child CPU seconds per
+assignment over native use. Of this gap, 1.55 seconds came from the
+opening command alone. Native refresh used less CPU in all 24 pairs.
+Direct computation reads 18 small files and takes their medians. A
+selective retest launches a checker for every affected measurement,
+updates the evidence record and validates the remaining claims. It
+performed fewer measurements and still cost more in every comparison.
+Through the first verified save, mean metered CPU was 1.05 seconds
+for native use and 2.34 for the corrected release.
+
+\runin{Measurement sensitivity}
+One native command exited with code 1 after saving a correct answer.
+The registered snapshot rule admits that result at 83.90 seconds.
+A later clean exit confirmed it at 135.05 seconds. Requiring a clean
+exit raises the mean native wait from 86.71 to 88.84 seconds. Neither
+cutoff score changes. This was the only unsuccessful command in 391.
+
+All 24 quartets had four windows active together. The median difference
+between first and last opening was 43.84 seconds, with a maximum of
+161.79. When the corrected release opened before native use (16 pairs),
+its mean delay to first success was 13.87 seconds. In the other eight
+it was 0.37 seconds faster. In six cases where the order reversed across
+repeats, the corresponding differences were $+9.06$ and $-14.42$ seconds.
+These descriptive splits cannot separate order, contention and service
+drift. Save cadence also matters. AutoResearch first succeeded on
+command three in all its assignments. The other workflows first
+succeeded on command two.
+
+
+\runin{Accounting beyond the participant window}
+Initial registration of all twelve cases used 31.81 CPU and
+282.93 elapsed seconds. Creating 96 desks used 14.68 CPU and
+70.96 elapsed seconds. The first private grading pass used 31.50 CPU
+and 882.23 elapsed seconds. We counted prescribed text using
+\texttt{o200k\_base}, averaging 853 tokens per native attempt, 1,038
+per release attempt and 5,017 for AutoResearch. These counts exclude
+other reads, generation, reasoning and tool returns. The concurrent
+windows spanned 7,819.51 seconds from first opening to last closure.
+Summing elapsed time across investigators counts overlap repeatedly.

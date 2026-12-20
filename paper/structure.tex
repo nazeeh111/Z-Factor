@@ -1,0 +1,49 @@
+\subsection{Feasibility and an uninformative shortcut}
+
+Unconstrained random costs can make every possible recovery fail on
+budget alone. We checked the following criterion before drawing cases.
+
+\begin{proposition}\label{prop:budget}
+Order the eligible costs $x_1\le\cdots\le x_{14}$. The least budget for
+which some initial six admits a feasible replacement after every pair
+loss is
+\[
+ B_{\min}=\max\left\{\sum_{j=2}^{7}x_j,\quad
+                      x_1+\sum_{j=4}^{8}x_j\right\}.
+\]
+\end{proposition}
+\begin{proof}
+For any six, the same two cheapest outsiders minimize repair cost for
+every loss. Sort these eight items together as $y_1\le\cdots\le y_8$,
+with sum $T$. The initial cost excludes the two reserves. The largest
+minimum repair cost excludes the two cheapest selected items. Thus
+the required budget is $T$ minus the smaller of those two pair sums.
+That smaller sum is at most $y_1+y_8$ by considering the group
+containing the cheapest item. It is also at most $y_2+y_3$, since two
+of the first three items belong to the same group. Subtracting both
+bounds from $T$ and using $y_j\ge x_j$ gives the stated lower bound.
+Selecting items 2 through 7 and reserving items 1 and 8 attains it.
+\end{proof}
+
+We enumerated the $\binom{19}{5}=11{,}628$ sorted cost profiles over
+$\{2,\ldots,7\}$ and checked both directions against all choices of
+reserves among the first eight. In the experiment we permute three copies
+of each cost over 18 items. Even excluding the four cheapest leaves
+the first eight eligible costs bounded coordinatewise by
+$(3,3,4,4,4,5,5,5)$. Thus $B_{\min}\le26<29$ both before and after
+each update. This guarantees repair feasibility for some initial design.
+An individual choice can still be impossible to repair.
+
+\runin{Why the old conclusion is a weak endpoint}
+Four or twelve calibration records change. Half of those cross the
+threshold. Respectively $k=1$ or $3$ eligible items are uniformly removed
+and the same number added. Conditional on the old design, which uses six
+of the 14 eligible items, the probability it remains feasible is
+\[
+ \Pr(S_{\rm old}\subset E)=\frac{\binom{8}{k}}{\binom{14}{k}}
+   =\begin{cases}4/7& k=1,\\ 2/13& k=3.\end{cases}
+\]
+Optimality also requires feasibility. A prediction that the old design
+is no longer optimal therefore succeeds at least $11/13$ of the time
+under the larger correction, in expectation over draws. The experiment
+requires the agent to establish the new optimum as well.

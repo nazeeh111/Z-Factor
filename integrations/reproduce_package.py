@@ -33,7 +33,7 @@ def scope_of(check):
     return "claim" if manuscript.checker_statement(check) else "unresolved"
 
 
-def selection(run, state, attempt, claim):
+def selection(run, state, attempt, claim, snapshots):
     if (attempt is None) == (claim is None):
         raise ValueError("Select one primary attempt or one supplementary claim receipt.")
     receipt = None
@@ -44,14 +44,15 @@ def selection(run, state, attempt, claim):
         response, check = owner["response"], owner["check"]
         ref = {"role": "supplementary", "attempt": attempt, "claim_receipt": claim}
     else:
-        timeline = xfactor.check_timeline(state, attempt)
-        check, owner = xfactor.attempt_checks(state)(attempt)
-        if owner is not state or check is not timeline[-1][1]:
+        entry = xfactor.attempt_entry(state, attempt)
+        check, owner, locator = xfactor.attempt_checks(state, snapshots)(attempt, locate=True)
+        if owner is not state or locator is None:
             raise ValueError("Recheck this submission under the current configuration before exporting.")
-        response = state["history"][attempt - 1]["response"]
-        ref = dict(timeline[-1][0], role="primary")
+        response = entry["response"]
+        ref = dict(locator, role="primary")
         if "recheck" in ref:
-            ref["original_assessment"] = {"status": timeline[0][1]["status"], "scope": scope_of(timeline[0][1])}
+            original = entry["check"]
+            ref["original_assessment"] = {"status": original["status"], "scope": scope_of(original)}
     if user_context.affects(state, attempt):
         raise ValueError(user_context.PENDING_REVIEW)
     if not manuscript.checker_statement(check) or response.get("certificate") is None:
@@ -59,7 +60,7 @@ def selection(run, state, attempt, claim):
     if check["status"] == "conditional" and not observations.usable_premises(check.get("assumptions")):
         raise ValueError("Record explicit assumptions in the checker and recheck before exporting a conditional finding.")
     if "depends_on" in response or "dependency_sha256" in check:
-        if xfactor.current_evidence(check, owner, response=response) is not check:
+        if xfactor.current_evidence(check, owner, snapshots, response=response, before=attempt) is not check:
             raise ValueError("Supporting claims have pending rechecks.")
     files = xfactor.lineage.files(owner["config"], response)
     hashes = check.get("evidence_sha256")
@@ -70,7 +71,11 @@ def selection(run, state, attempt, claim):
     request = dict(objective=state["objective"], response={k: response[k] for k in ("request_id", "certificate")})
     if check.get("dependency_sha256"):
         request["response"]["depends_on"] = response["depends_on"]
-        request["premises"] = xfactor.lineage.premises(state, check["dependency_sha256"])
+        request["premises"] = xfactor.lineage.premises(state, check["dependency_sha256"], snapshots)
+        for premise in request["premises"].values():
+            if "detail" in premise:
+                # Recover the qualification from public evidence at replay time.
+                premise["conditional_detail_sha256"] = hashlib.sha256(premise.pop("detail").encode()).hexdigest()
     return owner, check, ref, request, receipt
 
 
@@ -148,12 +153,20 @@ def test_public_packet(staged, manifest, timeout):
                 if "expected_claim" in case:
                     expected["verified_claim"] = case["expected_claim"]
                 cases.append((case["request"], expected))
+            details = {}
             for name, expected in cases:
+                data = package.read(name)
+                if manifest["format"] == 3:
+                    request = json.loads(data)
+                    for premise in request.get("premises", {}).values():
+                        if key := premise.pop("conditional_detail_sha256", None):
+                            premise["detail"] = details[key]
+                    data = json_bytes(request)
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     raise ValueError("Detached replay exceeded the verifier timeout.")
                 result, output, size = adapter_io.exchange(
-                    recipe, package.read(name), cwd=root / "work", env=None, timeout=remaining,
+                    recipe, data, cwd=root / "work", env=None, timeout=remaining,
                     limit=xfactor.LIMIT, stderr=subprocess.DEVNULL)
                 if result.returncode or size > xfactor.LIMIT:
                     raise ValueError(f"Detached verifier failed on {name}. Review its registered dependencies.")
@@ -162,9 +175,10 @@ def test_public_packet(staged, manifest, timeout):
                     raise ValueError(f"Detached verifier returned an invalid verdict on {name}.")
                 description = manifest if name == "request.json" else dependencies.get(name, {})
                 if "conditional_detail_sha256" in description:
-                    detail = check["detail"].encode("utf-8")
-                    if hashlib.sha256(detail).hexdigest() != description["conditional_detail_sha256"]:
+                    key = hashlib.sha256(check["detail"].encode()).hexdigest()
+                    if key != description["conditional_detail_sha256"]:
                         raise ValueError("Detached conditional detail differs. Inspect the premises before publication.")
+                    details[key] = check["detail"]
                 keys = scientific if description else expected
                 observed = {key: check[key] for key in keys if key in check}
                 if not xfactor.same_json(expected, observed):
@@ -177,7 +191,8 @@ def export(run, output, *, attempt=None, claim=None, test_replay=False):
     run = run.resolve(strict=True)
     original = (run / "state.json").read_bytes()
     state = xfactor.restore_state(json.loads(original))
-    owner, check, ref, request, receipt = selection(run, state, attempt, claim)
+    snapshots = {}
+    owner, check, ref, request, receipt = selection(run, state, attempt, claim, snapshots)
     config = owner["config"]
     cwd = Path(owner["cwd"]).resolve(strict=True)
     root = xfactor.verification_root(owner).resolve(strict=True)
@@ -201,7 +216,7 @@ def export(run, output, *, attempt=None, claim=None, test_replay=False):
         number = pending.pop()
         if number in support:
             continue
-        _, earlier, record, packet, _ = selection(run, state, number, None)
+        _, earlier, record, packet, _ = selection(run, state, number, None, snapshots)
         pending.extend(packet["response"].get("depends_on", []))
         for name, value in earlier["evidence_sha256"].items():
             if hashes.setdefault(name, value) != value:
@@ -233,7 +248,7 @@ def export(run, output, *, attempt=None, claim=None, test_replay=False):
                     registered_evidence={member: digest for member, (_, digest) in sources.items()})
     if support:
         manifest["support"] = [support[number] for number in sorted(support)]
-        manifest["format"] = 2
+        manifest["format"] = 3 if any("conditional_detail_sha256" in s for s in support.values()) else 2
     if check["status"] == "conditional":
         manifest["conditional_detail_sha256"] = hashlib.sha256(check["detail"].encode("utf-8")).hexdigest()
     if brief := state["config"].get("brief"):
@@ -251,7 +266,39 @@ def export(run, output, *, attempt=None, claim=None, test_replay=False):
         "`sha256sum -c SHA256SUMS` (on macOS, `shasum -a 256 -c SHA256SUMS`). "
         "These hashes check the transferred bytes. Review the source and its required runtime before execution.\n\n"
     )
-    if recipe:
+    if manifest["format"] == 3:
+        guide += ("A supporting claim is conditional. Replay supporting checks in manifest order. "
+                  "Before using a premise, verify its verdict and the SHA-256 of its UTF-8 detail. "
+                  "Replace the premise's `conditional_detail_sha256` with the verified text under `detail`.\n\n")
+        if recipe:
+            guide += ("After reviewing the checker, run the complete chain from the extracted directory.\n\n"
+                      "```sh\npython3 -IBS - " + shlex.join(recipe) + """ <<'PY'
+import hashlib, json, subprocess, sys
+from pathlib import Path
+manifest = json.loads(Path("manifest.json").read_bytes())
+details = {}
+for entry in manifest["support"] + [manifest]:
+    name = entry.get("request", "request.json")
+    request = json.loads(Path(name).read_bytes())
+    for premise in request.get("premises", {}).values():
+        if key := premise.pop("conditional_detail_sha256", None):
+            premise["detail"] = details[key]
+    data = json.dumps(request, ensure_ascii=False, sort_keys=True, indent=2) + "\\n"
+    result = json.loads(subprocess.check_output(sys.argv[1:], cwd="work", input=data.encode()))
+    fields = ("status", "verified_claim", "assumptions", "progress_metric")
+    observed = {k: result[k] for k in fields if k in result}
+    if json.dumps(observed, sort_keys=True) != json.dumps(entry["expected_checker_output"], sort_keys=True):
+        raise SystemExit("Changed verdict in " + name)
+    if key := entry.get("conditional_detail_sha256"):
+        if hashlib.sha256(result["detail"].encode()).hexdigest() != key:
+            raise SystemExit("Changed condition in " + name)
+        details[key] = result["detail"]
+    print(name, result)
+PY
+```
+
+""")
+    elif recipe:
         guide += "After you trust the checker, run this command from the extracted directory.\n\n```sh\n(cd work && "
         guide += shlex.join(recipe) + " < ../request.json)\n```\n\n"
     else:
@@ -265,7 +312,7 @@ def export(run, output, *, attempt=None, claim=None, test_replay=False):
     if "conditional_detail_sha256" in manifest:
         guide += ("\nRead the returned checker detail together with the recorded assumptions before quoting "
                   "this conditional result. Its UTF-8 SHA-256 must match conditional_detail_sha256.\n")
-    if support:
+    if support and manifest["format"] == 2:
         guide += ("\nThis claim depends on earlier certificates. First run the same checker with each "
                   "supporting request in manifest order, replacing request.json with the following paths. "
                   "Compare each returned verdict to its entry and its role in the next request.\n\n")

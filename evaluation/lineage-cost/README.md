@@ -57,3 +57,21 @@ python3 -B -S evaluation/lineage-cost/compare.py
 python3 -B -S evaluation/lineage-cost/compare.py --measure new-run.jsonl
 python3 -B -S -m unittest discover -s tests -p test_long_history.py
 ```
+
+## Exporting the chain
+
+A trace already remembered the support it had just checked. The ZIP exporter used to start again for each earlier claim. This experiment separates two changes. [Shared evidence](https://github.com/nazeeh111/Z-Factor/commit/ba84f4335760f3e9a4693785aa3f39c89384103b) reuses the verified support within one export. [Shared indexing](https://github.com/nazeeh111/Z-Factor/commit/faa927883ee7951bff8ec28983d5bd15a121d61e) also reuses the lookup for the latest applicable recheck. Each new export starts from the files on disk.
+
+Median CPU seconds over three orders on an arm64 Mac with Python 3.14.7 follow. Each ledger has two passes of rechecks in opposite order. A tree export needs only the ancestors of its last node.
+
+| Ledger | [Earlier release](https://github.com/nazeeh111/Z-Factor/commit/9c2f5c4f9abd347a0f647ebce7bf5388e8bce02e) | Shared evidence | Both changes |
+|---|---:|---:|---:|
+| One claim | 0.00493 | 0.00529 | 0.00423 |
+| Chain of 16 | 0.02183 | 0.00870 | 0.00842 |
+| Tree of 256 | 0.01621 | 0.01312 | 0.01079 |
+| Chain of 256 | 1.50237 | 0.11121 | 0.05363 |
+| Chain of 1,200 | 35.17595 | 1.99403 | 0.22938 |
+
+Across 45 exports each method produced exactly the same bytes for each ledger. All 36 subsequent withdrawals blocked publication. The longest chain took median elapsed times of 674, 26 and 2.34 seconds respectively under heavy competing load. Sharing evidence alone added time on the single claim and the tree's median elapsed time increased. The differences on very short inputs are small and noisy. A separate preflight counted 719,400 versus 1,199 supporting claim digests on the longest chain. The final checks of the archive inputs and source run still apply.
+
+[Raw observations](exports.jsonl) list the five cases in table order. To repeat, run `python3 -IBS evaluation/lineage-cost/export.py > new-exports.jsonl` from a full Git checkout. The [driver](export.py) compares ledger and ZIP hashes across all three revisions, checks every selected revision number and refuses a stale export. A later [release candidate](https://github.com/nazeeh111/Z-Factor/commit/e9d18df9d93e52698a3dd5b1bd0b3c83a566fb84) matched the same hashes on three additional [passes](candidate.jsonl). An export from the current checkout can be tested with `python3 -IBS evaluation/lineage-cost/export.py .`. These are passive exports of constructed claims. No model or scientific checker was timed.

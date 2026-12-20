@@ -111,6 +111,10 @@ def compile_source(build, main, engine):
         if "errors were issued by BibTeX" in output:
             raise ValueError("BibTeX reported errors; check the bibliography and style files")
     else:
+        # TeX Live can generate missing bitmap fonts on demand. Keep those
+        # inputs disposable without trusting a user's existing font cache.
+        cache = build / ".texmf-var"
+        env.update(TEXMFVAR=str(cache), VARTEXFONTS=str(cache / "fonts"))
         tex = [engine, "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "-recorder", main]
         recorded = set()
 

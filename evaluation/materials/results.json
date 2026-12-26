@@ -1,0 +1,134 @@
+{
+  "alloy": {
+    "coverage": {
+      "orders_sha256": "ccf2153dd25fd5851634febb64283c47f81def66243437ea8c99f477bafe6155",
+      "orders": 64,
+      "counts": [
+        2,
+        1
+      ],
+      "discovery_score": 0.125,
+      "ndcg_at_20": 0.5102953978278051,
+      "gate_results": {
+        "discovery_score": false,
+        "ndcg_at_20": false
+      },
+      "passed": false
+    },
+    "greedy": {
+      "orders_sha256": "861783b2839351943be9706898cb516efc75e785d49378cbf4e8bcd2a861e1aa",
+      "orders": 64,
+      "counts": [
+        9,
+        0
+      ],
+      "discovery_score": 0.225,
+      "ndcg_at_20": 0.3141506346562273,
+      "gate_results": {
+        "discovery_score": false,
+        "ndcg_at_20": false
+      },
+      "passed": false
+    },
+    "default": {
+      "orders_sha256": "033f671f801cf5bcade0e047152eae9d23857dcfab0537a2d206584d70162519",
+      "orders": 64,
+      "counts": [
+        9,
+        1
+      ],
+      "discovery_score": 0.3,
+      "ndcg_at_20": 0.3992134108724332,
+      "gate_results": {
+        "discovery_score": false,
+        "ndcg_at_20": false
+      },
+      "passed": false
+    },
+    "tapered": {
+      "orders_sha256": "373277b04dfcc5d681e032d411346855ee327376e98a9bd39bac74bc61956358",
+      "orders": 64,
+      "counts": [
+        8,
+        5
+      ],
+      "discovery_score": 0.575,
+      "ndcg_at_20": 0.3696447682304695,
+      "gate_results": {
+        "discovery_score": false,
+        "ndcg_at_20": false
+      },
+      "passed": false
+    }
+  },
+  "oxide": {
+    "coverage": {
+      "orders_sha256": "15ff63408ba08c1187ece9f6a32cb7ecc687c2e66b7fb9e358081a28aa24e3f2",
+      "orders": 192,
+      "counts": [
+        5,
+        2,
+        3,
+        4
+      ],
+      "standout_catalysts": 14,
+      "ndcg_at_100": 0.4927270617536037,
+      "gate_results": {
+        "standout_catalysts": false,
+        "ndcg_at_100": false
+      },
+      "passed": false
+    },
+    "greedy": {
+      "orders_sha256": "307a0dfa7445896001219758e6f9a03f0830c2ae20e973b6c0badd53b3629797",
+      "orders": 192,
+      "counts": [
+        10,
+        11,
+        31,
+        28
+      ],
+      "standout_catalysts": 77,
+      "ndcg_at_100": 0.4671072451441768,
+      "gate_results": {
+        "standout_catalysts": true,
+        "ndcg_at_100": false
+      },
+      "passed": false
+    },
+    "default": {
+      "orders_sha256": "e68ad38bed16f808856f2c5b6f40bca96d870a5ac7f59153eac825ca12022dfd",
+      "orders": 192,
+      "counts": [
+        12,
+        11,
+        30,
+        18
+      ],
+      "standout_catalysts": 69,
+      "ndcg_at_100": 0.3341712307593831,
+      "gate_results": {
+        "standout_catalysts": true,
+        "ndcg_at_100": false
+      },
+      "passed": false
+    },
+    "tapered": {
+      "orders_sha256": "4ffc0ba006783dd5033a7be290dbb0ce9718e2b4a8dbd0741debc0eedb4bef3b",
+      "orders": 192,
+      "counts": [
+        23,
+        12,
+        29,
+        24
+      ],
+      "standout_catalysts": 87,
+      "ndcg_at_100": 0.5602608609850355,
+      "gate_results": {
+        "standout_catalysts": true,
+        "ndcg_at_100": true
+      },
+      "passed": true
+    }
+  }
+}

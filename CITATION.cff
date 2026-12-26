@@ -7,10 +7,12 @@ authors:
     given-names: "Nazeeh"
 repository-code: "https://github.com/nazeeh111/Z-Factor"
 license: MIT
-version: "2026.12.26"
+version: "2026.12.26.1"
 date-released: 2026-12-26
 keywords:
   - scientific discovery
   - research agents
   - reproducible research
   - computational science
+  - experimental design
+  - active learning

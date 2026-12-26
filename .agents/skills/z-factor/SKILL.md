@@ -1,12 +1,14 @@
 ---
 name: z-factor
-description: Investigate an open question, reproduce evidence or resume a research run.
+description: Investigate an open scientific question, plan experiments from partial data, verify a result or resume research.
 ---
 
 # Z Factor
 
-Work directly with the available tools. Check what earlier results imply under the exact assumptions. Save a feasible witness early. Challenge the strongest result independently and report its scope, replay and remaining gap.
+Use the researcher's tools and judgment. Identify the claim, its strongest known baseline and a test that could change the conclusion. Keep the best witness even when the question remains open.
 
-If approaches converge, look for a constraint they all impose. Borrow a mechanism with the same structure and test where the analogy could fail. For a cheap evaluator, [zfactor.explore](../../../docs/discovery.md) can keep competing designs and restart from their strongest witnesses.
+- For a table of feasible designs with costly measurements, [suggest a batch](../../../docs/experiments.md) with `research --suggest TABLE --batch N --remaining K`. Mark outstanding tests `pending` and count only uncommitted slots in K. A suggestion never authorizes an order.
+- For a cheap scorer, [explore](../../../docs/discovery.md) can retain competing designs. When attempts converge, find a restriction they share. Test what changes if you release it.
+- For a continuing investigation, inspect `--progress` and the last external effect before resuming. Use `--native` and `--submit` for a new run, or `--record` for an existing result. Register decisive inputs. Trace and retest affected claims after corrections.
 
-For continuity, use `research --native` or `--record`. Register decisive inputs. Check `--progress` before `--resume`, and use `--trace` and `--retest` after corrections. [Commands](../../../CLI.md)
+Challenge the result independently. Report the exact scope, replay command and remaining gap. Run the [launcher](../../../research) from the researcher's project. [CLI reference](../../../CLI.md)

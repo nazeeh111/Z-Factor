@@ -20,15 +20,15 @@ class SubmitNext(unittest.TestCase):
         (self.base / "check.py").write_text(
             "from pathlib import Path\n"
             "import time\n"
-            "if Path('busy').exists(): time.sleep(10)\n"
+            "if Path('busy').exists(): time.sleep(40)\n"
             "with Path('checks').open('a') as output: print('checked', file=output)\n"
             "print(Path('verdict.json').read_text())\n"
         )
         config = self.base / "config.json"
-        # Interpreter startup alone can exceed 0.5 s under concurrent load.
-        # The busy fixture sleeps for 10 s and still has to hit a real deadline.
+        # Under heavy load the two fresh interpreters can need over three
+        # seconds to start. Keep the deliberate stall well above the deadline.
         config.write_text(json.dumps(dict(verifier=[sys.executable, "-IBS", "check.py"],
-                                          evidence_files=[self.evidence.name], timeout=3)))
+                                          evidence_files=[self.evidence.name], timeout=12)))
         self.cli("start", "Count the sample", "--run", self.run, "--steps", "3",
                  "--involvement", "consult", "--config", config)
         packet, _ = self.cli("next", self.run)
@@ -109,15 +109,15 @@ class SubmitNext(unittest.TestCase):
         state = json.loads((self.run / "state.json").read_bytes())
         self.assertEqual(json.loads((self.run / "response.json").read_bytes()), self.reply)
         busy.unlink()
-        packet,_ = self.cli("drive", self.run, "--command-timeout", "6")
+        packet,_ = self.cli("drive", self.run, "--command-timeout", "24")
         self.assertEqual(packet["previous"][-1]["check"]["status"], "partial")
         updated = json.loads((self.run / "state.json").read_bytes())
         self.assertEqual(updated["history"][0]["response"], self.reply)
-        self.assertEqual(updated["config"], dict(state["config"], timeout=6))
+        self.assertEqual(updated["config"], dict(state["config"], timeout=24))
         self.assertEqual(state.get("configuration_history"), updated.get("configuration_history"))
         self.assertEqual(updated["steps"], state["steps"])
         self.assertEqual(updated["timeout_changes"][0]["request_id"], self.reply["request_id"])
-        self.assertEqual(self.cli("drive", self.run, "--command-timeout", "6")[0], packet)
+        self.assertEqual(self.cli("drive", self.run, "--command-timeout", "24")[0], packet)
         self.assertEqual(json.loads((self.run / "state.json").read_bytes()), updated)
         self.assertEqual((self.base / "checks").read_text().splitlines(), ["checked"])
 

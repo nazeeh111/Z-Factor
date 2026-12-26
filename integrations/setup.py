@@ -454,6 +454,8 @@ def setup_stack_tools(project, folder, names, interactive):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--defaults", action="store_true",
+                        help="Skip questions. Keep saved choices and use project defaults for missing ones.")
     parser.add_argument("--project", type=Path, help="Existing project directory (default: nearest project or current directory)")
     registration = parser.add_mutually_exclusive_group()
     registration.add_argument("--skills-dir", default=str(SKILL.parent), metavar="DIR",
@@ -478,7 +480,9 @@ def main():
         parser.error("Choose individual --stack-tool skills or none.")
     project = args.project or preference_root(Path.cwd()) or Path.cwd()
     folder = HOST_SKILLS[args.host].parent if args.host else args.skills_dir
-    interactive = sys.stdin.isatty() and sys.stderr.isatty()
+    if args.defaults and args.customize:
+        parser.error("Choose --defaults or --customize.")
+    interactive = not args.defaults and sys.stdin.isatty() and sys.stderr.isatty()
     try:
         chosen = setup_project(project, involvement=args.involvement,
                                interactive=interactive, skills_dir=folder,

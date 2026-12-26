@@ -95,6 +95,23 @@ class Record(unittest.TestCase):
         self.assertNotIn("recording",result)
         self.assertFalse((self.run/"response.json").exists())
 
+    def test_record_timeout_names_the_durable_answer_and_recovers_without_input(self):
+        self.cfg["timeout"] = .01
+        error = self.record(ok=False)
+        self.assertIn("timed out", error)
+        self.assertIn("--progress", error)
+        self.assertIn("--resume", error)
+        self.assertIn("--command-timeout", error)
+        self.assertIn(str(self.run.resolve()), error)
+        before = json.loads(self.path.read_bytes())
+        self.assertEqual(before["recording"]["certificate"], 7)
+        self.assertFalse(before["history"])
+        self.call("--progress", "run")
+        self.assertEqual(self.call("--resume", "run", "--command-timeout", "60")["status"], "verified")
+        self.call("--resume", "run")
+        after = json.loads(self.path.read_bytes())
+        self.assertEqual([item["response"] for item in after["history"]], [before["recording"]])
+
     def test_interrupted_initial_save_cannot_change_result_or_invoke_established_tool(self):
         # Inject Ctrl-C *after* the real atomic update has been flushed.
         hook = """

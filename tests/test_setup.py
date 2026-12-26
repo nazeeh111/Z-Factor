@@ -95,6 +95,15 @@ class ProjectSetup(unittest.TestCase):
         self.assertEqual(active_run.read_text(), '{"learning":"throughout","involvement":"updates"}')
         self.assertEqual(other_skill.read_text(), "Existing skill.\n")
 
+    def test_explicit_defaults_never_prompt_or_erase_saved_choices(self):
+        first = json.loads(self.terminal("--defaults"))
+        self.assertEqual(first["involvement"], "autonomous")
+        self.cli("--defaults", "--involvement", "updates", "--knowledge", "isolated")
+        before = self.preferences.read_bytes()
+        self.assertEqual(json.loads(self.terminal("--defaults"))["involvement"], "updates")
+        self.assertIn("--defaults", self.cli("--defaults", "--customize", succeeds=False))
+        self.assertEqual(self.preferences.read_bytes(), before)
+
     def test_terminal_asks_research_preferences_and_optional_tool_choice_once(self):
         first = self.terminal(choices=b"3\n\n\n")
         repeated = self.terminal()

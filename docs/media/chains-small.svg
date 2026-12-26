@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="408" viewBox="0 0 440 408" role="img" aria-labelledby="chains-title chains-desc">
+  <title id="chains-title">Five-level thermal designs</title>
+  <desc id="chains-desc">Transition rate ratios for the archive, earlier search and two new designs. The two new witnesses give 4877.33 and 4351.29.</desc>
+  <rect width="440" height="408" fill="#f2f6fc"/>
+  <g font-family="Helvetica Neue,Arial,sans-serif">
+    <text x="20" y="36" fill="#071d48" font-size="21" font-weight="700" text-anchor="start" letter-spacing="0">Rate ratio</text>
+    <text x="420" y="36" fill="#071d48" font-size="21" font-weight="700" text-anchor="end" letter-spacing="0">Gain</text>
+    <text x="20" y="82" fill="#071d48" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Archive</text>
+    <text x="278" y="82" fill="#071d48" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">91,038.70</text>
+    <text x="420" y="82" fill="#071d48" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">1.46686%</text>
+    <path d="M20 100L420 100" stroke="#d0ddec" stroke-width="2"/>
+    <path d="M20 100L384.2 100" stroke="#7c95ba" stroke-width="3"/>
+    <circle cx="384.2" cy="100" r="6" fill="#7c95ba" stroke="#7c95ba" stroke-width="2"/>
+    <text x="20" y="144" fill="#071d48" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">One edge</text>
+    <text x="278" y="144" fill="#071d48" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">17,068.05</text>
+    <text x="420" y="144" fill="#071d48" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">1.46686%</text>
+    <path d="M20 162L420 162" stroke="#d0ddec" stroke-width="2"/>
+    <path d="M20 162L88.3 162" stroke="#7c95ba" stroke-width="3"/>
+    <circle cx="88.3" cy="162" r="6" fill="#7c95ba" stroke="#7c95ba" stroke-width="2"/>
+    <text x="20" y="206" fill="#071d48" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Search</text>
+    <text x="278" y="206" fill="#071d48" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">8,897.85</text>
+    <text x="420" y="206" fill="#071d48" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">1.40004%</text>
+    <path d="M20 224L420 224" stroke="#d0ddec" stroke-width="2"/>
+    <path d="M20 224L55.6 224" stroke="#7c95ba" stroke-width="3"/>
+    <circle cx="55.6" cy="224" r="6" fill="#7c95ba" stroke="#7c95ba" stroke-width="2"/>
+    <text x="20" y="268" fill="#071d48" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Fixed energies</text>
+    <text x="278" y="268" fill="#184ebc" font-size="18" font-weight="700" text-anchor="end" letter-spacing="0">4,877.33</text>
+    <text x="420" y="268" fill="#071d48" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">1.40100%</text>
+    <path d="M20 286L420 286" stroke="#d0ddec" stroke-width="2"/>
+    <path d="M20 286L39.5 286" stroke="#184ebc" stroke-width="3"/>
+    <circle cx="39.5" cy="286" r="6" fill="#e6ff72" stroke="#184ebc" stroke-width="2"/>
+    <text x="20" y="330" fill="#071d48" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Free energies</text>
+    <text x="278" y="330" fill="#184ebc" font-size="18" font-weight="700" text-anchor="end" letter-spacing="0">4,351.29</text>
+    <text x="420" y="330" fill="#071d48" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">1.40100%</text>
+    <path d="M20 348L420 348" stroke="#d0ddec" stroke-width="2"/>
+    <path d="M20 348L37.4 348" stroke="#184ebc" stroke-width="3"/>
+    <circle cx="37.4" cy="348" r="6" fill="#e6ff72" stroke="#184ebc" stroke-width="2"/>
+    <text x="20" y="387" fill="#415879" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0">0</text>
+    <text x="216" y="387" fill="#415879" font-size="15" font-weight="400" text-anchor="middle" letter-spacing="0">50k</text>
+    <text x="420" y="387" fill="#415879" font-size="15" font-weight="400" text-anchor="end" letter-spacing="0">100k</text>
+  </g>
+</svg>

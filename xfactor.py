@@ -521,9 +521,17 @@ def expire_decision(root, state, current=None):
     return True
 
 
+def conflicting_bounds(state):
+    if len(state["history"]) < 2:
+        return False
+    pair = (checked_progress(state) or {}).get("bounds")
+    return bool(pair and pair["state"] == "conflict")
+
+
 def after_check(state, check):
+    # An unscored acceptance cannot resolve a contradiction in the current evidence.
     if (check["status"] == "verified" and check.get("verifier_scope") != "claim"
-            and not user_context.affects(state, len(state["history"]))):
+            and not user_context.affects(state, len(state["history"])) and not conflicting_bounds(state)):
         return "verified"
     return "active" if len(state["history"]) < state["steps"] else "exhausted"
 
@@ -992,7 +1000,7 @@ def checked_progress(state, saved_check=None, snapshots=None, *, historical=Fals
     if snapshots is None:
         snapshots = {}
     history = state["history"]
-    anchor = best = None
+    anchor = best = opposite = None
     attempts = range(len(history), 0, -1)
     if historical and state.get("rechecks"):
         # Submission numbers order the witnesses. A later recheck can establish
@@ -1016,7 +1024,7 @@ def checked_progress(state, saved_check=None, snapshots=None, *, historical=Fals
         if not isinstance(hashes, dict) or hashes.keys() != set(registered):
             continue
         if anchor is None:
-            effective = current_evidence(check, state, snapshots, response=history[attempt - 1]["response"])
+            effective = effective_attempt_check(state, attempt, check, owner, snapshots)
             stale = effective is not check
             if historical != stale:
                 continue
@@ -1028,12 +1036,27 @@ def checked_progress(state, saved_check=None, snapshots=None, *, historical=Fals
             assumptions = json.dumps(check.get("assumptions"), sort_keys=True)
             inputs = hashes
             dependencies = check.get("dependency_sha256")
+            scope = check.get("verifier_scope")
             latest_value = metric["value"] if attempt == len(history) else None
         elif (hashes != inputs or check.get("dependency_sha256") != dependencies or (check["status"] == "conditional") != conditional
                 or (conditional and check.get("detail") != conditional_detail)
                 or json.dumps(check.get("assumptions"), sort_keys=True) != assumptions
-                or metric.get("integer_bound") != kind
-                or any(metric[k] != anchor[k] for k in ("name", "scope", "direction"))):
+                or any(metric[k] != anchor[k] for k in ("name", "scope"))
+                or (kind and check.get("verifier_scope") != scope)):
+            continue
+        elif kind and not historical and effective_attempt_check(state, attempt, check, owner, snapshots) is not check:
+            continue
+        if metric.get("integer_bound") != kind or metric["direction"] != anchor["direction"]:
+            # Only explicit inclusive bounds on the same integer quantity
+            # have an opposite side. Never infer one from an ordinary score.
+            other = metric.get("integer_bound")
+            if (historical or conditional or {kind, other} != {"upper", "lower"}
+                    or check.get("assumptions")):
+                continue
+            value = attribution.strength(metric["value"], other)
+            # Scan newest first, preserving the first witness on an exact tie.
+            if opposite is None or (value <= opposite["value"] if other == "upper" else value >= opposite["value"]):
+                opposite = {"attempt": attempt, "value": value}
             continue
         value = attribution.strength(metric["value"], kind)
         if (best is None or (value < best_value if anchor["direction"] == "min" else value > best_value)
@@ -1045,6 +1068,16 @@ def checked_progress(state, saved_check=None, snapshots=None, *, historical=Fals
     if kind:
         premise = dict(premise, integer_bound=kind)
         best["effective_value"] = best_value
+        if not historical and not conditional:
+            # Null marks a one-sided comparison. Older requests omitted this
+            # field entirely, even if both certificates were already available.
+            premise["bounds"] = None
+    if opposite is not None:
+        active = {"attempt": best["attempt"], "value": best_value}
+        lower, upper = (active, opposite) if kind == "lower" else (opposite, active)
+        gap = upper["value"] - lower["value"]
+        premise["bounds"] = dict(lower=lower, upper=upper, gap=gap if gap >= 0 else None,
+                                 state="open" if gap > 0 else "meet" if gap == 0 else "conflict")
     if historical:
         attempt = best["attempt"]
         hint = dict(historical_best=best, name=anchor["name"], scope=anchor["scope"], direction=anchor["direction"],
@@ -1072,6 +1105,19 @@ def checked_progress(state, saved_check=None, snapshots=None, *, historical=Fals
     }
 
 
+def bounds_summary(bounds, *, advise=True):
+    lo, hi = bounds["lower"], bounds["upper"]
+    pair = (f"Lower bound {lo['value']} (attempt {lo['attempt']}), "
+            f"upper bound {hi['value']} (attempt {hi['attempt']}).")
+    if bounds["state"] == "conflict":
+        fact, action = "Bounds conflict.", "Recheck both certificates and the scope before using either."
+    elif bounds["state"] == "meet":
+        fact, action = "The bounds meet.", "Check the joint argument against the original objective."
+    else:
+        fact, action = f"Gap {bounds['gap']}.", "Look for a tighter certificate on either side."
+    return f"{pair} {fact}" + (f" {action}" if advise else "")
+
+
 def progress_context(root, state, saved_check=None, snapshots=None):
     if saved_check is None:
         saved_check = attempt_checks(state)
@@ -1097,8 +1143,9 @@ def best_finding(root, state, snapshots):
     number = ranking["best"]["attempt"]
     check, _ = saved(number)
     result = {key: ranking[key] for key in ("name", "direction", "scope", "conditional")}
-    if "integer_bound" in ranking:
-        result["integer_bound"] = ranking["integer_bound"]
+    for key in ("integer_bound", "bounds"):
+        if ranking.get(key) is not None:
+            result[key] = ranking[key]
     result.update(ranking["best"], certificate=(root / "state.json").resolve().as_uri()
                   + f"#/history/{number - 1}/response/certificate")
     if "assumptions" in check:
@@ -1292,12 +1339,22 @@ def apply_pathway_review(state, packet, snapshots):
             packet["guidance"] = "Resume the saved response and inspect its current check before selecting another test."
 
 
+def outstanding_progress(packet, progress):
+    """Preserve an unanswered legacy comparison only while reusing that request."""
+    current = progress.get("checked_progress")
+    prior = packet.get("checked_progress") or {}
+    if current and "bounds" in current and "bounds" not in prior and prior.get("integer_bound"):
+        return {"checked_progress": {k: v for k, v in current.items() if k != "bounds"}}
+    return progress
+
+
 def outdated_packet(state, recorded, snapshots=None):
     packet = state["pending"]
     if not packet:
         return False
     recent, earlier, retained, progress, reframe, previous_decision = recorded
     previous = packet.get("previous", [])
+    progress = outstanding_progress(packet, progress)
     # Before numbered history, pending native requests included only the earlier
     # strategy and finding. New read tools alone do not invalidate that exchange.
     legacy = ("recorded_attempts" not in packet and earlier and not state.get("rechecks")
@@ -1376,7 +1433,7 @@ def prompt(root, state, *, recording=False):
                 entry["attempt"] = attempt
         packet.pop("checked_progress", None)
         packet.pop("recheck_candidate", None)
-        packet.update(progress)
+        packet.update(outstanding_progress(state["pending"], progress))
         apply_pathway_review(state, packet, snapshots)
         return packet
     strategy = "Find the strongest supported starting point and test what could improve it."
@@ -1430,7 +1487,12 @@ def prompt(root, state, *, recording=False):
                                    " List necessary earlier checked attempt numbers in depends_on.")
     packet.update(progress)
     if "checked_progress" in progress:
-        packet["instructions"] += (" Preserve and reproduce useful gains. For optimality supply a matching bound or exhaustive argument.")
+        bounds = progress["checked_progress"].get("bounds")
+        if bounds:
+            if bounds["state"] != "open" or (not reframe and recent[-1]["check"]["status"] != "unresolved"):
+                packet["guidance"] = bounds_summary(bounds)
+        else:
+            packet["instructions"] += " Preserve and reproduce useful gains. For optimality supply a matching bound or exhaustive argument."
     if policy := state.get("follow_up"):
         packet["follow_up"] = policy
         packet["instructions"] += " " + research_policy.FOLLOW_UP[policy]
@@ -1997,6 +2059,10 @@ def progress_snapshot(root):
         result["pathway"] = pathway
     if best := best_finding(root, state, snapshots):
         result["best_checked"] = best
+        if best.get("bounds", {}).get("state") == "conflict" and status in {"verified", "active", "exhausted"}:
+            if status == "verified":
+                result["status"] = "needs_recheck"
+            result["next_action"] = bounds_summary(best["bounds"])
     return result
 
 
@@ -2138,7 +2204,10 @@ def handoff_note(root, state):
     verdict = check.get("status") if current else None
     later_notes = user_context.affects(state, attempt)
     verified = verdict == "verified" and check.get("verifier_scope") != "claim"
-    resolved = verified and state["status"] == "verified" and not later_notes
+    best = best_finding(root, state, snapshots)
+    bounds = (best or {}).get("bounds")
+    conflict = bounds and bounds["state"] == "conflict"
+    resolved = verified and state["status"] == "verified" and not later_notes and not conflict
 
     # Literal Markdown blocks keep multi-line objectives and checker text intact,
     # including pasted headings, embeds and links in an Obsidian note.
@@ -2157,6 +2226,8 @@ def handoff_note(root, state):
                          f"{link['additional_rounds']} additional rounds authorized.")
     if state["status"] == "cancelled":
         status = "The researcher cancelled this run."
+    elif conflict:
+        status = "The checked bounds contradict one another. The result needs review."
     elif resolved:
         status = "The checker verified the original objective."
     elif verified:
@@ -2182,21 +2253,33 @@ def handoff_note(root, state):
             parts.extend(["Recorded assumptions", literal(json.dumps(check["assumptions"], ensure_ascii=False))])
     elif verdict == "unresolved":
         parts.append("The checker left this candidate unresolved.")
+        if check.get("detail"):
+            detail = check["detail"]
+            parts.append(literal(detail[:observations.PREVIEW_CHARS]) + ("…" if len(detail) > observations.PREVIEW_CHARS else ""))
 
-    best = best_finding(root, state, snapshots)
     if best:
         qualification = "conditional" if best["conditional"] else "checked"
-        parts.extend(["## Strongest comparable result",
-                      literal(f"{best['name']} = {exact_measure(best['value'])} "
-                              f"({qualification}, {best['direction']})"),
-                      "Comparison scope", literal(best["scope"])])
-        if "integer_bound" in best:
-            parts.append(f"This gives an integer {best['integer_bound']} bound of {best['effective_value']}.")
+        if bounds:
+            parts.extend(["## Checked bounds", literal(best["name"]), bounds_summary(bounds, advise=False)])
+        else:
+            parts.extend(["## Strongest comparable result",
+                          literal(f"{best['name']} = {exact_measure(best['value'])} "
+                                  f"({qualification}, {best['direction']})")])
+            if "integer_bound" in best:
+                parts.append(f"This gives an integer {best['integer_bound']} bound of {best['effective_value']}.")
+        if best["scope"].strip() != state["objective"].strip():
+            parts.extend(["Comparison scope", literal(best["scope"])])
         if best["conditional"] and best["attempt"] != attempt:
             parts.extend(["Checker qualification for this comparison", literal(best["recorded_detail"])])
         if "assumptions" in best:
             parts.extend(["Assumptions for this comparison", literal(json.dumps(best["assumptions"], ensure_ascii=False))])
-        parts.append(f"[Certificate from attempt {best['attempt']}]({best['certificate']})")
+        if bounds:
+            for side in ("lower", "upper"):
+                number = bounds[side]["attempt"]
+                path = (root / "state.json").resolve().as_uri()
+                parts.append(f"[{side.title()} bound from attempt {number}]({path}#/history/{number - 1}/response/certificate)")
+        else:
+            parts.append(f"[Certificate from attempt {best['attempt']}]({best['certificate']})")
         if prior := best.get("prior_work"):
             if prior["relation"] in {"prior_implies_candidate", "reported_prior_implication"}:
                 parts.append("A recorded assessment says prior work already implies this result. Recheck its derivation.")
@@ -2248,6 +2331,8 @@ def handoff_note(root, state):
             action = "Answer the pending research decision to resume this run."
         elif later_notes:
             action = "Open the source run and check whether the later notes change the assumptions or inputs."
+        elif conflict:
+            action = "Recheck both certificates and confirm that they refer to the same quantity."
         elif state["status"] == "verified" or (not registered and attempt):
             action = "Register the checker and its inputs, then check the candidate again."
         elif state["status"] == "exhausted":
@@ -2255,6 +2340,10 @@ def handoff_note(root, state):
                       if best else "Review the last attempt and extend the budget to continue.")
         elif state["status"] == "active" and (probe := pathway_next_action(state, pathway)):
             action = literal(probe)
+        elif bounds and bounds["state"] == "meet":
+            action = "Check that the two certificates together settle the original question."
+        elif bounds:
+            action = "Compare these bounds with prior work. Look for a construction or an exclusion that narrows the gap."
         elif verdict in {"partial", "conditional", "verified"}:
             action = "Use the checked finding to address the remaining requirements of the original objective."
         else:
@@ -2301,8 +2390,9 @@ def recheck_attempt(root, state, number, candidate):
     # Only the latest scientific submission controls run completion.
     if number == len(state["history"]):
         finish_recheck(root, state, result)
-    elif (state["status"] == "verified" and number in lineage.ancestors(state, state["history"][-1]["response"])
-          and latest_check(state).get("needs_recheck")):
+    elif state["status"] == "verified" and (
+            conflicting_bounds(state) or (number in lineage.ancestors(state, state["history"][-1]["response"])
+                                          and latest_check(state).get("needs_recheck"))):
         state["status"] = "active" if len(state["history"]) < state["steps"] else "exhausted"
     save(root / "state.json", state)
     if number == len(state["history"]):
@@ -2373,7 +2463,7 @@ def main(argv=None, *, return_external_decision=False):
             notes = p.add_mutually_exclusive_group()
             notes.add_argument("--context", help="Include a note with --reconsider")
             notes.add_argument("--context-file", type=Path, help="Include a UTF-8 note with --reconsider")
-        if name == "status":
+        if name in {"status", "progress"}:
             p.add_argument("--attempt", type=int, metavar="N", help="Read a committed certificate and its effective checker result")
         if name == "recheck":
             p.add_argument("--attempt", type=int, metavar="N", help="Recheck a saved attempt in place (default: latest)")
@@ -2443,7 +2533,9 @@ def run_command(args, *, return_external_decision=False):
         print(json.dumps(lineage.claims(trace) if args.claims else trace, indent=2, ensure_ascii=False))
         return
     if args.cmd == "progress":
-        print(json.dumps(progress_snapshot(root), indent=2, ensure_ascii=False))
+        result = (progress_snapshot(root) if args.attempt is None else
+                  attempt_receipt(restore_state(read_record(root / "state.json")), args.attempt))
+        print(json.dumps(result, indent=2, ensure_ascii=False))
         return
     if args.cmd == "cancel":
         print(json.dumps(request_cancellation(root), indent=2))
@@ -2590,7 +2682,9 @@ def run_command(args, *, return_external_decision=False):
                 value = exact_measure(best["value"])
                 condition = " under the recorded assumptions" if progress["conditional"] else ""
                 print(f"\nBest checked {progress['name']}{condition}: {value} at attempt {best['attempt']}.")
-                if "integer_bound" in progress:
+                if progress.get("bounds"):
+                    print(bounds_summary(progress["bounds"], advise=state["status"] != "verified"))
+                elif "integer_bound" in progress:
                     print(f"Integer {progress['integer_bound']} bound of {best['effective_value']}.")
                 print(f"Scope: {progress['scope']}")
             print("\nResearch assessments record bounded, model-reported checks. They do not certify truth or priority.")

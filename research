@@ -64,6 +64,15 @@ def ask_decision(decision):
         print("Please choose one of the listed answers.", file=sys.stderr)
 
 
+def timeout_notice(run, exc):
+    launcher = shell_argument(str(HERE / "research"))
+    path = shell_argument(str(run.resolve()))
+    return ValueError(f"Command timed out after {exc.timeout:g} seconds. Check for external effects first.\n"
+                      f"Inspect the checkpoint with {launcher} --progress {path}\n"
+                      f"If safe to retry, run {launcher} --resume {path}\n"
+                      "To change the time limit, add --command-timeout SECONDS.")
+
+
 def drive(run, *overrides):
     interactive = (sys.stdin.isatty() and sys.stderr.isatty() and sys.stdout.isatty()
                    and "--decide" not in overrides and "--reconsider" not in overrides)
@@ -71,9 +80,7 @@ def drive(run, *overrides):
         try:
             handoff = core("drive", run, *overrides, return_external_decision=interactive)
         except subprocess.TimeoutExpired as exc:
-            resume = f"{shell_argument(str(HERE / 'research'))} --resume {shell_argument(str(run.resolve()))}"
-            raise ValueError(f"Command timed out after {exc.timeout:g} seconds. Retry with {resume}\n"
-                             "To change the time limit, add --command-timeout SECONDS.") from exc
+            raise timeout_notice(run, exc) from exc
         if not handoff:
             return
         decision = handoff["decision"]
@@ -139,11 +146,15 @@ def main():
     if len(sys.argv) == 1 and sys.stdout.isatty():
         launcher = shell_argument(sys.argv[0])
         print("Z Factor researches a question or continues a saved investigation.")
+        print(f"  {launcher} --suggest TABLE   Plan the next measurements")
         print(f"  {launcher} --setup           Set up this project")
         print(f"  {launcher} --progress        Find saved investigations")
         print(f"  {launcher} --help            See research and model options")
         print("In your coding agent, ask a research question in this project to begin.")
         return
+    if sys.argv[1:2] == ["--suggest"]:
+        from zfactor import suggest_cli
+        return suggest_cli(sys.argv[2:], "research --suggest")
     if sys.argv[1:2] in (["--trace"], ["--recall"], ["--retest"]):
         core(sys.argv[1][2:], *sys.argv[2:])
         return
@@ -185,7 +196,7 @@ def main():
     if sys.argv[1:2] == ["--setup"]:
         setup = str(HERE / "integrations" / "setup.py")
         os.execv(sys.executable, [sys.executable, setup, *sys.argv[2:]])
-    p = argparse.ArgumentParser(description=__doc__, epilog="Configure with ./research --setup. List recent runs with --progress. Use --progress RUN, --cancel RUN or --amend RUN for an investigation. Use --trace RUN to inspect claims, --recall RUN QUERY for related work, --recall RUN --browse to choose local findings, --retest RUN to rerun affected checks, --export RUN to package a finding, or --save-note RUN for a notebook handoff.")
+    p = argparse.ArgumentParser(description=__doc__, epilog="Use --suggest TABLE to plan experiments. Configure with ./research --setup. List recent runs with --progress. Use --progress RUN, --cancel RUN or --amend RUN for an investigation. Use --trace RUN to inspect claims, --recall RUN QUERY for related work, --recall RUN --browse to choose local findings, --retest RUN to rerun affected checks, --export RUN to package a finding, or --save-note RUN for a notebook handoff.")
     group = p.add_mutually_exclusive_group()
     group.add_argument("objective", nargs="?", help="Problem name, URL or full objective")
     group.add_argument("--goal-file", type=Path, help="UTF-8 objective, preserved verbatim")
@@ -362,6 +373,10 @@ def main():
         with redirect_stdout(None):
             core("start", "--config", config, "--steps", rounds, "--run", run,
                  "--involvement", involvement, *options, *model, *args)
+    except subprocess.TimeoutExpired as exc:
+        if a.record and (run / "state.json").is_file():
+            raise timeout_notice(run, exc) from exc
+        raise
     except (OSError, ValueError, KeyboardInterrupt):
         if (generated_config and not (run / "state.json").exists() and config.exists()
                 and os.path.samestat(config.stat(follow_symlinks=False), generated_config)):

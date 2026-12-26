@@ -1,4 +1,4 @@
-"""Small, resumable searches for a native agent. The research CLI loads separately."""
+"""Choose experiments and search designs. The full research CLI loads separately."""
 from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
@@ -8,6 +8,14 @@ import os
 from pathlib import Path
 from random import Random
 from tempfile import NamedTemporaryFile
+
+try:
+    from math import sumprod as _dot
+except ImportError:  # Python 3.10–3.11
+    from operator import mul
+
+    def _dot(a, b):
+        return sum(map(mul, a, b))
 
 
 @dataclass
@@ -142,7 +150,226 @@ def explore(start, propose, score, *, trials, key=None, width=12, seed=0,
     return Search(pool[0]['candidate'], pool[0]['score'], [r['candidate'] for r in pool], done, last_gain)
 
 
+def _number(value):
+    if not isinstance(value, (str, bytes, bool)):
+        try:
+            number = float(value)
+            if math.isfinite(number):
+                return number
+        except (ValueError, TypeError, OverflowError):
+            pass
+    raise ValueError("Use finite numeric features and measurements.")
+
+
+def _scale(row, ranges):
+    result = []
+    for x, (a, span) in zip(row, ranges, strict=True):
+        if not span and x != a:
+            raise ValueError("Cannot vary a constant feature in a new prediction.")
+        result.append((x-a)/span if span else 0.)
+    return tuple(result)
+
+
+def _kernel(x, z, rate):
+    d = rate*math.dist(x, z)
+    return (1+d)*math.exp(-d) if d < 750 else 0.
+
+
+@dataclass
+class Surface:
+    """A fitted Matérn predictor. The fields suffice to replay a prediction."""
+    center: float | None
+    ranges: list
+    points: list
+    weights: list
+    rate: float
+
+    def __call__(self, row):
+        x = _scale(map(_number, row), self.ranges)
+        if self.center is None:
+            return None
+        return self.center + _dot([_kernel(x, z, self.rate) for z in self.points], self.weights)
+
+
+@dataclass
+class Batch:
+    """Ordered recommendations and a predictor fitted to measured rows only."""
+    picks: list
+    predict: Surface
+
+    @property
+    def ids(self):
+        return [row['id'] for row in self.picks]
+
+
+def suggest(designs, measured, *, batch=1, pending=(), minimize=False, exploration=1.6):
+    """Propose a batch of unmeasured designs. Never runs an experiment.
+
+    Supply {id: numeric features}, {id: observed value} and optional pending
+    ids. All features share a range scale. Leave out responses and identifiers.
+    predict(row) uses only observed values. Novelty also conditions on pending
+    and earlier picks. It is a design heuristic, not a confidence guarantee.
+    """
+    from statistics import fmean, pstdev
+
+    pending = tuple(pending)
+    if type(batch) is not int or batch < 0 or type(minimize) is not bool:
+        raise ValueError("Use a nonnegative integer batch and a boolean direction.")
+    exploration = _number(exploration)
+    if exploration < 0:
+        raise ValueError("Exploration must be nonnegative.")
+    if not designs or (set(measured) | set(pending)) - designs.keys():
+        raise ValueError("Supply a nonempty design table containing every measured and pending id.")
+    if set(measured).intersection(pending) or len(set(pending)) != len(pending):
+        raise ValueError("Pending ids must be distinct and unmeasured.")
+    raw = {k: tuple(map(_number, x)) for k, x in designs.items()}
+    if len(set(map(len, raw.values()))) != 1 or not next(iter(raw.values())):
+        raise ValueError("Each design needs the same positive number of features.")
+    ranges = [(min(col), max(col)-min(col)) for col in zip(*raw.values())]
+    if any(not math.isfinite(span) for _, span in ranges):
+        raise ValueError("Rescale the features to a finite range.")
+
+    points = {k: _scale(row, ranges) for k, row in raw.items()}
+    keys = [k for k in designs if k in measured]
+    train = [points[k] for k in keys]
+    values = [_number(measured[k]) for k in keys]
+    try:
+        center = fmean(values) if values else 0.
+        spread = pstdev(values) if values else 0.
+    except OverflowError as error:
+        raise ValueError("Rescale the measurements to a finite range.") from error
+    targets = [(y-center)/(spread or 1.) for y in values]
+    dimension = max(1, sum(span > 0 for _, span in ranges))
+    noise = .03  # diagonal regularization in kernel units
+
+    def project(x, basis, rate):
+        # Solve L v = k(X,x) using the stored Cholesky rows.
+        v = []
+        for z, w, inv in basis:
+            v.append((_kernel(x, z, rate)-_dot(w, v))*inv)
+        return v
+
+    def inverse_pivot(v):
+        return 1/math.sqrt(max(noise, 1+noise-_dot(v, v)))
+
+    def fit(length):
+        rate = math.sqrt(6/dimension)/length  # Matérn 3/2
+        basis, weights = [], []
+        for x, y in zip(train, targets):
+            v = project(x, basis, rate)
+            inv = inverse_pivot(v)
+            basis.append((x, v, inv))
+            weights.append((y-_dot(v, weights))*inv)
+        # Profile likelihood with a fitted signal scale. Use a fixed length
+        # until there are at least four readings with nonzero variation.
+        loss = 0.
+        if spread:
+            loss = len(values)*math.log(_dot(weights, weights)/len(values))/2
+            loss -= sum(math.log(inv) for _, _, inv in basis)
+        return loss, rate, basis, weights
+
+    lengths = (.08, .16, .32, .64, 1.28) if spread and len(values) >= 4 else (.32,)
+    _, rate, basis, weights = min(map(fit, lengths), key=lambda row: row[0])
+    # One backward solve makes predictions on new designs linear in the
+    # number of observations. Pending work must never affect these estimates.
+    alpha = weights.copy()
+    for i in reversed(range(len(alpha))):
+        _, v, inv = basis[i]
+        alpha[i] *= inv
+        for j, w in enumerate(v):
+            alpha[j] -= alpha[i]*w
+
+    surface = Surface(center if values else None, ranges, train, [spread*a for a in alpha], rate)
+    result = Batch([], surface)
+    if not batch:
+        return result
+    for k in pending:
+        v = project(points[k], basis, rate)
+        basis.append((points[k], v, inverse_pivot(v)))
+
+    seen = set(train) | {points[k] for k in pending}
+    choices = {}
+    for k, x in points.items():
+        if x not in seen:
+            seen.add(x)
+            v = project(x, basis, rate)
+            choices[k] = (v, _dot(v[:len(weights)], weights))
+
+    def novelty(v):
+        return math.sqrt(max(0., 1-_dot(v, v)))
+
+    def priority(k):
+        v, mean = choices[k]
+        return (-mean if minimize else mean) + (exploration if spread else 1.)*novelty(v)
+
+    for step in range(min(batch, len(choices))):
+        if not basis and not step:
+            centroid = tuple(map(fmean, zip(*(points[i] for i in choices))))
+            k = min(choices, key=lambda i: math.dist(centroid, points[i]))
+        else:
+            k = max(choices, key=lambda i: round(priority(i), 12))
+        v, mean = choices.pop(k)
+        result.picks.append(dict(id=k, prediction=center+spread*mean if values else None,
+                                 novelty=novelty(v)))
+        if step+1 < batch and choices:
+            # Condition the next choice on this location, never on a fabricated label.
+            inv = inverse_pivot(v)
+            for i, (w, _) in choices.items():
+                w.append((_kernel(points[k], points[i], rate)-_dot(v, w))*inv)
+    return result
+
+
+def suggest_cli(argv, prog):
+    import argparse
+    import csv
+    import io
+
+    parser = argparse.ArgumentParser(prog=prog, description="Plan one batch from a CSV without changing it.")
+    parser.add_argument("table", type=Path, help="Columns id, numeric features, score. Use blank or pending for unknown scores.")
+    parser.add_argument("--batch", type=int, default=1, help="Maximum number of new designs")
+    parser.add_argument("--minimize", action="store_true", help="Prefer lower scores")
+    parser.add_argument("--exploration", type=float, default=1.6, help="Weight on unfamiliar designs")
+    args = parser.parse_args(argv)
+    try:
+        data = args.table.read_bytes()
+        reader = csv.reader(io.StringIO(data.decode("utf-8-sig"), newline=""), strict=True)
+        labels = [s.strip() for s in next(reader, [])]
+        if (len(labels) < 3 or labels[0] != 'id' or labels[-1] != 'score'
+                or not all(labels) or len(set(labels)) != len(labels)):
+            raise ValueError("Use id, one or more uniquely named numeric features, then score.")
+        designs, measured, pending = {}, {}, []
+        for row in reader:
+            if not row:
+                continue
+            if len(row) != len(labels) or not row[0].strip() or row[0].strip() in designs:
+                raise ValueError(f"Check the field count and unique id at line {reader.line_num}.")
+            key, score = row[0].strip(), row[-1].strip()
+            designs[key] = list(map(float, row[1:-1]))
+            if score == 'pending':
+                pending.append(key)
+            elif score:
+                measured[key] = float(score)
+        plan = suggest(designs, measured, pending=pending, batch=args.batch,
+                       minimize=args.minimize, exploration=args.exploration)
+        best = (min if args.minimize else max)(measured, key=measured.get, default=None)
+        if args.table.read_bytes() != data:
+            raise ValueError("Table changed while planning. Reopen it before using the batch.")
+        print(json.dumps(dict(input_sha256=sha256(data).hexdigest(), measured=len(measured),
+                              pending=len(pending), direction="min" if args.minimize else "max",
+                              best=dict(id=best, score=measured[best]) if measured else None,
+                              next=plan.picks), allow_nan=False, indent=2))
+    except (OSError, ValueError, ArithmeticError, csv.Error) as exc:
+        parser.error(str(exc))
+
+
 def cli():
+    import sys
+    if sys.argv[1:2] == ["suggest"]:
+        return suggest_cli(sys.argv[2:], "zfactor.py suggest")
+    if not Path(__file__).with_name("xfactor.py").is_file():
+        if sys.argv[1:] in ([], ["--help"], ["-h"]):
+            return suggest_cli(["--help"], "zfactor.py suggest")
+        raise SystemExit("Use zfactor.py suggest or get the full Z Factor checkout for research commands.")
     from xfactor import cli as run
     run()
 

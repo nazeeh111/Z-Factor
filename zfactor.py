@@ -196,26 +196,39 @@ class Batch:
     """Ordered recommendations and a predictor fitted to measured rows only."""
     picks: list
     predict: Surface
+    exploration: float
+    available: int
 
     @property
     def ids(self):
         return [row['id'] for row in self.picks]
 
 
-def suggest(designs, measured, *, batch=1, pending=(), minimize=False, exploration=1.6):
+def suggest(designs, measured, *, batch: int = 1, pending=(), minimize: bool = False,
+            remaining: int | None = None, exploration: float | None = None) -> Batch:
     """Propose a batch of unmeasured designs. Never runs an experiment.
 
     Supply {id: numeric features}, {id: observed value} and optional pending
-    ids. All features share a range scale. Leave out responses and identifiers.
-    predict(row) uses only observed values. Novelty also conditions on pending
-    and earlier picks. It is a design heuristic, not a confidence guarantee.
+    ids. remaining caps uncommitted tests and reduces exploration toward the
+    final batch. An explicit exploration weight overrides that schedule.
+    Features are independently range-scaled. Omit outcomes and identifiers.
+    predict(row) uses only observed values. Each prediction_rank compares
+    one estimate with all available designs before selection. Novelty also
+    accounts for pending and earlier picks. It measures design coverage.
     """
     from statistics import fmean, pstdev
 
     pending = tuple(pending)
     if type(batch) is not int or batch < 0 or type(minimize) is not bool:
         raise ValueError("Use a nonnegative integer batch and a boolean direction.")
-    exploration = _number(exploration)
+    if remaining is not None:
+        if type(remaining) is not int or remaining < 0:
+            raise ValueError("Remaining must be a nonnegative number of uncommitted tests.")
+        batch = min(batch, remaining)
+        if exploration is None:
+            future = min(3, (remaining-1)//batch) if batch else 0
+            exploration = (0., .8, 1.6, 2.4)[future]
+    exploration = 1.6 if exploration is None else _number(exploration)
     if exploration < 0:
         raise ValueError("Exploration must be nonnegative.")
     if not designs or (set(measured) | set(pending)) - designs.keys():
@@ -280,27 +293,38 @@ def suggest(designs, measured, *, batch=1, pending=(), minimize=False, explorati
             alpha[j] -= alpha[i]*w
 
     surface = Surface(center if values else None, ranges, train, [spread*a for a in alpha], rate)
-    result = Batch([], surface)
+    seen = set(train) | {points[k] for k in pending}
+    eligible = {}
+    for k, x in points.items():
+        if x not in seen:
+            eligible[k] = x
+            seen.add(x)
+    result = Batch([], surface, exploration if spread else 1., len(eligible))
     if not batch:
         return result
     for k in pending:
         v = project(points[k], basis, rate)
         basis.append((points[k], v, inverse_pivot(v)))
 
-    seen = set(train) | {points[k] for k in pending}
     choices = {}
-    for k, x in points.items():
-        if x not in seen:
-            seen.add(x)
-            v = project(x, basis, rate)
-            choices[k] = (v, _dot(v[:len(weights)], weights))
+    for k, x in eligible.items():
+        v = project(x, basis, rate)
+        choices[k] = (v, _dot(v[:len(weights)], weights))
+
+    # Competition rank in the requested direction. Keep the same tie precision
+    # as the acquisition score so a greedy pick cannot appear to skip a winner.
+    ranks = {}
+    if spread:
+        ordered = sorted((round(mean, 12) for _, mean in choices.values()), reverse=not minimize)
+        for rank, mean in enumerate(ordered, 1):
+            ranks.setdefault(mean, rank)
 
     def novelty(v):
         return math.sqrt(max(0., 1-_dot(v, v)))
 
     def priority(k):
         v, mean = choices[k]
-        return (-mean if minimize else mean) + (exploration if spread else 1.)*novelty(v)
+        return (-mean if minimize else mean) + result.exploration*novelty(v)
 
     for step in range(min(batch, len(choices))):
         if not basis and not step:
@@ -310,6 +334,7 @@ def suggest(designs, measured, *, batch=1, pending=(), minimize=False, explorati
             k = max(choices, key=lambda i: round(priority(i), 12))
         v, mean = choices.pop(k)
         result.picks.append(dict(id=k, prediction=center+spread*mean if values else None,
+                                 prediction_rank=ranks.get(round(mean, 12)),
                                  novelty=novelty(v)))
         if step+1 < batch and choices:
             # Condition the next choice on this location, never on a fabricated label.
@@ -323,38 +348,67 @@ def suggest_cli(argv, prog):
     import argparse
     import csv
     import io
+    import sys
 
-    parser = argparse.ArgumentParser(prog=prog, description="Plan one batch from a CSV without changing it.")
-    parser.add_argument("table", type=Path, help="Columns id, numeric features, score. Use blank or pending for unknown scores.")
-    parser.add_argument("--batch", type=int, default=1, help="Maximum number of new designs")
+    parser = argparse.ArgumentParser(
+        prog=prog, formatter_class=argparse.RawDescriptionHelpFormatter,
+        description="Plan a batch without changing the input or ordering experiments.",
+        epilog=f"""Use {prog} table.csv --batch 4 --remaining 16
+Columns must be id, numeric features, score. Use blank for an untested design.
+An in-flight design reserves its location with the word pending.
+
+id,speed,depth,score
+A,30,2,7.1
+B,40,3,pending
+C,60,2,
+
+Output is JSON. Use --ids to pipe a one-column CSV to another tool.""")
+    parser.add_argument("table", help="CSV path, or - for standard input")
+    parser.add_argument("--batch", type=int, default=1, help="Maximum new designs to propose (default 1)")
+    parser.add_argument("--remaining", type=int, help="Uncommitted test budget, including this batch")
     parser.add_argument("--minimize", action="store_true", help="Prefer lower scores")
-    parser.add_argument("--exploration", type=float, default=1.6, help="Weight on unfamiliar designs")
+    parser.add_argument("--exploration", type=float, help="Override the novelty weight (0 for greedy)")
+    parser.add_argument("--ids", action="store_true", help="Return only selected IDs as CSV")
     args = parser.parse_args(argv)
+    path = None if args.table == '-' else Path(args.table)
     try:
-        data = args.table.read_bytes()
+        data = path.read_bytes() if path else sys.stdin.buffer.read()
         reader = csv.reader(io.StringIO(data.decode("utf-8-sig"), newline=""), strict=True)
         labels = [s.strip() for s in next(reader, [])]
         if (len(labels) < 3 or labels[0] != 'id' or labels[-1] != 'score'
                 or not all(labels) or len(set(labels)) != len(labels)):
             raise ValueError("Use id, one or more uniquely named numeric features, then score.")
         designs, measured, pending = {}, {}, []
+        def number(row, i):
+            try:
+                return _number(float(row[i]))
+            except ValueError:
+                raise ValueError(f"Expected a finite number at line {reader.line_num}, column {i+1}.") from None
+
         for row in reader:
             if not row:
                 continue
             if len(row) != len(labels) or not row[0].strip() or row[0].strip() in designs:
                 raise ValueError(f"Check the field count and unique id at line {reader.line_num}.")
             key, score = row[0].strip(), row[-1].strip()
-            designs[key] = list(map(float, row[1:-1]))
+            designs[key] = [number(row, i) for i in range(1, len(labels)-1)]
             if score == 'pending':
                 pending.append(key)
             elif score:
-                measured[key] = float(score)
+                measured[key] = number(row, len(labels)-1)
         plan = suggest(designs, measured, pending=pending, batch=args.batch,
-                       minimize=args.minimize, exploration=args.exploration)
+                       remaining=args.remaining, minimize=args.minimize, exploration=args.exploration)
         best = (min if args.minimize else max)(measured, key=measured.get, default=None)
-        if args.table.read_bytes() != data:
+        if path and path.read_bytes() != data:
             raise ValueError("Table changed while planning. Reopen it before using the batch.")
+        if args.ids:
+            writer = csv.writer(sys.stdout, lineterminator="\n")
+            writer.writerow(["id"])
+            writer.writerows([i] for i in plan.ids)
+            return
         print(json.dumps(dict(input_sha256=sha256(data).hexdigest(), measured=len(measured),
+                              available=plan.available,
+                              remaining=args.remaining, exploration=plan.exploration,
                               pending=len(pending), direction="min" if args.minimize else "max",
                               best=dict(id=best, score=measured[best]) if measured else None,
                               next=plan.picks), allow_nan=False, indent=2))
@@ -370,6 +424,9 @@ def cli():
         if sys.argv[1:] in ([], ["--help"], ["-h"]):
             return suggest_cli(["--help"], "zfactor.py suggest")
         raise SystemExit("Use zfactor.py suggest or get the full Z Factor checkout for research commands.")
+    if sys.argv[1:] in (["--help"], ["-h"]):
+        print("Plan experiments with  python3 zfactor.py suggest TABLE.csv --batch 4")
+        print("For investigations, see ./research --help or the engine commands below.\n")
     from xfactor import cli as run
     run()
 

@@ -120,3 +120,41 @@ class BatchTest(unittest.TestCase):
             bad = command(tool,'suggest')
             self.assertEqual((bad.returncode,bad.stdout),(2,''))
             self.assertIn('unique id',bad.stderr)
+
+    def test_budget_caps_new_tests_and_controls_exploration(self):
+        for count, expected in [(30, 2.4), (16, 2.4), (12, 1.6), (5, .8), (4, 0), (2, 0), (0, 0)]:
+            plan = suggest(self.x, self.y, pending=[2], batch=4, remaining=count)
+            self.assertEqual(plan.exploration, expected)
+            self.assertEqual(plan.available, 8)
+            self.assertEqual(len(plan.ids), min(4, count))
+            self.assertNotIn(2, plan.ids)
+        override = suggest(self.x, self.y, batch=6, remaining=2, exploration=2.4)
+        self.assertEqual(override.ids, suggest(self.x, self.y, batch=2, exploration=2.4).ids)
+        self.assertEqual(suggest(self.x, self.y).exploration, 1.6)
+        for bad in (-1, .5, True):
+            with self.assertRaises(ValueError):
+                suggest(self.x, self.y, remaining=bad)
+
+    def test_rank_is_by_prediction_alone_and_excludes_reserved_locations(self):
+        for minimize in [True, False]:
+            plan = suggest(self.x, self.y, minimize=minimize, pending=[8], batch=8)
+            order = sorted(plan.ids, key=lambda k: plan.predict(self.x[k]), reverse=not minimize)
+            self.assertEqual([item['prediction_rank'] for item in plan.picks],
+                             [order.index(k)+1 for k in plan.ids])
+        self.assertIsNone(suggest(self.x, {}).picks[0]['prediction_rank'])
+        self.assertIsNone(suggest(self.x, {1:5}).picks[0]['prediction_rank'])
+        tied = suggest({0:[-1], 1:[1], 2:[0], 3:[0]}, {0:4, 1:6}, batch=5)
+        self.assertEqual(tied.available, 1)
+        self.assertEqual(tied.ids, [2])
+
+    def test_pipeline_csv_identifiers_and_actionable_errors(self):
+        command = [sys.executable, '-IBS', ROOT/'research', '--suggest', '-', '--ids']
+        def pipe(data):
+            return subprocess.run(command, input=data, capture_output=True, timeout=120)
+        result = pipe('\ufeffid,x,score\n"α,β",1,\n'.encode())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.decode(), 'id\n"α,β"\n')
+        bad = pipe(b'id,x,score\nA,1,2\nB,private,3\n')
+        self.assertEqual((bad.returncode, bad.stdout), (2, b''))
+        self.assertIn(b'line 3, column 2', bad.stderr)
+        self.assertNotIn(b'private', bad.stderr)

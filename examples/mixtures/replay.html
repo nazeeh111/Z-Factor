@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which mixtures would you test? · Z Factor</title>
+<style>
+  :root { --ink:#171c24; --muted:#505c6b; --faint:#5e6979; --accent:#184ebc; --line:#dfe4ea;
+    --rule:#e8ebef; --panel:white; --ground:#f5f6f8; --focus:#214faa }
+  * {box-sizing:border-box}
+  body {margin:0; background:var(--ground); color:var(--ink); font:14px/20px "Helvetica Neue",Arial,sans-serif;
+    font-variant-numeric:tabular-nums}
+  header,main {width:min(1088px,100% - 64px); margin:auto}
+  header,.bar,.actions,.row,nav,.detail,footer {display:flex; align-items:center; justify-content:space-between; gap:12px}
+  header {height:48px; border-bottom:1px solid var(--line)}
+  .brand {display:flex; align-items:center; gap:8px; font-size:16px; color:var(--ink); text-decoration:none}
+  .brand svg {width:24px; height:24px}
+  header .scope {margin-left:8px; font-weight:400; font-size:14px; color:var(--muted)}
+  a {color:var(--muted); text-underline-offset:3px}
+  a:hover {color:var(--ink)}
+  button,select,.download {display:inline-flex; align-items:center; justify-content:center; background:var(--panel);
+    border:1px solid #cbd1d9; border-radius:6px; height:36px; padding:0 12px; font:inherit; cursor:pointer;
+    color:inherit; text-decoration:none; white-space:nowrap}
+  button:hover,select:hover,.download:hover {border-color:var(--muted)}
+  #advance {background:var(--ink); color:white; border-color:var(--ink); font-weight:500; min-width:144px}
+  #advance:hover {background:#353b44}
+  :focus-visible {outline:3px solid var(--focus); outline-offset:3px}
+  h1,h2,p {margin:0}
+  h1 {font-size:24px; line-height:32px; font-weight:600; letter-spacing:-.4px}
+  h2 {font-size:16px; line-height:24px; font-weight:500}
+  p {color:var(--muted)}
+  .title {margin:32px 0 20px}
+  .title p {padding-top:4px}
+  nav {margin-bottom:16px; flex-wrap:wrap}
+  .actions {gap:8px}
+  .steps {display:flex; align-items:center; gap:4px}
+  .steps span {color:var(--muted); margin-right:4px}
+  .steps button {border-color:transparent; background:none; min-width:36px; padding:0 8px}
+  .steps button:hover {border-color:#a1a7af}
+  .steps button[aria-pressed=true] {background:#e2e6ec; font-weight:600}
+  /* 648px for the ranked curve + 16px gutter + 424px for the four sample rows */
+  .grid {display:grid; grid-template-columns:minmax(0,1fr) 424px; gap:16px}
+  section,.summary {background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:20px; min-width:0}
+  .summary {display:flex; align-items:center; gap:28px; margin-bottom:16px}
+  #count {font-size:16px;line-height:40px}
+  .answer {display:flex; align-items:baseline; gap:8px; white-space:nowrap}
+  #best {font-size:32px; line-height:40px; letter-spacing:-.6px; font-weight:500}
+  .note {font-size:12px; line-height:16px; color:var(--faint)}
+  #finding {max-width:640px; color:var(--ink); font-size:16px; line-height:24px}
+  .summary>div {min-width:152px}
+  .summary>div+div {border-left:1px solid var(--line); padding-left:24px; min-width:120px}
+  .plot {min-width:0; display:flex; flex-direction:column}
+  #chart {width:100%; height:248px; display:block; margin:8px 0}
+  #chart text {fill:var(--faint); font-size:12px}
+  #chart text.label {fill:var(--accent); font-weight:500}
+  #chart .gridline {stroke:var(--rule)}
+  #chart .estimate {stroke:#9ca7b7; fill:none; stroke-width:2}
+  #chart .difference {stroke:var(--accent); stroke-width:1.5}
+  .legend {display:flex; align-items:center; gap:16px; color:var(--muted); font-size:12px; flex-wrap:wrap}
+  .legend span {display:inline-flex; align-items:center; gap:6px}
+  .legend i {display:inline-block; width:10px; height:10px; border:2px solid var(--accent); border-radius:50%}
+  .legend .curve {height:2px; width:14px; border:none; background:#9ca7b7; border-radius:0}
+  .legend .solid {background:var(--accent)}
+  table {width:100%; border-collapse:collapse; text-align:right; margin:8px 0 12px}
+  th,td {padding:0 4px; height:44px; font-weight:400}
+  thead th {color:var(--faint); font-size:12px; height:36px}
+  tbody tr {border-top:1px solid var(--rule)}
+  th:first-child {text-align:left; padding-left:0}
+  th:last-child, td:last-child {padding-right:0}
+  tbody tr.highlight {color:var(--accent); font-weight:500}
+  tbody th {font:14px/20px ui-monospace,Menlo,monospace}
+  td.empty {color:var(--faint)}
+  .detail {gap:16px; border-top:1px solid var(--line); margin-top:24px; padding-top:20px; align-items:flex-start}
+  .detail .download {display:none}
+  .detail p {max-width:680px; margin-top:4px}
+  code {font:13px/20px ui-monospace,Menlo,monospace; display:block; overflow-wrap:anywhere; margin-top:8px}
+  footer {font-size:12px; color:var(--faint); margin:24px 0; align-items:baseline; flex-wrap:wrap}
+  @media(max-width:940px) {
+    .grid {grid-template-columns:1fr}
+    .summary {gap:16px}
+    .summary>div+div {min-width:104px; padding-left:16px}
+    #chart {height:220px}
+    .detail {flex-direction:column}
+  }
+  @media(max-width:680px) {
+    header,main {width:calc(100% - 32px)}
+    header .scope,.steps span {display:none}
+    .title {margin:20px 0 12px}
+    h1 {font-size:22px; line-height:28px}
+    .title .download {display:none}
+    .detail .download {display:inline-flex}
+    nav {gap:8px}
+    .actions {justify-content:space-between; width:100%}
+    select,.steps button,.actions button,.download {height:44px}
+    .steps button {min-width:44px}
+    select {width:100%}
+    #advance {min-width:128px}
+    #chart {height:192px}
+    .summary {display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    .summary>div {min-width:0}
+    .summary,#picks,.plot {padding:16px}
+    #finding {font-size:14px; line-height:20px; grid-column:1/-1}
+    #best {font-size:28px; line-height:32px}
+    .plot .row,.title,.detail {align-items:flex-start; flex-direction:column; gap:4px}
+    .legend {gap:8px}
+    .detail {gap:12px}
+    td,th {padding:0 2px}
+    .grid {gap:12px}
+    .summary {margin-bottom:12px}
+  }
+  @media(max-width:365px) {
+    .steps button {min-width:36px}
+    .steps {gap:0}
+    .plot,#picks,.summary {padding:12px}
+    td,th {font-size:13px}
+  }
+</style>
+<header>
+  <a class="brand" href="https://github.com/nazeeh111/Z-Factor">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" fill="#071D48"/>
+      <path d="M13 15H52L12 49H51" stroke="#E6FF72" stroke-width="7" fill="none" stroke-linejoin="bevel"/>
+      <circle cx="13" cy="15" r="5" fill="white"/><circle cx="51" cy="49" r="5" fill="white"/>
+    </svg>
+    <strong>Z Factor</strong><span class="scope">Experiment replay</span>
+  </a>
+  <a href="https://github.com/nazeeh111/Z-Factor/blob/main/docs/experiments.md">Planner guide</a>
+</header>
+<main>
+  <div class="bar title">
+    <div>
+      <h1>Which mixtures would you test?</h1>
+      <p>Find the highest 28-day strength in a set of 103 concrete mixes. Start with six readings and reveal four at a time.</p>
+    </div>
+    <a class="download" download>Save current CSV</a>
+  </div>
+  <nav aria-label="Replay controls">
+    <select id="policy" aria-label="Selection strategy">
+      <option value="budget">Z Factor with a budget</option>
+      <option value="fixed">Z Factor with a fixed weight</option>
+      <option value="greedy">Highest predictions only</option>
+    </select>
+    <div class="actions">
+      <div class="steps" role="group" aria-label="Choose batch">
+        <span>Batch</span>
+        <button aria-label="Batch 1" aria-pressed="true">1</button>
+        <button aria-label="Batch 2">2</button>
+        <button aria-label="Batch 3">3</button>
+        <button aria-label="Batch 4">4</button>
+      </div>
+      <button id="advance">Reveal results</button>
+    </div>
+  </nav>
+  <div class="summary" aria-live="polite" aria-atomic="true">
+    <div><p>Best known strength</p><div class="answer"><span id="best"></span> MPa</div></div>
+    <div><p>Seen so far</p><div class="answer" id="count"></div></div>
+    <p id="finding"></p>
+  </div>
+  <div class="grid">
+    <section class="plot">
+      <div class="row"><h2>Strength by predicted rank</h2><span class="note" id="scope"></span></div>
+      <svg id="chart" role="img" aria-label="Strength estimates in order, with selected candidates marked"></svg>
+      <div class="legend">
+        <span><i class="curve"></i>Estimates</span>
+        <span><i></i>Selected</span>
+        <span id="key"><i class="solid"></i>Measured</span>
+      </div>
+    </section>
+    <section id="picks">
+      <div class="row"><h2 id="heading">Selected mixes</h2><span class="note">Strength in MPa</span></div>
+      <table aria-labelledby="heading">
+        <thead><tr><th scope="col">Mix</th><th scope="col">Rank</th><th scope="col">Novelty</th><th scope="col">Estimate</th><th scope="col">Actual</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="why"></p>
+    </section>
+  </div>
+  <div class="detail">
+    <div>
+      <h2>Reproduce this choice</h2>
+      <p>Run this command in a Z Factor checkout. It uses only the readings available before this batch.</p>
+      <code id="command"></code>
+    </div>
+    <a class="download" download>Save current CSV</a>
+  </div>
+  <footer>
+    <span>Recorded data · I-Cheng Yeh, <a href="https://doi.org/10.24432/C5FG7D">UCI Concrete Slump Test</a> (2007) · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
+    <span>Development example · Simulated selection order</span>
+  </footer>
+  <noscript>Enable JavaScript to reveal batches or run ./research --demo offline.</noscript>
+</main>
+<script type="application/json" id="data"><!-- replay data --></script>
+<script>
+const find = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const {runs, header, designs} = JSON.parse(find("#data").textContent);
+const policy = find("#policy"), chart = find("#chart");
+const format = x => x.toFixed(2);
+let batch = 1, revealed = false;
+
+function draw() {
+  const {history, readings} = runs[policy.value];
+  const {picks, forecasts, available} = history[batch];
+  const lead = focus(picks, readings);
+  const w = chart.clientWidth, h = chart.clientHeight;
+  const x = rank => 24 + (w-36) * Math.log(rank) / Math.log(available);
+  const y = strength => 36 + (h-68) * (60-strength)/50;
+  const marks = [];
+  for (const v of [10,20,30,40,50,60]) {
+    marks.push(`<text x="0" y="${y(v)+4}">${v}</text>
+      <line class="gridline" x1="24" x2="${w-12}" y1="${y(v)}" y2="${y(v)}"/>`);
+  }
+  for (const rank of [1,2,4,8,16,32,64]) {
+    marks.push(`<text x="${x(rank)}" y="${h-8}" text-anchor="middle">${rank}</text>`);
+  }
+  const points = forecasts.map((f, i) => x(i+1)+","+y(f)).join(" ");
+  marks.push(`<polyline class="estimate" points="${points}"/>`);
+  for (const p of picks) {
+    const px = x(p.prediction_rank), py = y(p.prediction);
+    if (revealed) {
+      const ry = y(readings[p.id]);
+      marks.push(`<line class="difference" x1="${px}" x2="${px}" y1="${py}" y2="${ry}"/>
+        <circle cx="${px}" cy="${ry}" r="5" fill="var(--accent)"/>`);
+    }
+    marks.push(`<circle cx="${px}" cy="${py}" r="4" fill="white" stroke="var(--accent)" stroke-width="2"/>`);
+  }
+  const px = x(lead.prediction_rank), right = px > w/2;
+  const top = revealed ? Math.max(lead.prediction, readings[lead.id]) : lead.prediction;
+  marks.push(`<text x="${px}" y="16" class="label" text-anchor="${right?"end":"start"}">${lead.id} · Rank ${lead.prediction_rank}</text>
+    <line x1="${px}" x2="${px}" y1="24" y2="${y(top)-8}" stroke="var(--accent)" stroke-dasharray="2 4"/>`);
+  chart.innerHTML = marks.join("");
+}
+
+function focus(picks, readings) {
+  const value = p => revealed ? readings[p.id] : policy.value==="greedy" ? -p.prediction_rank : p.prediction_rank;
+  return picks.reduce((a,b) => value(a) >= value(b) ? a : b);
+}
+
+function csv(run, step) {
+  const known = new Set(run.history.slice(0, step+1).flatMap(row => row.ids));
+  const rows = designs.map(row => [...row, known.has(row[0]) ? run.readings[row[0]] : ""]);
+  const text = [header, ...rows].map(row => row.join(",")).join("\n")+"\n";
+  for (const link of all(".download")) {
+    link.download = `mixtures-${policy.value}-after-${step}.csv`;
+    link.href = "data:text/csv;charset=utf-8,"+encodeURIComponent(text);
+  }
+}
+
+function update() {
+  const run = runs[policy.value], {history, readings} = run;
+  const step = revealed ? batch : batch-1;
+  const before = history[batch-1], now = history[step];
+  const {available, picks, exploration} = history[batch];
+  const lead = focus(picks, readings);
+  find("#best").textContent = format(now.best_score);
+  find("#count").textContent = now.measured+" of "+designs.length+" mixes";
+  find("#heading").textContent = "Batch "+batch+" of 4";
+  find("#scope").textContent = "MPa · "+available+" candidates · log rank";
+  find("#advance").textContent = !revealed ? "Reveal results" : batch===4 ? "Start again" : "Next batch";
+  find("#key").style.display = revealed ? "" : "none";
+  all(".steps button").forEach((b,i) => b.setAttribute("aria-pressed", String(i+1===batch)));
+  if (revealed) {
+    const diff = readings[lead.id]-lead.prediction;
+    const gap = diff===0 ? "equal to" : format(Math.abs(diff))+" MPa "+(diff>0?"above":"below");
+    const result = now.best_score > before.best_score
+      ? `It beats the previous best by ${format(now.best_score-before.best_score)} MPa.`
+      : `${now.best_id} still leads.`;
+    find("#finding").textContent = `${lead.id} measured ${format(readings[lead.id])} MPa, ${gap} its estimate. ${result}`;
+  } else {
+    find("#finding").textContent = exploration===0 ?
+      "These are the four highest estimates. Will any beat "+before.best_id+"?" :
+      `${lead.id} ranks ${lead.prediction_rank} of ${available} by predicted strength. Is it worth using one of four slots?`;
+  }
+  find("tbody").innerHTML = picks.map(p =>
+    `<tr class="${p===lead?"highlight":""}"><th scope="row">${p.id}</th><td>${p.prediction_rank}</td>
+    <td>${format(p.novelty)}</td><td>${format(p.prediction)}</td>
+    ${revealed ? "<td>"+format(readings[p.id])+"</td>" : '<td class="empty" aria-label="Hidden">—</td>'}</tr>`).join("");
+  find("#why").textContent = exploration
+    ? `Novelty rewards unfamiliar mixes. It falls near earlier picks in the same batch. This round gives it a weight of ${exploration}.`
+    : `The novelty weight is zero. ${policy.value==="budget" ? "In this last batch there is no later round to benefit from exploration." : "Each batch takes the four highest predictions, even if their mixes are similar."}`;
+  const option = policy.value === "budget" ? "" : " --exploration "+exploration;
+  find("#command").textContent = `./research --demo --table ${batch-1}${option} | ./research --suggest - --batch 4 --remaining ${(5-batch)*4}${option}`;
+  csv(run, step);
+  draw();
+}
+
+policy.addEventListener("change", update);
+all(".steps button").forEach((b,i) => b.addEventListener("click", () => {
+  batch = i+1;
+  revealed = false;
+  update();
+}));
+find("#advance").addEventListener("click", () => {
+  if (revealed) batch = batch%4+1;
+  revealed = !revealed;
+  update();
+});
+window.addEventListener("resize", draw);
+update();
+</script>
+</html>

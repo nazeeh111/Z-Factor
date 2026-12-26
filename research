@@ -16,15 +16,9 @@ HERE = Path(__file__).resolve().parent
 if not sys.path or sys.path[0] != str(HERE):
     sys.path.insert(0, str(HERE))
 
-from integrations import user_context
-from integrations.three_cubes import target
-from integrations.prior_work import cube_evidence
-from integrations.catalog import lookup
-from integrations.setup import ADVANCED_MODES, ROUND_LIMITS, authorize_projects, preference_root, run_preferences
-from integrations.involvement import MODES as INVOLVEMENT_MODES
-from xfactor import command_timeout, configuration, main as engine_main, read_record
 
 def core(*args, **options):
+    from xfactor import main as engine_main
     return engine_main(list(map(str, args)), **options)
 
 
@@ -96,6 +90,7 @@ def drive(run, *overrides):
 
 def list_progress(directory, limit, json_output):
     """Read only recent project checkpoints. Detailed evidence checks require an explicit run."""
+    from xfactor import read_record
     entries = []
     if directory.is_dir() and not directory.is_symlink():
         for run in directory.iterdir():
@@ -142,19 +137,53 @@ def list_progress(directory, limit, json_output):
         print(f"  {launcher} --progress {shell_argument(row['run'])}")
 
 
+QUICK_START = """Plan, investigate and verify with your own agent.
+
+Try it offline
+  ./research --demo                                Replay four batches of measured data
+  ./research --suggest experiments.csv --batch 4   Choose what to measure next
+
+Run an investigation
+  ./research --setup --defaults                    Register in the current project
+  ./research --native --run RUN "question"         Get the first request
+  ./research --submit RUN answer.json              Return the next request or result
+  ./research --progress RUN                        Inspect without spending a round
+  ./research --resume RUN                          Continue a saved investigation
+
+Use --help after --suggest, --setup, --submit or --demo for examples and options."""
+
+
 def main():
     if len(sys.argv) == 1 and sys.stdout.isatty():
-        launcher = shell_argument(sys.argv[0])
-        print("Z Factor researches a question or continues a saved investigation.")
-        print(f"  {launcher} --suggest TABLE   Plan the next measurements")
-        print(f"  {launcher} --setup           Set up this project")
-        print(f"  {launcher} --progress        Find saved investigations")
-        print(f"  {launcher} --help            See research and model options")
-        print("In your coding agent, ask a research question in this project to begin.")
+        print(QUICK_START.replace("./research", shell_argument(sys.argv[0])))
         return
+    if sys.argv[1:2] == ["--demo"]:
+        from integrations.demo import main as demo
+        return demo(sys.argv[2:], shell_argument(sys.argv[0]))
+    if sys.argv[1:2] == ["--submit"]:
+        parser = argparse.ArgumentParser(
+            prog="research --submit", description="Submit an answer and return the next request or final status.",
+            epilog="Include the request_id from --native or --resume. Use --progress RUN before retrying.")
+        parser.add_argument("run", type=Path)
+        parser.add_argument("answer", nargs="?", default="-", help="Reply JSON file (default stdin)")
+        parser.add_argument("--changes", action="store_true",
+                            help="Allow a compact update for hosts retaining the last request")
+        args = parser.parse_intermixed_args(sys.argv[2:])
+        if args.answer == "-" and sys.stdin.isatty():
+            print("Paste one JSON reply with its request_id, then press Ctrl-D on a new line.", file=sys.stderr)
+        try:
+            return core("submit", "--changes" if args.changes else "--next", "--", args.run, args.answer)
+        except subprocess.TimeoutExpired as exc:
+            raise timeout_notice(args.run, exc) from exc
+        except ValueError as exc:
+            if "request_id" not in str(exc) and "refreshed request" not in str(exc):
+                raise
+            run = shell_argument(str(args.run))
+            raise ValueError(f"{exc}. Check {shell_argument(sys.argv[0])} --progress {run} "
+                             "and read the current request before answering.") from exc
     if sys.argv[1:2] == ["--suggest"]:
         from zfactor import suggest_cli
-        return suggest_cli(sys.argv[2:], "research --suggest")
+        return suggest_cli(sys.argv[2:], shell_argument(sys.argv[0]) + " --suggest")
     if sys.argv[1:2] in (["--trace"], ["--recall"], ["--retest"]):
         core(sys.argv[1][2:], *sys.argv[2:])
         return
@@ -177,6 +206,7 @@ def main():
             if args.limit is not None and (args.limit < 1 or args.run is not None):
                 parser.error("--limit needs a positive number and applies only when listing runs.")
             if args.run is None:
+                from integrations.setup import preference_root
                 project = preference_root(Path.cwd()) or Path.cwd()
                 list_progress(project / "research-runs", args.limit or 10, args.json or not sys.stdout.isatty())
                 return
@@ -190,13 +220,32 @@ def main():
         parser.add_argument("run", type=Path)
         parser.add_argument("--project", type=Path, help="Project whose vault should receive this note")
         args = parser.parse_args(sys.argv[2:])
+        from integrations.setup import preference_root
         project = args.project or preference_root(Path.cwd()) or Path.cwd()
         core("report", args.run, "--save-note", project)
         return
     if sys.argv[1:2] == ["--setup"]:
         setup = str(HERE / "integrations" / "setup.py")
         os.execv(sys.executable, [sys.executable, setup, *sys.argv[2:]])
-    p = argparse.ArgumentParser(description=__doc__, epilog="Use --suggest TABLE to plan experiments. Configure with ./research --setup. List recent runs with --progress. Use --progress RUN, --cancel RUN or --amend RUN for an investigation. Use --trace RUN to inspect claims, --recall RUN QUERY for related work, --recall RUN --browse to choose local findings, --retest RUN to rerun affected checks, --export RUN to package a finding, or --save-note RUN for a notebook handoff.")
+    from integrations import user_context
+    from integrations.three_cubes import target
+    from integrations.prior_work import cube_evidence
+    from integrations.catalog import lookup
+    from integrations.setup import ADVANCED_MODES, ROUND_LIMITS, authorize_projects, preference_root, run_preferences
+    from integrations.involvement import MODES as INVOLVEMENT_MODES
+    from xfactor import command_timeout, configuration
+
+    p = argparse.ArgumentParser(
+        usage="research [options] [objective]", formatter_class=argparse.RawDescriptionHelpFormatter,
+        description=QUICK_START.replace("./research", shell_argument(sys.argv[0])),
+        epilog="""Other actions
+  --trace RUN                Inspect the evidence for each claim
+  --retest RUN               Recheck affected findings
+  --recall RUN QUERY         Find related work in the allowed scope
+  --export RUN               Package a finding for independent replay
+  --amend RUN                Link a changed objective
+  --cancel RUN               Stop a running investigation
+  --save-note RUN            Prepare a notebook handoff""")
     group = p.add_mutually_exclusive_group()
     group.add_argument("objective", nargs="?", help="Problem name, URL or full objective")
     group.add_argument("--goal-file", type=Path, help="UTF-8 objective, preserved verbatim")
@@ -213,7 +262,7 @@ def main():
     p.add_argument("--knowledge", choices=ADVANCED_MODES["knowledge"], help="Which prior investigations may supply leads")
     p.add_argument("--knowledge-project", action="append", type=Path, help="Explicit source for authorized knowledge; repeat to select several")
     p.add_argument("--catalog", type=Path, help="Trusted directory of named problem cards")
-    p.add_argument("--run", type=Path)
+    p.add_argument("--run", type=Path, help="New run directory (default research-runs/<id>)")
     p.add_argument("--config", type=Path, help="Trusted JSON config with argv and evidence")
     p.add_argument("--steps", "--max-rounds", type=int, help="Explicit round limit, overriding the effort preset")
     direction = p.add_mutually_exclusive_group()

@@ -1,0 +1,5 @@
+{
+  "verifier": ["python3", "-IBS", "check_refinement.py"],
+  "evidence_files": ["check_refinement.py", "check.py", "refinement.txt", "answer.json"],
+  "knowledge": "isolated"
+}

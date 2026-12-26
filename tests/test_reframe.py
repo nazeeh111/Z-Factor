@@ -112,6 +112,22 @@ class ReframeTests(unittest.TestCase):
                 packet = self.packet(self.finding, current, intervening=[barrier, self.recall])
                 self.assertNotIn("reframe", packet)
 
+    def test_alternating_checked_outcomes_and_correction(self):
+        other = dict(self.finding, verified_claim="The alternative leaves 12 settings.")
+        entries = [dict(response=dict(strategy="test", claim="candidate"), check=c)
+                   for c in (other, self.finding)]
+        state = self.state(self.finding, other, intervening=entries)
+        first = xfactor.prompt(self.run, state)
+        self.assertEqual(first["reframe"]["attempts"], [1, 2, 3, 4])
+        self.assertEqual(first["remaining"], 2)
+        state["rechecks"] = [dict(attempt=2, revision=0, check=dict(other, compatible_settings=13))]
+        self.assertNotIn("reframe", xfactor.prompt(self.run, state))
+        for barrier in (dict(operator_decisions={"test": {"attempt": 2}}),
+                        dict(user_context=[dict(after_attempt=3, applies_to_attempt=1, text="Check lens")])):
+            self.assertNotIn("reframe", self.packet(self.finding, other, intervening=entries, **barrier))
+        (self.run / "evidence.txt").write_bytes(b"recalibrated")
+        self.assertNotIn("reframe", self.packet(self.finding, other, intervening=entries))
+
     def test_operator_choice_interrupts_the_comparison(self):
         current = dict(self.finding, detail="second diagnostic")
         for decision_attempt in (1, 2):

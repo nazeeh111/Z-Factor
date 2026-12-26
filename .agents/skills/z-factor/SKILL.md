@@ -5,6 +5,8 @@ description: Investigate an open question, reproduce evidence or resume a resear
 
 # Z Factor
 
-Choose your tools and approach. Check what prior results already imply under the exact assumptions. Preserve the earliest useful witness and test the most plausible error. Separate reproduction, new findings and later review. Give a replayable result with its limits.
+Work directly with the available tools. Check what earlier results imply under the exact assumptions. Save a feasible witness early. Challenge the strongest result independently and report its scope, replay and remaining gap.
 
-Work directly when practical. For continuity, run `research --native` or register an existing answer with `research --record`. Use `--progress` and `--resume` after an interruption. Register decisive inputs and dependencies. After a correction use `--trace` and `--retest`. [Command details](../../../CLI.md)
+If approaches converge, look for a constraint they all impose. Borrow a mechanism with the same structure and test where the analogy could fail. For a cheap evaluator, [zfactor.explore](../../../docs/discovery.md) can keep competing designs and restart from their strongest witnesses.
+
+For continuity, use `research --native` or `--record`. Register decisive inputs. Check `--progress` before `--resume`, and use `--trace` and `--retest` after corrections. [Commands](../../../CLI.md)

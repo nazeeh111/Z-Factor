@@ -180,11 +180,9 @@ def describe_pathway(state, packet, pathway):
     packet["pathway"] = pathway
     if pathway.get("attempt") == len(state["history"]) and not packet.get("recheck_candidate"):
         packet["guidance"] = "Test the recorded prediction: " + pathway["next_test"]
-    if pathway["mode"] == "moonshot":
+    if pathway["mode"] == "moonshot" and "reframe" not in packet:
         packet["instructions"] += (
-            " Name the restriction shared by the tried approaches. Change the representation or mechanism"
-            " and test a small case where the predictions differ. If the probe fails, drop it; if it works,"
-            " check which part transfers to the original problem."
+            " Try a different representation or mechanism. Test its weakest assumption before scaling up."
         )
     if state["history"] or pathway["mode"] == "moonshot" or any(k in state["config"] for k in ("model", "prompt_model")):
         packet["instructions"] += (
@@ -206,11 +204,14 @@ def describe(state, packet):
     }
     if phase in {"intake", "novelty"}:
         packet["instructions"] += (
-            f" Submit research_check with phase {phase}, scope, sources and coverage. For literature, status"
-            " and overlap give status (checked, limited, unavailable or not_applicable) and detail."
-            " Sources require url, title, version, accessed_on (YYYY-MM-DD) and observation."
-            " Check primary tables and status registers for implied results. Optional prior_bounds entries"
-            " take source (1-based), locator, derivation, assumptions (list) and metric (name, scope, direction, value)."
+            f" research_check needs phase {phase}, scope, sources (url, title, version, accessed_on YYYY-MM-DD,"
+            " observation) and coverage. Give literature, status and overlap each a status (checked, limited,"
+            " unavailable or not_applicable) and detail. Check what prior results already imply."
+        )
+    if phase == "intake" and state["config"].get("verifier"):
+        packet["instructions"] += (
+            " Optional prior_bounds entries take source (1-based), locator, derivation, assumptions (list)"
+            " and metric (name, scope, direction, value)."
         )
     if phase == "novelty":
         packet["instructions"] += (

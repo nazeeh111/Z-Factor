@@ -64,6 +64,26 @@ class ExploreTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             run(49, **self.saved)
 
+    def test_numerical_ties_do_not_evict_a_different_score(self):
+        for a, b in [(1, 1.0), (0.0, -0.0), (2**56, float(2**56))]:
+            with self.subTest(a=a):
+                children = iter([b, -1])
+                run = explore(a, lambda *_: next(children), lambda x: x, trials=2, width=2)
+                self.assertEqual(run.leaders, [a, -1])
+                self.assertIs(type(run.best), type(a))
+
+    def test_resume_preserves_iteration_order_inside_a_witness(self):
+        def step(x, other, rng):
+            x[next(iter(x))] += 1
+            return x
+        def experiment(n, **kw):
+            return explore({"z": 0, "a": 0}, step, lambda x: sum(x.values()),
+                           trials=n, **kw)
+        experiment(1, **self.saved)
+        actual = experiment(2, **self.saved)
+        self.assertEqual(actual.best, {"z": 2, "a": 0})
+        self.assertEqual(actual, experiment(2))
+
     def test_reused_solver_buffer_and_backup_are_independent(self):
         buffer = [0]
         def step(x, y, rng):

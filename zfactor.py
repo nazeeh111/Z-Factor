@@ -19,8 +19,8 @@ class Search:
     last_gain: int
 
 
-def _encode(value):
-    return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
+def _encode(value, *, sort_keys=True):
+    return json.dumps(value, sort_keys=sort_keys, separators=(',', ':'), allow_nan=False)
 
 
 def _save(path, data):
@@ -65,7 +65,10 @@ def explore(start, propose, score, *, trials, key=None, width=12, seed=0,
             return None
         if type(value) is not int and not (isinstance(value, float) and math.isfinite(value)):
             raise ValueError("Expected a finite score or None.")
-        group = key(candidate) if key else value
+        # A numeric tie is a single default cell, including 1 vs 1.0 and signed zero.
+        group = int(value) if isinstance(value, float) and value.is_integer() else value
+        if key is not None:
+            group = key(candidate)
         return dict(candidate=candidate, score=value, group=_encode(group))
 
     done = last_gain = 0
@@ -99,7 +102,9 @@ def explore(start, propose, score, *, trials, key=None, width=12, seed=0,
     def commit():
         nonlocal previous
         if path:
-            data = _encode(dict(setup=setup, trials=done, last_gain=last_gain, pool=pool)).encode()
+            # A proposal may iterate a mapping in the order it was constructed.
+            state = dict(setup=setup, trials=done, last_gain=last_gain, pool=pool)
+            data = _encode(state, sort_keys=False).encode()
             if json.loads(data)['pool'] != pool:
                 raise ValueError("Use JSON candidates with lists and string keys.")
             check_inputs()

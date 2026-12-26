@@ -46,9 +46,9 @@ def stop_group(child):
             raise
 
 
-def reap(child):
+def reap(child, timeout=1):
     try:
-        child.wait(timeout=1)
+        child.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
         # A kernel operation may delay exit after SIGKILL.
         pass
@@ -85,6 +85,16 @@ def guard_command(owner, launch_status, argv):
             finally:
                 stop_group(child)
                 reap(child)
+                # The leader may be gone while a killed worker still owns a
+                # file lock. Signal zero only probes for the group. Never send
+                # another real signal after releasing the leader's PID.
+                end = time.monotonic() + 1
+                while time.monotonic() < end:
+                    try:
+                        os.killpg(child.pid, 0)
+                    except (ProcessLookupError, PermissionError):
+                        break
+                    time.sleep(.01)
     finally:
         signal.set_wakeup_fd(-1)
         os.close(notify)
@@ -152,7 +162,8 @@ def managed_command(argv, *, cwd, env, stderr, deadline, timeout):
         if child is not None:
             child.stdin.close()
             child.stdout.close()
-            reap(child)
+            # Allow the guardian to finish both bounded cleanup steps.
+            reap(child, timeout=3)
 
 
 def exchange(argv, payload, *, cwd, env, timeout, limit, stderr=None, cancel_marker=None):

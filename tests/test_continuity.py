@@ -56,10 +56,14 @@ class Continuity(unittest.TestCase):
             cli("start", "Count the lines in input.txt", "--run", run, "--config", config, "--steps", "1")
             process = subprocess.Popen([*CORE, "drive", str(run)], start_new_session=True)
             try:
-                deadline = time.monotonic() + 12
-                while not (base / "checking").exists() and time.monotonic() < deadline:
+                # Interpreter startup can dominate on a busy host. Once the
+                # checker is ready the separate two-second cleanup bound applies.
+                ready = base / "checking"
+                deadline = time.monotonic() + 60
+                while not ready.exists():
+                    self.assertIsNone(process.poll(), "Driver exited before its checker was ready")
+                    self.assertLess(time.monotonic(), deadline, "Checker did not start within 60 seconds")
                     time.sleep(.025)
-                self.assertTrue((base / "checking").exists())
                 self.assertTrue((run / "response.json").is_file())
             finally:
                 if process.poll() is None:

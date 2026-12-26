@@ -2,16 +2,17 @@
 
 ## Set up Z Factor in a project
 
+**Want to try it first?** From a checkout or the extracted [release kit](https://github.com/nazeeh111/Z-Factor/releases/latest), run `./research --demo`. It works offline without setup. For just the [experiment planner](experiments.md) or [design search](discovery.md), copy `zfactor.py` into your Python project.
+
 Give the repository URL to your coding host and ask it to install Z Factor in the current project. For a new project, place the checkout at `.z-factor/engine`. [Z Factor repository](https://github.com/nazeeh111/Z-Factor)
 
 For a new installation, run these commands from your project root. They download the engine, integrations, documentation and examples. The evaluation archive and test suite stay on GitHub. If you already have a checkout, [upgrade it in place](#saved-preferences).
 
 ```sh
-mkdir -p .z-factor
 git clone --depth=1 --single-branch --filter=blob:none --sparse \
   https://github.com/nazeeh111/Z-Factor .z-factor/engine
 git -C .z-factor/engine sparse-checkout set .agents catalog integrations docs examples
-./.z-factor/engine/research --setup --project .
+./.z-factor/engine/research --setup --project . --defaults
 ```
 
 For the entire repository or a Git client without sparse checkout, use `git clone https://github.com/nazeeh111/Z-Factor .z-factor/engine` in place of the two Git commands. To restore the test suite and research history in a sparse installation later, run `git -C .z-factor/engine sparse-checkout disable` and `git -C .z-factor/engine fetch --unshallow`. The project and saved runs stay in place. [Git clone options](https://git-scm.com/docs/git-clone) · [Measured installation sizes and replay](../evaluation/installation/README.md)
@@ -26,7 +27,7 @@ For an offline setup with a trusted checkout already available, run its local se
 python3 /path/to/Z-Factor/integrations/setup.py --project /path/to/project
 ```
 
-The first terminal setup asks how you want to participate. You can enter a number, the displayed choice, or its mode name.
+Omit `--defaults` to choose how to participate during the first terminal setup. You can enter a number, the displayed choice, or its mode name.
 
 - **How involved would you like to be?** Let Z Factor work independently (`autonomous`), send you progress updates (`updates`), or send updates and ask when it needs you to choose (`consult`).
 
@@ -38,7 +39,7 @@ Unattended setup defaults to `autonomous`. A host that has already collected you
 python3 .z-factor/engine/integrations/setup.py --project . --involvement updates
 ```
 
-**Installing through an agent.** For an ordinary installation, run setup with `</dev/null` and the requested host. Unattended setup skips the optional tools and notebook. Apply an involvement preference when the researcher gives one. On upgrade, preserve the existing profile and runs. Run `--progress` to find checkpoints before starting a new investigation. [Upgrade procedure](#saved-preferences)
+**Installing through an agent.** For an ordinary installation, run setup with `--defaults` and the requested host. Unattended setup skips the optional tools and notebook. Apply an involvement preference when the researcher gives one. On upgrade, preserve the existing profile and runs. Run `--progress` to find checkpoints before starting a new investigation. [Upgrade procedure](#saved-preferences)
 
 ### Optional Stack+ skills
 
@@ -78,14 +79,30 @@ The returned path identifies the Markdown snapshot. In Obsidian, choose **Open f
 
 ### Saved preferences
 
-To upgrade, keep the engine at its current path. Leave the surrounding project, preferences, `research-runs` and private files in place. Older profiles are read in place. Setup writes the current format when you change a preference.
+For an existing installation, inspect the working tree, current checkpoints and any outstanding response before updating. Check that the remote is the expected project. For a clean checkout on main, run
+
+```sh
+git -C .z-factor/engine status --short --branch
+git -C .z-factor/engine remote get-url origin
+./.z-factor/engine/research --progress
+```
+
+Keep a copy of any outstanding request and the saved state. If a model or external operation is running, let it finish or check its last effect before retrying.
+
+```sh
+git -C .z-factor/engine pull --ff-only origin main
+./.z-factor/engine/research --setup --project . --defaults
+./.z-factor/engine/research --progress
+```
+
+Use the same host selection as before. Keep the engine at its current path. Leave the surrounding project, preferences, `research-runs` and private files in place. Older profiles are read in place. Setup writes the current format when you change a preference.
 
 **Upgrading from X Factor or Project Z?** Keep your checkout and preferences in `.x-factor` or `.project-z`. Substitute the directory you already use for `.x-factor` in these commands. Check the repository URL and any local edits first. For a clean installation from the old official repository on the main branch, run the following from your project. Repeat the setup command with each host you use. It registers `z-factor` and retires a stale `x-factor` or `project-z` link only when it points to this checkout’s missing or empty former skill directory. Existing skills from other checkouts stay in place.
 
 ```sh
 git -C .x-factor/engine remote set-url origin https://github.com/nazeeh111/Z-Factor.git
 git -C .x-factor/engine pull --ff-only origin main
-./.x-factor/engine/research --setup --project . --host codex
+./.x-factor/engine/research --setup --project . --host codex --defaults
 ```
 
 If several directories contain profiles, setup stops so you can review the two sets of permissions. Opening a run keeps its original objective, attempt budget and pending request when the evidence is unchanged. Use `--trace RUN` to inspect it before authorizing any verifier. The [upgrade replay](../evaluation/upgrade.py) exercises the three host registrations in disposable projects.

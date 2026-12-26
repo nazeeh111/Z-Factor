@@ -4,6 +4,14 @@ A checked witness, an improvement over an earlier result and an advantage over a
 
 ## Current release
 
+- [Two materials campaigns](materials/README.md) · [Plan and controls](materials/plan.md) · [Results and order digests](materials/results.json) · [Replay all eight runs](materials/check.py)
+- [Five-level chains with narrower rates](../examples/thermal/README.md#check-the-two-new-designs) · [Constructor](../examples/thermal/refine.py) · [Negative controls and exact inertia check](../tests/test_refinement.py)
+- [Offline development example](../examples/mixtures/README.md) · [Planner assumptions](../docs/experiments.md) · [Research behind the design](../docs/discovery-research.md)
+
+## Earlier agent and search studies
+
+These results predate the batch planner. The technical report describes that earlier release.
+
 - [Six construction problems with GPT-6.3 Astra](astra/README.md) · [Frozen protocol](astra/protocol.md) · [Why these benchmarks](astra/selection.md) · [Score the submissions](astra/replay.py)
 - [Five-level thermal design](../examples/thermal/README.md) · [Rate-range theorem and counterexample](frontiers/rate-range/README.md) · [Exact check](frontiers/rate-range/verify.py)
 - [Technical report](../paper/paper.pdf) · [Report sources](../paper/source.zip) · [Design decisions and recent research](../docs/discovery-research.md)

@@ -1,6 +1,20 @@
 # Run an investigation
 
-For a native agent, [start in your project](docs/connect.md#set-up-z-factor-in-a-project). For one in-process search, [import `explore`](docs/discovery.md#keep-useful-alternatives-in-python). Use the commands below for a research record, a model driver or a verifier.
+Use `./research` at the repository root or `./.z-factor/engine/research` from an [installed project](docs/connect.md#set-up-z-factor-in-a-project). Only the parts you call are required.
+
+| Goal | Command |
+|---|---|
+| See real measurements revealed in four stages | `./research --demo` |
+| Plan the next four of sixteen tests | `./research --suggest experiments.csv --batch 4 --remaining 16` |
+| Search a cheap objective in Python | [Import explore](docs/discovery.md#keep-useful-alternatives-in-python) |
+| Start a saved investigation | `./research --native --run RUN --goal-file objective.md` |
+| Supply a reply | `./research --submit RUN answer.json` |
+| Inspect a checkpoint | `./research --progress RUN` |
+| Continue with a new observation | `./research --resume RUN --context-file measurement.md` |
+| Review a correction | `./research --trace RUN --impact` |
+| Reproduce a result elsewhere | `./research --export RUN --attempt 1 --test-replay --out result.zip` |
+
+Use a new path for RUN when starting. Reuse that path on subsequent calls. A [worked example](examples/thermal/README.md#check-the-two-new-designs) includes a real verifier and detached replay.
 
 The core uses the Python standard library and POSIX file locking. Use Python 3.10+ for the full test and example suite. A host with model and source tools supplies research capability. The bundled smoke test works offline.
 
@@ -13,22 +27,32 @@ this checkout or run that revision with Python 3.13+ on `PATH`. Then try
 
 The public commands are `./research` and `python3 zfactor.py`. Older integrations can continue using `xfactor.py` and their original operation IDs.
 
+## Plan from a table
+
+```sh
+./research --demo --table 0 | ./research --suggest - --batch 4 --remaining 16
+```
+
+Use columns `id`, numeric inputs, then `score`. A blank score is eligible. Mark committed work `pending`. The default output is JSON. `--ids` prints a single-column CSV. Use `--minimize` for a cost and `--remaining` for the number of uncommitted slots including the current batch. The [experiment guide](docs/experiments.md) covers the Python API, output fields, assumptions and examples. This command does not run a model or write a checkpoint.
+
 ## Native agent
 
-Open this repository or a staged Stack+ Z Factor package as a project. Explicitly ask the host to run [the skill](.agents/skills/z-factor/SKILL.md) on the problem. The agent runs the following commands on your behalf. The positional argument accepts an exact name, URL or a complete objective. A UTF-8 file preserves original line endings and wording.
+Ask your host to use the [skill](.agents/skills/z-factor/SKILL.md) on a question, URL or problem name. It can work directly, use a trusted local verifier or keep a run on disk. A UTF-8 goal file preserves the objective verbatim.
 
 ```sh
 ./research --native --goal-file objective.md --run research-runs/problem
-python3 zfactor.py status research-runs/problem
-python3 zfactor.py report research-runs/problem
+./research --submit research-runs/problem answer.json
+./research --progress research-runs/problem
 ./research --resume research-runs/problem
 ```
 
-A standalone `--native` command emits the next JSON packet for the active host. The model submits a response with `python3 zfactor.py submit RUN -` on stdin and obtains the next packet with `next RUN`. Use `python3 zfactor.py submit RUN - --next` to receive the next packet or terminal status in a single call. Standalone `submit` still prints the verifier’s receipt. The user does not need to move these packets. Native research uses the host's existing grants and selected model. The model starts a new run only for a new investigation.
+The first command returns a JSON request. Your host answers it using the exact `request_id`. Submit one JSON reply from a file or pipe it to `./research --submit RUN -`. This returns the next request or the run status. A terminal status includes the checker's finding when applicable. For a reply to the same request that has already been accepted, the identical submission does not add another attempt. A changed or stale reply may be rejected. After a lost response, inspect `--progress` and the last external effect before retrying.
+
+Use a trusted `--config` to add a verifier. An unverified claim remains open. For an answer you already have, use [record](#record-a-result-you-already-have) without a request ID. Existing callers can use `python3 zfactor.py submit RUN -` for just the verification receipt, `next RUN` for a request or `report RUN` for a Markdown report.
 
 ### Keep a previous request in a host
 
-A host that already retains the last full request can use `python3 zfactor.py submit RUN - --changes`. Read the returned JSON object and expand it against that same request before using the result. This opt-in reduces [data transferred on continuing runs](evaluation/update-cost/README.md). Default requests, cold starts and the on-disk research record stay self-contained.
+A host that already retains the last full request can use `./research --submit RUN - --changes`. Read the returned JSON object and expand it against that same request before using the result. This opt-in reduces [data transferred on continuing runs](evaluation/update-cost/README.md). Default requests, cold starts and the on-disk research record stay self-contained.
 
 ```python
 from integrations.continuation import expand
@@ -59,7 +83,7 @@ Save the question as `objective.md` and the response as `answer.json`. Supply a 
 ./research --trace research-runs/value
 ```
 
-Use exact integers, fraction objects or strings when a decimal would change value on a JSON float round trip. The engine rejects such numeric literals. Use a configuration without a model command. A catalog card referencing a configuration uses its declared `workdir`, resolved relative to that configuration. Omit both `request_id` and `tool_call`. For stdin use `--record -`. A supplied objective must match the original byte for byte in UTF-8. Provide the usual intake for an external result and name its sources. A first submission binds one request, uses one attempt and returns status without a model call. A missing checker leaves the claim unresolved. If a checker stops after the reply is saved, use `--resume RUN` to retry. Use the ordinary submit command for a pending request.
+Use exact integers, fraction objects or strings when a decimal would change value on a JSON float round trip. The engine rejects such numeric literals. Use a configuration without a model command. A catalog card referencing a configuration uses its declared `workdir`, resolved relative to that configuration. Omit both `request_id` and `tool_call`. For stdin use `--record -`. A supplied objective must match the original byte for byte in UTF-8. Provide the usual intake for an external result and name its sources. A first submission binds one request, uses one attempt and returns status without a model call. A missing checker leaves the claim unresolved. If a checker stops after the reply is saved, inspect its effects and `--progress RUN` before using `--resume RUN`. Use the ordinary submit command for a pending request.
 
 Use [the evidence guide](docs/evidence.md) to check assumptions, source attribution and changes in dependent results. See the [paired timing experiment](evaluation/record-cost/README.md) for the cost of keeping a ledger.
 

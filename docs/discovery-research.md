@@ -10,6 +10,18 @@ Z Factor began with a question that is still useful as models improve. What woul
 
 A capable agent can already pick a solver, write its own tests and replace a failing idea. Let it. External support matters when the research state is outside the context window, the agent cannot reliably judge its own answer, an intermediate witness is about to be lost, or changing a file silently weakens an old conclusion. Elapsed time alone cannot provide an independently specified decision rule.
 
+[AlienLab](https://arxiv.org/abs/2612.37602) reports that Astra completed 80.2% of 348 instances of simulated experimental discovery. The evaluation asks whether a law predicts unseen tests and whether the agent's observations actually support it. The result is specific to those laboratories and their budget. It strengthens the case for a short skill, optional tools and an independent check. It gives no estimate of Z Factor's effect.
+
+## Measuring what to test next
+
+[Autonomous Science Bench](https://arxiv.org/abs/2610.18449) distinguishes discovering good designs from ranking unseen ones. [Recursive Autonomous Science](https://arxiv.org/abs/2612.33746) separates changes to planning and prediction and looks for confirmation on separate runs. We took the narrower question of what to measure with an existing predictor. For a small table, a single call can score a complete pool and account for pending work. The agent chooses which features and constraints make a comparison scientifically meaningful.
+
+The [two materials replays](../evaluation/materials/README.md) exposed a real failure. The default missed the prediction gate on both tasks. A prespecified taper helped on oxides, yet its alloy ranking was worse than the default. The [budget option](experiments.md) implements that taper. The default remains available without a budget. Neither can substitute for a natural baseline or for a reserved test of the final scientific claim.
+
+[Desautels, Krause and Burdick](https://www.jmlr.org/papers/v15/desautels14a.html) give a principled treatment of delayed observations in batch Gaussian process optimization. Z Factor uses the useful distinction between updating coverage when a location is chosen and updating the mean when a measurement arrives. Its finite length search, regularization and weights are practical choices. The original convergence analysis does not certify this implementation.
+
+A second kind of progress needs no new predictor. In the [thermal construction](../examples/thermal/README.md#what-blocked-the-old-search), two rates prove that continuing the old search at fixed energy levels cannot improve its result. Freeing one conductance changes the feasible set. This is the kind of intervention left to the investigator.
+
 ## Three leads about creativity
 
 | Source and observation | What transfers | What remains unproven |
@@ -28,7 +40,7 @@ These studies motivate a testable response to a stall. They do not justify manda
 
 **Carry evidence across sessions.** A [search handoff](../evaluation/search-decisions/README.md) showed how four recent results could hide the strongest witness. The checked ledger preserves that witness and its qualifications. During local search a separate checkpoint can preserve competing designs before a formal submission. It re-evaluates the saved pool and refuses changed declared inputs. Use a new scope for a different experiment. A restart cannot recover work that was never saved.
 
-**Keep experience local and challenge it.** On [120 new retrieval questions](../evaluation/recall/continuation/README.md), automatic selection recovered just four exact sets. A lexical hit is a lead. Use shared conditions to find earlier checks, compare the source assumptions and reproduce the relevant step. The short [field notes](discovery.md) link methods to inspectable failures or successes. The system adds no cross-project sharing by default.
+**Keep experience local and challenge it.** [Beyond Final Scores](https://arxiv.org/abs/2608.13417) reports mixed effects from experience reuse on long tasks. On [120 new retrieval questions](../evaluation/recall/continuation/README.md), automatic selection recovered just four exact sets. A lexical hit is a lead. Use shared conditions to find earlier checks, compare the source assumptions and reproduce the relevant step. The short [field notes](discovery.md) link methods to inspectable failures or successes. The system adds no cross-project sharing by default.
 
 **Verify the object, then revisit credit.** [RSI-Atlas](https://arxiv.org/abs/2611.38294) evaluates a step against a specific predecessor. [DeltaScience](https://arxiv.org/abs/2611.35868) distinguishes reaching an answer from repeating it. In this repository [an apparent cube improvement](../evaluation/prior-credit/README.md) was already implied by an earlier table. A passing verifier, a better number than a starting point, a reproducible method and a new scientific discovery each require their own evidence. The new comparison tests one construction per arm per instance and cannot establish repeatability.
 

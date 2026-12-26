@@ -20,7 +20,7 @@ The report certifies an exact minimum of **7** after two rounds. The first round
 | `capabilities.route_search.argv` | `objective` and the model's `input` object | Observation containing a proposed route, total cost and vertex labels |
 | `verifier` | Original `objective` and submitted `response` | `status`, `detail` and, on acceptance, `verified_claim` |
 
-`replay_adapter.py` is deterministic and makes no inference calls. Replace its `model` argv with your own adapter to use a standalone model. For a native host, remove the `model` entry and use the JSON packet returned by the front door. Submit your candidate through `python3 zfactor.py submit RUN -`. The [CLI guide](../../CLI.md) describes both routes.
+`replay_adapter.py` is deterministic and makes no inference calls. Replace its `model` argv with your own adapter to use a standalone model. For a native host, remove the `model` entry and use the JSON request returned by `./research --native`. Return your candidate on stdin to `./research --submit RUN -` for the next request or status. The [CLI guide](../../CLI.md) describes both routes.
 
 `search.py` proposes a route and vertex labels. `check.py` independently reads the supplied network, checks the route cost and checks that the labels satisfy `label[v] - label[u] <= weight(u, v)` on every directed edge. Summing these inequalities along any S-to-T route gives a lower bound of `label[T] - label[S]`, which the supplied route attains. The checker rejects a genuine route of cost 8 presented as optimal and rejects the original certificate under a changed objective that merely asks for a route of cost at most 8.
 

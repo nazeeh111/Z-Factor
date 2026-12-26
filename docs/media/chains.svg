@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="378" viewBox="0 0 960 378" role="img" aria-labelledby="chains-title chains-desc">
+  <title id="chains-title">Five-level thermal designs</title>
+  <desc id="chains-desc">The earlier search ended at a rate ratio of 8,897.85. At fixed energy levels, a new construction reaches 4,877.33. A second design with new energy levels reaches 4,351.29. Both have a 1.401 percent amplitude gain.</desc>
+  <rect width="960" height="378" fill="#f2f6fc"/>
+  <g font-family="Helvetica Neue,Arial,sans-serif">
+    <text x="32" y="42" fill="#071d48" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0">Design</text>
+    <text x="236" y="42" fill="#071d48" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0">Fastest / slowest rate</text>
+    <text x="926" y="42" fill="#071d48" font-size="23" font-weight="700" text-anchor="end" letter-spacing="0">Gain</text>
+    <path d="M263 64L263 322" stroke="#d0ddec" stroke-width="1.5"/>
+    <text x="263" y="351" fill="#415879" font-size="18" font-weight="400" text-anchor="middle" letter-spacing="0">5k</text>
+    <path d="M347 64L347 322" stroke="#d0ddec" stroke-width="1.5"/>
+    <text x="347" y="351" fill="#415879" font-size="18" font-weight="400" text-anchor="middle" letter-spacing="0">10k</text>
+    <path d="M431 64L431 322" stroke="#d0ddec" stroke-width="1.5"/>
+    <text x="431" y="351" fill="#415879" font-size="18" font-weight="400" text-anchor="middle" letter-spacing="0">20k</text>
+    <path d="M542 64L542 322" stroke="#d0ddec" stroke-width="1.5"/>
+    <text x="542" y="351" fill="#415879" font-size="18" font-weight="400" text-anchor="middle" letter-spacing="0">50k</text>
+    <path d="M626 64L626 322" stroke="#d0ddec" stroke-width="1.5"/>
+    <text x="626" y="351" fill="#415879" font-size="18" font-weight="400" text-anchor="middle" letter-spacing="0">100k</text>
+    <text x="32" y="97" fill="#071d48" font-size="22" font-weight="400" text-anchor="start" letter-spacing="0">Archive</text>
+    <path d="M236 90L614.6 90" stroke="#7c95ba" stroke-width="3"/>
+    <circle cx="614.6" cy="90" r="7" fill="#7c95ba" stroke="#7c95ba" stroke-width="3"/>
+    <text x="749" y="97" fill="#071d48" font-size="22" font-weight="400" text-anchor="end" letter-spacing="0">91,038.70</text>
+    <text x="926" y="97" fill="#071d48" font-size="22" font-weight="400" text-anchor="end" letter-spacing="0">1.46686%</text>
+    <text x="32" y="149" fill="#071d48" font-size="22" font-weight="400" text-anchor="start" letter-spacing="0">One edge</text>
+    <path d="M236 142L411.8 142" stroke="#7c95ba" stroke-width="3"/>
+    <circle cx="411.8" cy="142" r="7" fill="#7c95ba" stroke="#7c95ba" stroke-width="3"/>
+    <text x="749" y="149" fill="#071d48" font-size="22" font-weight="400" text-anchor="end" letter-spacing="0">17,068.05</text>
+    <text x="926" y="149" fill="#071d48" font-size="22" font-weight="400" text-anchor="end" letter-spacing="0">1.46686%</text>
+    <text x="32" y="201" fill="#071d48" font-size="22" font-weight="400" text-anchor="start" letter-spacing="0">Search</text>
+    <path d="M236 194L332.9 194" stroke="#7c95ba" stroke-width="3"/>
+    <circle cx="332.9" cy="194" r="7" fill="#7c95ba" stroke="#7c95ba" stroke-width="3"/>
+    <text x="749" y="201" fill="#071d48" font-size="22" font-weight="400" text-anchor="end" letter-spacing="0">8,897.85</text>
+    <text x="926" y="201" fill="#071d48" font-size="22" font-weight="400" text-anchor="end" letter-spacing="0">1.40004%</text>
+    <text x="32" y="253" fill="#071d48" font-size="22" font-weight="400" text-anchor="start" letter-spacing="0">Fixed energies</text>
+    <path d="M236 246L260 246" stroke="#184ebc" stroke-width="3"/>
+    <circle cx="260" cy="246" r="8" fill="#e6ff72" stroke="#184ebc" stroke-width="3"/>
+    <text x="749" y="253" fill="#184ebc" font-size="22" font-weight="700" text-anchor="end" letter-spacing="0">4,877.33</text>
+    <text x="926" y="253" fill="#071d48" font-size="22" font-weight="400" text-anchor="end" letter-spacing="0">1.40100%</text>
+    <text x="32" y="305" fill="#071d48" font-size="22" font-weight="400" text-anchor="start" letter-spacing="0">Free energies</text>
+    <path d="M236 298L246.2 298" stroke="#184ebc" stroke-width="3"/>
+    <circle cx="246.2" cy="298" r="8" fill="#e6ff72" stroke="#184ebc" stroke-width="3"/>
+    <text x="749" y="305" fill="#184ebc" font-size="22" font-weight="700" text-anchor="end" letter-spacing="0">4,351.29</text>
+    <text x="926" y="305" fill="#071d48" font-size="22" font-weight="400" text-anchor="end" letter-spacing="0">1.40100%</text>
+    <text x="32" y="351" fill="#415879" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0">Log scale</text>
+  </g>
+</svg>

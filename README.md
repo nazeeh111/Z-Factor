@@ -1,80 +1,139 @@
 # <img src="docs/media/masthead.svg" width="960" alt="Z Factor — autonomous scientific discovery">
 
-**Turn a research question into an experiment another scientist can rerun.** Z Factor is a lightweight framework for autonomous scientific discovery. Your AI agent chooses the method. Z Factor helps it keep competing designs, resume a search and trace which conclusions depend on a corrected measurement.
+**Give your AI agent a research question and an experiment budget.** Z Factor helps it decide what to test next, resume from the strongest result and leave evidence another scientist can check.
 
-[Install](#install) · [Offline kit](https://github.com/nazeeh111/Z-Factor/releases/latest) · [Reproduce a result](#reproduce-a-result) · [Astra comparison](#six-construction-problems) · [Paper](paper/paper.pdf) · [LaTeX](paper/source.zip) · [Contribute](CONTRIBUTING.md)
+Use your own agent, solver and data. The planner and design search fit in [one 19 KB Python file](zfactor.py). The full framework runs on macOS or Linux with Python 3.10+ and no third-party packages.
 
-## Reproduce a result
+[Try the demo](#which-four-would-you-test) · [Install](#install) · [Check a discovery](#a-result-you-can-challenge) · [Benchmarks](#benchmarks) · [Agent guide](.agents/skills/z-factor/SKILL.md) · [CLI](CLI.md)
 
-**Can a hotter system relax faster with a narrower range of transition rates?** In a five-level model, the hotter preparation excites less of the slowest decaying mode even though every three-level test points the other way. This is a form of the [Mpemba effect](evaluation/frontiers/thermal-limits/question.md).
+## Which four would you test?
 
-The key observation came from the earlier witness. Its slow mode has equal values at levels 4 and 5. Changing the edge between them preserved that mode and cut the fastest-to-slowest rate ratio from 91,039 to 17,068. Searching the remaining parameters brought it to **8,898**, a 90.23% reduction overall.
+You know the strength of six concrete mixtures. You have 97 more to choose from and a budget of 16 tests. Picking the four highest estimates would miss the strongest mix in the first round. Z Factor spends one slot on **M049**, ranked **31st** by predicted strength.
 
-[![Three checked designs. The rate ratio falls from 91,038.70 to 17,068.05 to 8,897.85. The slow-mode gain moves from 1.467% to 1.400%.](docs/media/rate-range.svg)](examples/thermal/README.md)
+<a href="examples/mixtures/README.md"><picture><source media="(max-width: 600px)" srcset="docs/media/mixtures-small.svg"><img width="960" src="docs/media/mixtures.svg" alt="M049 was estimated at 35.13 MPa and measured 58.53 MPa, the highest strength among 103 mixes. The other measurements are shown after the fact."></picture></a>
 
-The [exact checker](examples/thermal/check.py) verifies that the mode remains the slowest and that both normalized rate residuals exceed 0.00119 on all ten triples. The late-time amplitude gain remains above 1.4%. A [follow-up proof](evaluation/frontiers/rate-range/README.md) gives the sharp exponential growth rate of the required ratio as levels are added at fixed small margins. These are results in a mathematical model.
-
-Reproduce all three designs offline from the [release kit](https://github.com/nazeeh111/Z-Factor/releases/latest) or full checkout. You only need Python 3.11+.
+[Download the interactive replay](https://github.com/nazeeh111/Z-Factor/releases/latest/download/z-factor-demo.html) and open it offline. Switch strategies, reveal each batch and save the table at any step. Or run these commands inside the [release kit](https://github.com/nazeeh111/Z-Factor/releases/latest) or checkout.
 
 ```sh
-python3 -IBS evaluation/frontiers/rate-range/verify.py
+./research --demo
+./research --demo --table 0 | ./research --suggest - --batch 4 --remaining 16
 ```
 
-[Repeat the search](examples/thermal/README.md#repeat-the-search) · [Pause and resume](examples/thermal/README.md#pause-and-resume) · [Save and export the result](examples/thermal/README.md#replay-the-witness) · [Inspect the exact witness](examples/thermal/answer.json) · [Test an invalid one](tests/test_thermal.py)
+The second command rebuilds the first decision from the six readings alone. Each pick includes its estimated strength, rank and novelty under the fitted model. These are [recorded UCI measurements](examples/mixtures/README.md) in a simulated order. This example was used in development.
 
 ## Install
 
-Use the agent you already have. The engine runs on macOS or Linux with Python 3.10+ and no third-party packages. Ask your agent to install Z Factor from this repository or run these commands in a new project.
+Run these commands in the root of a **new project**. The sparse checkout leaves the research archive on GitHub.
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/nazeeh111/Z-Factor .z-factor/engine
 git -C .z-factor/engine sparse-checkout set .agents catalog integrations docs examples
-./.z-factor/engine/research --setup --project . </dev/null
+./.z-factor/engine/research --setup --project . --defaults
 ```
 
-The sparse install leaves out the evaluation archive. It registers the project skill for Codex or OpenCode. For Claude Code add `--host claude-code` to setup. [Existing installation](docs/connect.md#saved-preferences) · [Other hosts and model commands](docs/connect.md#run-a-model-command)
+This registers the skill for Codex or OpenCode. For Claude Code add `--host claude-code` to the last command. [Upgrade an existing checkout](docs/connect.md#saved-preferences) · [Other hosts and models](docs/connect.md#run-a-model-command) · [Offline downloads](https://github.com/nazeeh111/Z-Factor/releases/latest)
 
-> Use Z Factor to reproduce Figure 2 from this paper. Vary the least certain assumption and test whether the conclusion changes. Leave a result I can check and a run I can resume.
+**Try asking your agent**
 
-A short question can stay in one chat. For a longer investigation, keep a run. Use `./.z-factor/engine/research --progress` to find it.
+> Use Z Factor to reproduce the main result in this project. Find an assumption the previous search took for granted. Run the smallest test that could overturn it, then leave the evidence and a way to continue.
 
-| When research gets stuck | What you can do |
+### Bring your data
+
+Use a CSV with `id`, numeric features and a final `score`. A blank score is available. Mark an outstanding test `pending`. Pass the number of **uncommitted** tests as `--remaining`. The planner proposes rows without editing your file or placing orders.
+
+```sh
+./.z-factor/engine/research --suggest experiments.csv --batch 4 --remaining 16
+```
+
+For Python, copy [zfactor.py](zfactor.py) next to your script. No setup required.
+
+```python
+from zfactor import suggest
+
+designs = {"A": [30, 2], "B": [40, 3], "C": [60, 2],
+           "D": [40, 4], "E": [30, 3], "F": [60, 4]}
+plan = suggest(designs, {"A": 7.1, "D": 8.3}, pending=["B"], batch=2, remaining=3)
+print(plan.ids)
+print(plan.predict([50, 3]))  # estimate in the original units
+```
+
+[CSV and Python guide](docs/experiments.md) · [Search with your own scorer](docs/discovery.md#keep-useful-alternatives-in-python) · [Connect a verifier](examples/plug-in/README.md)
+
+## Continue an investigation
+
+For a long investigation, your host can keep a run in the project. The same launcher starts the question, accepts a response and resumes work. Each reply quotes the current request ID. A project can add a trusted [checker or model command](docs/connect.md#run-a-model-command).
+
+```sh
+./research --native --run research-runs/first --goal-file objective.md
+./research --submit research-runs/first answer.json
+./research --progress research-runs/first
+```
+
+These commands assume a checkout or kit, a goal file and an agent to write the answer. In an installed project use `./.z-factor/engine/research`.
+
+| When this happens | What to do |
 |---|---|
-| Every search returns a similar design | [Keep alternatives](docs/discovery.md) that fail in different ways. Supply your own proposal and scorer. The local search can restart from saved witnesses. |
-| An old idea looks useful | [Reopen earlier evidence](CLI.md#effort-direction-and-prior-work) and test whether the assumptions still apply. |
-| A measurement changes | [Trace and retest](CLI.md#trace-a-claim-and-test-a-correction) the affected conclusions, keeping the original record. |
+| Every approach converges on the same design | [Keep competing witnesses](docs/discovery.md) using a feature or failure mode you define. |
+| A session ends mid-search | [Inspect the saved run](CLI.md#native-agent), check the last external effect and resume. The best checked witness stays available. |
+| An earlier result might transfer | [Search permitted prior work](CLI.md#effort-direction-and-prior-work) and test whether the assumptions still match. |
+| A measurement changes | [Trace and retest](CLI.md#trace-a-claim-and-test-a-correction) the affected conclusions. The old record stays intact. |
 
-## Six construction problems
+A checker can certify only what it tests. Without an applicable verifier, a claim remains open. Review any project commands before running them with your permissions.
 
-We ran GPT-6.3 Astra at **high reasoning effort** on two public problem sets. Each workflow had one fresh session per problem, the same solver tools and a 300-second allowance. We compared the quality of the submitted constructions. **Z Factor won three pairs, native Astra won one and two tied.**
+## A result you can challenge
 
-| Benchmark or measure | Astra 6.3 | Astra 6.3 + Z Factor | Difference |
+**Can a hotter system relax faster if you narrow its range of transition rates?** In a five-level model of the [Mpemba effect](evaluation/frontiers/thermal-limits/question.md), the hotter preparation excites less of the slowest decaying mode even though every three-level test points the other way.
+
+An earlier search reached a fastest-to-slowest rate ratio of 8,897.85. At those same energies, two fixed conductances made any improvement impossible within its search space. Freeing one cut the ratio to **4,877.33**, a **45.2% reduction**, while improving both the gain and the smallest triplet margin.
+
+<a href="examples/thermal/README.md"><picture><source media="(max-width: 600px)" srcset="docs/media/chains-small.svg"><img width="960" src="docs/media/chains.svg" alt="Rate ratios fell from 91,038.70 to 17,068.05 and then 8,897.85. New constructions give 4,877.33 at fixed energies and 4,351.29 with new energies."></picture></a>
+
+The second design brings two levels much closer together. Both designs pass all 20 residual tests and reach a **1.401% late-time amplitude gain**. A nearby design at 4,340.92 fails. These are mathematical constructions with no claim of optimality or laboratory observation.
+
+**Reproduce both witnesses** from a checkout or the kit. The last command exports a self-contained archive and tests it in a separate directory.
+
+```sh
+D=examples/thermal
+out=$(mktemp -d)
+python3 -IBS "$D/refine.py" | ./research --record - --goal-file "$D/refinement.txt" \
+  --config "$D/refinement.json" --run "$out/run"
+./research --export "$out/run" --attempt 1 --test-replay --out "$out/chains.zip"
+```
+
+[Derivation](examples/thermal/README.md#what-blocked-the-old-search) · [Exact checker](examples/thermal/check.py) · [Independent matrix check and rejected designs](tests/test_refinement.py) · [Try to beat the result](CONTRIBUTING.md#improve-the-five-level-chain)
+
+## Benchmarks
+
+### Selecting experiments
+
+On two [Autonomous Science Bench materials campaigns](evaluation/materials/README.md), we replayed four policies at equal measurement budgets. The task requires finding strong designs **and** ranking unseen ones. Each row has one deterministic trajectory per campaign. No model made the selections.
+
+| Strategy | Alloy score ↑ | NDCG@20 ↑ | Oxide hits ↑ | NDCG@100 ↑ | Both gates |
+|---|---:|---:|---:|---:|---:|
+| Thresholds | 0.600 | 0.650 | 55 | 0.550 | |
+| Farthest first | 0.125 | **0.510** | 14 | 0.493 | 0/2 |
+| Highest predictions | 0.225 | 0.314 | 77 | 0.467 | 0/2 |
+| Z Factor default | 0.300 | 0.399 | 69 | 0.334 | 0/2 |
+| Z Factor with budget | **0.575** | 0.370 | **87** | **0.560** | **1/2** |
+
+The default was the primary comparison. It missed both campaigns. The prespecified budget schedule explored more early and used predictions alone in the last round. It cleared both oxide thresholds, with **87 credited hits in 192 tests**. No method passed the alloy task in 64 tests. The alloy score rewards coverage of two peaks. NDCG measures ranking quality on 307 held-out alloys and 5,039 held-out oxides.
+
+[Frozen plan](evaluation/materials/plan.md) · [All scores and order digests](evaluation/materials/results.json) · [Replay and limitations](evaluation/materials/README.md#replay)
+
+### Six construction problems
+
+In a separate study, GPT-6.3 Astra at **high** reasoning effort ran once per problem per workflow, with equivalent solver tools and 300 seconds per session. Each pair was decided by the quality of the verified construction. The study used the earlier Z Factor skill and predates the experiment planner.
+
+| Pairs won | Astra 6.3 | Astra 6.3 + Z Factor | Difference |
 |---|---:|---:|---:|
-| HorizonMath · pairs won | 1/3 | 1/3 | 0 |
-| AlphaEvolve · pairs won | 0/3 | 2/3 | +2 |
-| **Pairs won overall** | 1/6 | 3/6 | +2 |
-| Verified feasible constructions | 6/6 | 6/6 | 0 |
-| Time per feasible construction ↓ | 274.6 s | 272.8 s | -1.8 s |
+| HorizonMath | 1/3 | 1/3 | 0 |
+| AlphaEvolve | 0/3 | 2/3 | +2 |
+| **Overall** | **1/6** | **3/6** | **+2** |
 
-All 12 constructions passed the exact checker and the original validators. The Z Factor sessions received the skill and could choose their own solvers. The saved solver code never imports the optional search helper. These six pairs cannot establish a general advantage or tell us which tool caused a win. Charging through one late capture [reverses the timing order](evaluation/astra/README.md#what-was-matched). Persistent reasoning was outside this comparison.
+Two pairs tied. All 12 submissions passed both the exact checks and the upstream validators. The sample is small, the [timing order depends on one late capture](evaluation/astra/README.md#what-was-matched), and persistent reasoning was outside this comparison. The results do not establish a general advantage.
 
-[![Two verified packings of 26 disks. Native Astra submitted a radius sum of 2.630861137 and Astra with Z Factor submitted 2.635977395.](evaluation/astra/packing.svg)](evaluation/astra/README.md)
+[Inspect both packings](evaluation/astra/packing.svg) · [All submissions, timings and scores](evaluation/astra/README.md) · [Benchmark selection](evaluation/astra/selection.md) · [Historical comparisons](evaluation/README.md#historical-comparisons)
 
-The lines connect disks separated by at most one millionth of the square's side. The Z Factor submission won this pair. [ASI-Evolve reports a higher sum in Table 4](https://arxiv.org/html/2603.29640v1).
+[More research to challenge](evaluation/README.md#investigations-to-reproduce) · [Why these tools](docs/discovery-research.md) · [Contribute](CONTRIBUTING.md) · [Cite](CITATION.cff) · [MIT license](LICENSE)
 
-[All submissions and times](evaluation/astra/README.md) · [Frozen protocol](evaluation/astra/protocol.md) · [Benchmark selection](evaluation/astra/selection.md) · [Historical comparisons](evaluation/README.md#historical-comparisons)
-
-## More results to challenge
-
-**[Can you beat 8,897.85?](CONTRIBUTING.md#improve-the-five-level-chain)** Keep the gain and both margin requirements. A smaller example, an obstruction or a correction to the proof would all advance the question.
-
-| Question | Evidence and limits |
-|---|---|
-| How many nodes can four ports reach in three hops? | [Two searches exclude 48](evaluation/frontiers/network48/README.md) under the written graph reductions. A 41-node construction leaves **41–47**. |
-| How long can an induced path in a 9-cube be? | [Two implementations support at most 219 edges](evaluation/frontiers/prefix/README.md) under earlier forest bounds. They share lower-dimensional code. [Why a timed improvement earned no credit](evaluation/prior-credit/README.md). |
-| What must change to improve a job-shop schedule? | For the archived Ta32 instance, a better schedule must change [at least 14 machine orders](evaluation/frontiers/ta32/README.md) and [reverse at least 38 pairs](evaluation/frontiers/movement/37.md). |
-| Does reducing information sharing help reconstruction? | [A negative result](evaluation/into-the-unknown/README.md) with held-out comparisons and a substantial training cost. |
-
-These investigations span earlier workflows and later proofs. The archive distinguishes what the timed agents produced, what follows from prior work and what was established afterwards. The header curves show [slow-mode amplitudes for five through nineteen levels](evaluation/frontiers/rate-range/README.md), offset for readability.
-
-[Research archive](evaluation/README.md) · [Design rationale](docs/discovery-research.md) · [CLI](CLI.md) · [How to contribute](CONTRIBUTING.md) · [Cite](CITATION.cff) · [MIT license](LICENSE)
+<sub>The header shows [slow-mode amplitudes](evaluation/frontiers/rate-range/README.md) for five through nineteen levels, offset for comparison.</sub>

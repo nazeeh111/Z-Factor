@@ -11,9 +11,11 @@ The [thermal example](examples/thermal/README.md) shows one search and an exact 
 
 ## Improve the five-level chain
 
-Start from [the checked witness](examples/thermal/answer.json). Minimize the fastest-to-slowest rate ratio among all 20 directed transitions. Use the same five levels, temperature ratios 0.10 and 0.15, gain above 1.4% and both normalized residuals above 0.00119 on every triple. The energy levels and conductances may change.
+[Try to beat 4,877.33 at fixed energies](examples/thermal/README.md#what-blocked-the-old-search) or **4,351.29** with new energies. Compare the exact ratios before claiming a gain. Both require a hot-to-cold amplitude gain of at least 0.01401 and both normalized residuals of at least 0.001192 on every triple. [Run the independent checks](examples/thermal/README.md#check-the-two-new-designs). A tighter lower bound would also advance the problem.
 
-For a candidate, submit the rational [certificate](examples/thermal/check.py) and [replay it](examples/thermal/README.md#replay-the-witness). The checker's acceptance threshold is 9,000. Compare the exact ratios separately to show that your candidate improves the published one. Keep enough information to regenerate your design. A proof that tightens the lower bound is also welcome.
+## Investigate a missed peak
+
+The [materials replay](evaluation/materials/README.md) found eight standouts on one magnetic peak and five on another with a budget of 64 measurements. It still fell short on both gates. Try a different representation or allocation. Keep the same initial measurements, query budget, reserved designs and verifier. Treat these published scores as development evidence and look for a new test before making a transfer claim.
 
 ## Framework changes
 
@@ -22,7 +24,8 @@ Keep the native workflow usable without dependencies or a specific provider. Pre
 From a full checkout on macOS or Linux with Python 3.11 or later, start with the affected test and the offline replay.
 
 ```sh
-python3 -BS -m unittest discover -s tests -p test_explore.py
+./research --demo
+python3 -BS -m unittest discover -s tests -p test_suggest.py
 python3 -IBS evaluation/astra/replay.py
 python3 -BS -m unittest discover -s tests -q
 ```

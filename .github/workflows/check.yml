@@ -581,6 +581,31 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           fetch-depth: 0
+      - name: Replay both materials campaigns with the original Deno verifier when the planner changes
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ -n "$BEFORE" ]] && git diff --quiet "$BEFORE" HEAD -- evaluation/materials zfactor.py; then
+            echo "No changes to experiment planning or grading."
+            exit 0
+          fi
+          lab="$RUNNER_TEMP/materials"
+          git init -q "$lab"
+          git -C "$lab" remote add origin https://github.com/Open-SSI/autonomous-science-bench
+          git -C "$lab" fetch --depth=1 --filter=blob:none origin 357dbed4e81d959f9c2d415042ef910d5f1c78e4
+          git -C "$lab" sparse-checkout set --no-cone '/runtime/asb_lab/' '/tasks/materials/*/*/tests/' \
+            '/tasks/materials/*/*/environment/data/' '/tasks/materials/*/*/environment/lab/campaign/' \
+            '/tasks/materials/*/*/LICENSE.md'
+          git -C "$lab" checkout --quiet --detach FETCH_HEAD
+          mkdir "$RUNNER_TEMP/deno"
+          (
+            cd "$RUNNER_TEMP/deno"
+            curl --fail --location --retry 3 -o deno.zip https://github.com/denoland/deno/releases/download/v2.9.4/deno-x86_64-unknown-linux-gnu.zip
+            echo 'c24f955d9fbfe0ea5ae2b501c8e71ae76e31e4c9782390a54a284b3364fda725  deno.zip' | sha256sum -c -
+            unzip -q deno.zip deno
+          )
+          PATH="$RUNNER_TEMP/deno:$PATH" python3 -IBS evaluation/materials/check.py "$lab" --deno
       - name: Replay masked reanalysis, challenge both scientific graders and audit the earlier windows
         run: |
           D=evaluation/reanalysis

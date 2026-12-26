@@ -15,7 +15,7 @@ from zfactor import suggest
 
 PIN = "357dbed4e81d959f9c2d415042ef910d5f1c78e4"
 TASKS = {"alloy": "kusne-lab/coercivity-peak-search", "oxide": "gregoire-lab/oer-composition-screen"}
-POLICIES = {"coverage": None, "greedy": (0,)*4, "default": (1.6,)*4, "tapered": (2.4, 1.6, .8, 0)}
+POLICIES = ("coverage", "greedy", "default", "tapered")
 
 
 def task_root(repo, name):
@@ -44,9 +44,11 @@ def read_data(task, alloy):
     return groups, labels, tests, target
 
 
-def choose(space, readings, count, minimize, weights, stage):
-    if weights is not None:
-        return suggest(space, readings, batch=count, minimize=minimize, exploration=weights[stage]).ids
+def choose(space, readings, count, minimize, policy, stage):
+    if policy != "coverage":
+        return suggest(space, readings, batch=count, minimize=minimize,
+                       remaining=(4-stage)*count if policy == "tapered" else None,
+                       exploration=0 if policy == "greedy" else None).ids
     floor = {k: min(math.dist(x, space[j]) for j in readings) for k,x in space.items() if k not in readings}
     picks = []
     for _ in range(count):
@@ -84,7 +86,7 @@ def campaign(repo, name, policy, out):
         picks = []
         for space in groups.values():
             readings = {k:labels[k] for k in space if k in labels}
-            picks.extend(choose(space, readings, size, not alloy, POLICIES[policy], stage))
+            picks.extend(choose(space, readings, size, not alloy, policy, stage))
         job = lab.submit_experiment(dict(designs=picks))['job']
         data = {row['sample_id']: row[target] for row in job['results']}
         if set(data) != set(picks) or labels.keys() & data.keys():

@@ -1,5 +1,7 @@
 # Run an investigation
 
+For a native agent, [start in your project](docs/connect.md#set-up-z-factor-in-a-project). For one in-process search, [import `explore`](docs/discovery.md#keep-useful-alternatives-in-python). Use the commands below for a research record, a model driver or a verifier.
+
 The core uses the Python standard library and POSIX file locking. Use Python 3.10+ for the full test and example suite. A host with model and source tools supplies research capability. The bundled smoke test works offline.
 
 On macOS the command runner uses [`os.waitid`](https://docs.python.org/3.13/library/os.html#os.waitid)

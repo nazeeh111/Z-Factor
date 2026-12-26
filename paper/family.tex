@@ -1,0 +1,63 @@
+\section{A matching construction}
+
+Set $p=n-3\ge2$. We use the public
+\repo{evaluation/frontiers/thermal-limits/construction.md}{inverse design}
+with a narrower cluster of upper levels. Take
+\[
+ (q_1^{1/20},q_2^{1/20},q_3^{1/20})=(1,0.999995,0.988),\qquad
+ q_{3+j}^{1/20}=(2/p)^{1/3}
+ \left(0.650-0.001\frac{j-1}{(p-1)^2}\right)
+\]
+for $1\le j\le p$. Set $r=q_2$, $s=q_3$ and $U=\sum_{i\ge4}q_i$.
+Choose the constants
+\[
+      (u,w,E,F)=(0.3767,0.00161,1.0013,1.006).
+\]
+Now take
+$f=(1,v,-u,-w,\ldots,-w)$, $v=(-1+us+wU)/r$.
+Use $d_{23}=3$ and $(d_{1k},d_{2k},d_{3k})=(1,E,F)$ for $k\ge4$.
+The remaining core equations give
+\begin{align*}
+ \lambda &= 1+r+s+U-[r(E-1)(-w-v)+s(F-1)(u-w)]/w,\\
+ d_{12}&=[(\lambda-EU)v-3s(v+u)-EUw]/(v-1),\\
+ d_{13}&=[-u\lambda+3r(u+v)+FU(u-w)]/(-u-1).
+\end{align*}
+Centering gives the first equation of $Lf=\lambda f$ from the others.
+The new roots stay in the original enclosing interval.
+In particular $U<0.0004$, $\sum_{i\ge4}q_i^{2/20}\ge2(0.649)^2$
+and $\sum_{i\ge4}q_i^{3/20}\le2(0.650)^3$. The
+\repo{evaluation/frontiers/thermal-limits/referee/REVIEW.md}{rational endpoint bounds}
+therefore still give $G>0.014$, $d_{12}>0.01$, $1<d_{13}<1.021$
+and margins above $0.00119$ when the middle index is at most three.
+The variational separation still holds if the new upper conductances
+are at least one.
+
+\heading{Changing the upper edges}
+Let $u_p=(1-1/(650(p-1)))^{20}$ and
+$B_p=(1-m/(1+u_p/2))^{-1}$. Set
+\[
+              d_{jk}=16 B_p^{j-4}/q_j\qquad(4\le j<k).
+\]
+All affected endpoints have the same $f$ value. For $i<j<k$ with $j\ge4$
+we have $a=b$. If $i\le3$, then $a\le1.006$ and $d\ge16$.
+Otherwise $a/d=B_p^{i-j}\le1/B_p$. Thus $d>a$, the high branch applies,
+and the normalized residual is $(1+t/2)(1-za/d)$ with $t\ge u_p$.
+For $i\le3$ it exceeds $1-1.006/16$. Otherwise it exceeds
+$(1+u_p/2)(1-1/B_p)=m$.
+
+All rates lie between $0.01q_n$ and $16 B_p^{n-5}$. Since
+$q_n\ge(2/p)^{20/3}(0.649)^{20}$ and
+$\log B_p=\log B+O_m(1/p)$, the resulting ratio is
+$O_m(n^{20/3}B^n)$. Together with the lower bound, this proves
+Theorem~\ref{thm:range}. The polynomial factor may be avoidable.
+The construction imposes no fixed cap on energy span.
+
+\heading{A finite check on the family}
+When $p=2$ or $16$, $(2/p)^{1/3}$ is rational. We reconstructed the
+unknown edges by eliminating three generator equations in a different
+order. The resulting five- and nineteen-level chains passed all ten
+and 969 triplet tests respectively at $m=0.00119$. Gains were approximately
+$0.014669$ and $0.178093$. These examples use the applicable branch.
+The five-level optimized design in Section~3 meets the stronger requirement
+of passing both branches. The continuous gain formula compares two
+preparations and does not demand a minimum absolute signal.

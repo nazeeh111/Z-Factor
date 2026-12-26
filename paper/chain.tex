@@ -1,0 +1,64 @@
+\section{A smaller range of transition rates}
+
+Let $1=q_1>\cdots>q_n>0$ be Boltzmann weights at the bath temperature,
+and let $a_{ij}=q_i d_{ij}$ be the transition rate from $j$ to $i$, with
+$d_{ij}=d_{ji}>0$. The negative generator on observables is
+\[
+ (Lf)_i=\sum_{j\ne i}q_j d_{ij}(f_i-f_j).
+\]
+It is self-adjoint for the $q$-weighted inner product. For a simple
+slowest nonconstant eigenmode $f$, define
+\[
+ b(t)=\frac{\sum_i q_i^t f_i}{\sum_i q_i^t},\qquad
+ G=1-\left|\frac{b(0.10)}{b(0.15)}\right|,\qquad
+ D=\frac{\max_{i\ne j}a_{ij}}{\min_{i\ne j}a_{ij}}.
+\]
+Here $t$ is the preparation inverse temperature divided by the bath inverse
+temperature. Positive $G$ means that the hotter preparation excites the
+slow mode less. This is a late-time amplitude comparison. It does not
+determine a finite crossing time.
+
+\heading{Triplet test}
+Use the original rates on each $i<j<k$~\cite{avitan,petkov}. Put
+$a=a_{ij}$, $b=a_{ik}$, $d=a_{jk}$, $z=q_j/q_i$, $t=q_k/q_j$ locally.
+The residuals are
+\[
+ R_l=d-zb,\qquad R_h=(1-z)a-b(1+zt/2)+d(1+t/2).
+\]
+Choose $R_h$ when $b+d>(1+z)a$, $R_l$ when the inequality reverses
+and the smaller at equality. Divide by $\max(a,b,d)$. The margin is
+the minimum over triples. A positive margin means all triplets fail
+the proposed necessary test for reversal. Earlier counterexamples
+already establish that reversal can occur in this regime~\cite{petkov,omega}.
+
+\heading{An inverse design}
+An \repo{evaluation/frontiers/thermal-limits/construction.md}{earlier construction}
+prescribed $f=(1,v,-u,-w,-w)$ and solved for two conductances.
+The $4,5$ edge has zero mode difference. We changed just $d_{45}$ from
+$16/q_4$ to 10, then searched the remaining parameters. The final witness
+keeps both residuals above the required normalized threshold, even on
+the branch that does not apply.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Design & $D$ & Gain $G$ & Both-branch margin\\
+\midrule
+\designrows
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\noindent The checker verifies centering and every eigenvector equation in
+rational arithmetic. On centered vectors with first component zero, the
+Rayleigh quotient is bounded below by
+$\min_{2\le i<j}d_{ij}\sum_{i>1}q_i+\min_{i>1}d_{1i}$, by expanding
+the weighted edge sum. This subspace has codimension one in the
+centered space. The submitted positive eigenvalue is strictly below
+that bound, establishing both simplicity and slow ordering.
+
+In four paired development seeds with 5,000 proposals per run, the wider
+pool improved the rate ratio in three cases and lost in one. We chose
+seed 1 after observing the results. The table illustrates one
+attained result. We cannot infer an expected advantage.

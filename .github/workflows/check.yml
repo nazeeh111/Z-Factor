@@ -544,8 +544,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended
           command -v pdflatex
           python3 -B -S -m unittest discover -s tests -p test_paper.py -v
-      - name: Recompute the article tables and figure
-        run: python3 -IBS paper/derived.py
+      - name: Check the original study and reproduce the new paper tables
+        run: |
+          python3 -IBS evaluation/reanalysis/paper/derived.py
+          python3 -IBS paper/derived.py
       - name: Compile the article from its bundled TeX files
         run: |
           if ! python3 -IBS integrations/paper.py paper/main.tex --engine pdflatex --out "$RUNNER_TEMP/reanalysis-paper" 2>"$RUNNER_TEMP/build.err"; then
@@ -665,6 +667,16 @@ jobs:
         run: |
           python3 -S -m unittest discover -s tests -q
           python3 -S examples/plug-in/test.py
+      - name: Replay the Astra submissions and check the published packing diagram
+        run: |
+          python3 -IBS evaluation/astra/replay.py
+          python3 -IBS evaluation/astra/packing.py
+      - name: Reconstruct the thermal designs and replay the independent certificate
+        run: |
+          python3 -IBS evaluation/frontiers/rate-range/verify.py
+          D=examples/thermal
+          ./research --record "$D/answer.json" --goal-file "$D/objective.txt" --config "$D/project.json" --run "$RUNNER_TEMP/chain"
+          ./research --export "$RUNNER_TEMP/chain" --attempt 1 --test-replay --out "$RUNNER_TEMP/chain.zip"
       - name: Recheck published research progress
         run: |
           python3 evaluation/research-progress/replay.py

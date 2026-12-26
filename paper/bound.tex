@@ -1,0 +1,59 @@
+\section{The price of a uniform margin}
+
+Is the large rate ratio an artifact of the construction? Multiplying
+all rates by a common constant cannot change $D$. Increasing the number
+of levels has a more consequential effect.
+
+\begin{theorem}\label{thm:range}
+Put $B=(1-2m/3)^{-1}$. For $n\ge3$ and $0<m\le1/2$, every chain as
+above with applicable triplet margin at least $m$ has
+\[
+                     D>\frac{B^{n-2}}{1+2m}.
+\]
+For fixed $0<m\le0.00119$, let $D_n$ be the infimum over such chains
+also exhibiting $G>0.014$ and a simple slow mode. For every $n\ge5$
+this class is nonempty and $\lim_{n\to\infty}D_n^{1/n}=B$.
+\end{theorem}
+
+\heading{Lower bound}
+Fix $k=n$ and put $r=d_{jk}/d_{ik}=d/(zb)$, using the local notation
+of the preceding section. On the high branch,
+$a\le(b+d)/(1+z)$. Substituting this upper bound gives
+$R_h\le(d-zb)C$, where $C=2/(1+z)+t/2>1$.
+Positivity on either branch implies $r>1$. The same upper estimate
+covers the low branch and the switch. Dividing by the maximum rate gives
+\begin{equation}\label{eq:local}
+ m\le(1-1/r)\min(1,zr)C .
+\end{equation}
+It is tempting to conclude that $r\ge B$ at each step. That is false.
+For $m=0.001$, $z=0.9996666$, $t=0.99999$, $r=1.00066709$,
+$a=d=1$ and $b=1/(zr)$ the high branch applies and its margin is
+above $0.001$, even though $r<B$.
+
+We instead show $r\ge B(1+2mzt)/(1+2mt)$. Only $r<B\le3/2$
+needs consideration. Equation~\eqref{eq:local} then forces
+$\min(1,zr)C>3/2$. At fixed $r,t$ the product increases up to $z=1/r$
+and decreases thereafter. Its maximum $2r/(1+r)+t/2$ is at most
+$6/5+t/2$, so $t>3/5$. Also $C>3/2$, $C-3/2\le1-z$ and
+$r\ge C/(C-m)$. Hence
+\[
+ 1-\frac rB\le\frac{m(C-3/2)}{(3/2)(C-m)}
+ \le \frac{2m}{3}(1-z)\le\frac{2mt}{1+2mt}(1-z),
+\]
+where the last step uses $t>1/2$ and $m\le1/2$.
+
+Multiply the corrected inequalities for $j=i+1$, $1\le i\le n-2$.
+The factors telescope because $zt=q_n/q_i$. Thus
+\[
+ D\ge\frac{a_{n-1,n}}{a_{n,1}}\ge
+ \frac{q_{n-1}}{q_n} B^{n-2}
+ \frac{1+2m q_n/q_1}{1+2m q_n/q_{n-1}}
+ >\frac{B^{n-2}}{1+2m}.
+\]
+No assumption about the sign of the gain entered this argument.
+
+\runin{Interpretation}
+For $m=0.001$ the base is $1500/1499$, much smaller than the factor
+two in the previous construction. The constraint is on a ratio of
+rates. A rescaling of time cannot evade it. Letting the margins shrink,
+removing edges, or changing the triplet test falls outside the claim.

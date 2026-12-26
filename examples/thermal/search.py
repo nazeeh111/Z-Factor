@@ -6,7 +6,8 @@ import json
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
 from zfactor import explore
 
 START = [.999995, .988, .650, .649, .3767, .00161, 1.0013, 1.006]
@@ -64,9 +65,11 @@ def change(x, other, rng):
     return x
 
 
-def search(seed=1, width=12, trials=5000):
+def search(seed=1, width=12, trials=5000, checkpoint=None):
+    inputs = [HERE/name for name in ('objective.txt', 'check.py', 'search.py')] if checkpoint else []
     return explore(START, change, score, trials=trials, seed=seed, width=width,
-                   key=lambda z: round(z[4]*200))
+                   key=lambda z: round(z[4]*200), checkpoint=checkpoint,
+                   scope="five-level rate ratio, both residuals", inputs=inputs)
 
 
 def answer(z):
@@ -82,8 +85,19 @@ def answer(z):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compare", action="store_true", help="Print all development seeds and both pool sizes")
-    if parser.parse_args().compare:
+    parser.add_argument("--checkpoint", type=Path, help="Save or resume one search here")
+    parser.add_argument("--trials", type=int, help="Total proposals including saved work (default 5000)")
+    args = parser.parse_args()
+    if args.compare:
+        if args.checkpoint or args.trials is not None:
+            parser.error("--compare runs the fixed development comparison")
         for seed in range(4):
             print(seed, *(-search(seed, w).score for w in (1, 12)), flush=True)
     else:
-        print(json.dumps(answer(search().best), indent=2))
+        run = search(trials=5000 if args.trials is None else args.trials, checkpoint=args.checkpoint)
+        if args.checkpoint:
+            print(f"Saved {run.trials} proposals. Best rate ratio {-run.score:.6f}.", file=sys.stderr)
+        if run.score > -9000:
+            print(json.dumps(answer(run.best), indent=2))
+        else:
+            print("No candidate below 9000 yet.", file=sys.stderr)

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Cite this software version and the specific study or witness you use."
+title: "Z Factor"
+type: software
+authors:
+  - family-names: "Abdul-Hadi"
+    given-names: "Nazeeh"
+repository-code: "https://github.com/nazeeh111/Z-Factor"
+license: MIT
+version: "2026.12.26"
+date-released: 2026-12-26
+keywords:
+  - scientific discovery
+  - research agents
+  - reproducible research
+  - computational science

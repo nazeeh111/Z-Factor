@@ -38,7 +38,7 @@ Unattended setup defaults to `autonomous`. A host that has already collected you
 python3 .z-factor/engine/integrations/setup.py --project . --involvement updates
 ```
 
-**Installing for someone in chat?** Select the registration for the current host and confirm any requested involvement preference. Record an explicit answer through setup and leave an unanswered preference unset. Offer optional extras together: “Would you like an Obsidian notebook for checked findings, any of the three Stack+ skills below, or neither?” Use the project’s saved answers: `.z-factor/vault.json` for the notebook and `.z-factor/stack-tools.json` for the skills. If they want a notebook, ask which existing folder to use or where to create a new one. Pass their answers in one setup call. For an explicit “neither,” use `--no-vault --stack-tool none`. For unattended setup, omit unanswered options.
+**Installing through an agent.** For an ordinary installation, run setup with `</dev/null` and the requested host. Unattended setup skips the optional tools and notebook. Apply an involvement preference when the researcher gives one. On upgrade, preserve the existing profile and runs. Run `--progress` to find checkpoints before starting a new investigation. [Upgrade procedure](#saved-preferences)
 
 ### Optional Stack+ skills
 

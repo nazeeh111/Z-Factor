@@ -8,7 +8,7 @@ A hotter preparation of a five-level Markov chain can have **less** of the slowe
 | Change one edge | 17,068.05 | 1.46686% | 0.00119955 |
 | Search the remaining parameters | **8,897.85** | 1.40004% | 0.00119133 |
 
-The final ratio is **10.23 times smaller** than the starting value. Both the gain and margin decreased slightly. The [objective](objective.txt) requires gain above 1.4%, margin above 0.00119 and ratio below 9,000. These are demonstration thresholds chosen during development. There is no claim of optimality, laboratory observation or priority.
+The final design cuts the rate ratio by **90.23%**. Both the gain and margin decreased slightly. The [objective](objective.txt) requires gain above 1.4%, margin above 0.00119 and ratio below 9,000. These are demonstration thresholds chosen during development. There is no claim of optimality, laboratory observation or priority.
 
 ## Replay the witness
 
@@ -39,6 +39,8 @@ The checker uses rational arithmetic on twentieth roots of the weights. With $b(
 ## Repeat the search
 
 ```sh
+D=examples/thermal
+out=$(mktemp -d)
 python3 -IBS examples/thermal/search.py > "$out/rebuilt.json"
 ./research --record "$out/rebuilt.json" --goal-file "$D/objective.txt" \
   --config "$D/project.json" --run "$out/rebuilt"
@@ -56,4 +58,19 @@ python3 -IBS examples/thermal/search.py --compare
 
 These are search scores on the development machine, rounded to two decimals. The published example uses seed 1, the best of these runs. The larger pool lost on seed 2. Earlier exploratory runs imposing an energy span of six at hot ratio 0.10 failed to reach even 1% gain with margin 0.001. That is a search failure, not an impossibility result. None of these runs contributes to the [agent comparison](../../evaluation/astra/README.md).
 
-In a full checkout, `python3 -IBS evaluation/frontiers/rate-range/verify.py` reconstructs all three headline designs using another elimination of the equations. The [follow-up proof](../../evaluation/frontiers/rate-range/README.md) explains why, as the level count grows, some exponential rate variation is unavoidable at a fixed positive margin.
+## Pause and resume
+
+Start with 200 proposals. Keep the search file and raise the **total** budget to 5,000 in a second process.
+
+```sh
+D=examples/thermal
+out=$(mktemp -d)
+python3 -IBS "$D/search.py" --trials 200 --checkpoint "$out/search.json"
+python3 -IBS "$D/search.py" --trials 5000 --checkpoint "$out/search.json" > "$out/candidate.json"
+./research --record "$out/candidate.json" --goal-file "$D/objective.txt" \
+  --config "$D/project.json" --run "$out/continued"
+```
+
+A progress message reports the best rate ratio. The script emits a candidate only after its floating-point score crosses the threshold. The independent checker then decides the claim. The checkpoint stores up to twelve alternatives, rechecks their scores on restart and refuses a changed objective, verifier or search script. Use the same paths and Python environment. The search file is separate from the checked run.
+
+In the release kit or a full checkout, `python3 -IBS evaluation/frontiers/rate-range/verify.py` reconstructs all three headline designs using another elimination of the equations. The [follow-up proof](../../evaluation/frontiers/rate-range/README.md) explains why, as the level count grows, some exponential rate variation is unavoidable at a fixed positive margin.

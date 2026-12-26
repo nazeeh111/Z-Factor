@@ -1,0 +1,56 @@
+\section{Which evidence should a search preserve?}
+
+A continuous agent can keep its own notes, run a domain solver and try a new
+representation. Giving it an elaborate procedure for each proposal creates
+another failure mode. Time spent preparing a response may leave too little
+time to test the next idea. Our unit of work is a scientific claim and its
+witness. An investigator can record that unit after many experiments, or
+hand a checked result to the next session before continuing.
+
+\heading{A local search inside one model turn}
+Let $s(x)$ be a deterministic score on feasible designs and $k(x)$ an
+investigator-defined key. A useful key may identify a limiting component
+or a structural invariant. The optional \texttt{explore} routine stores at most
+$w$ designs, one per key. It starts with a feasible input, maximizes the score
+and preserves the earliest tie. A proposal can perform an entire domain
+calculation. No model is called by the routine.
+
+\begin{quote}\small
+\textbf{For each trial up to the total budget}\par
+Pick the leader and one uniform alternative, or two copies of the leader
+if it stands alone. Reverse their order on odd counts of consecutive
+trials without a strict overall gain.\par
+Call the investigator's proposal on separate copies with a stream seeded
+by the experiment seed and trial index. Skip infeasible proposals.\par
+For a new key or better member of an existing key, update its representative.
+Retain the best $w$ representatives. Save progress if requested.
+\end{quote}
+
+The best score cannot decrease. Each step uses one proposal and at most
+one score evaluation, aside from initialization and recovery. The pool can
+lose a promising low-scoring mechanism when full. Without a key, the
+routine groups by score and can miss distinct designs that tie. Width one
+provides a simple control. A custom solver can dispense with the pool.
+
+\heading{Two kinds of continuation}
+A local checkpoint binds the initial design, seed, width, scope and declared
+input digests. Resumption re-evaluates every retained witness. A different
+score or key stops reuse. An interrupted trial can repeat, so callbacks must
+be free of external effects. This file records search progress only.
+
+The research ledger instead binds a submitted certificate to a specific
+question and verifier. Changing a registered file withholds the dependent
+claims until retest. An investigator can inspect an earlier result without
+spending another model call. When consecutive checks repeat, or the same
+pair of outcomes recurs across four checks, the engine suggests testing
+whether a restriction came from the method. It does not force a switch.
+Neither mechanism detects unregistered inputs, omitted assumptions or an
+incorrect checker specification.
+
+\heading{A reason to leave policy open}
+AgentDiscover~\cite{adaptive} lets an agent query earlier attempts and
+choose how to search. Gupta et al.~\cite{harness} found substantial
+variation across model and problem pairs. Our own
+\repo{evaluation/constructive-search/development.md}{earlier fixed optimizer}
+lost to two simple controls on every development run. Those observations
+favor an optional pool over a mandatory search strategy.

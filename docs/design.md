@@ -1,5 +1,7 @@
 # Design decisions
 
+[How persistent reasoning changed the design](discovery-research.md) · [Search examples](discovery.md) · [Evaluation archive](../evaluation/README.md)
+
 The host model investigates the question with the tools and permissions already available in the project. A bounded task can finish in one session with a solver and an independent check. When an investigation needs continuity, the engine keeps the objective, attempts, observations, evidence hashes and checker findings together for the next session. [Checking a claim](evidence.md) · [Engine contract](../CLI.md) · [Research archive](../evaluation/README.md)
 
 ## Which mechanisms earn their cost?

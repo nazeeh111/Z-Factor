@@ -1,14 +1,35 @@
-# Research archive
+# Evaluation archive
 
-Z Factor was called X Factor in the early trials. We keep the names, evidence and costs from each version. For a recent comparison, [replay 96 matched assignments](reanalysis/README.md) from the masked evidence using Python 3.11 or later. Six public examples include raw inputs for checking the underlying science.
+A checked witness, an improvement over an earlier result and an advantage over another workflow are different claims. Each study below identifies its own inputs, budget and scoring rule. Early releases used the names X Factor and Project Z.
+
+## Current release
+
+- [Six construction problems with GPT-6.3 Astra](astra/README.md) · [Frozen protocol](astra/protocol.md) · [Why these benchmarks](astra/selection.md) · [Score the submissions](astra/replay.py)
+- [Five-level thermal design](../examples/thermal/README.md) · [Rate-range theorem and counterexample](frontiers/rate-range/README.md) · [Exact check](frontiers/rate-range/verify.py)
+- [Technical report](../paper/paper.pdf) · [Report sources](../paper/source.zip) · [Design decisions and recent research](../docs/discovery-research.md)
+
+## Historical comparisons
+
+The [earlier paper](reanalysis/paper/paper.pdf) and [source bundle](reanalysis/paper/source.zip) are preserved with the [reproduction instructions](reanalysis/paper/README.md). In [96 assignments on 12 corrected designs](reanalysis/README.md), every workflow reached the ceiling and native use had the shortest mean time to a verified result. All [48 follow-up assignments](reanalysis/components/README.md) also succeeded. These are diagnostic studies of a previous release on one model service.
+
+| Workflow | Verified by 4 min | Mean first result | Elapsed per success |
+|---|---:|---:|---:|
+| Native | 24/24 | 86.71 s | 138.71 s |
+| Previous release | 24/24 | 96.03 s | 163.79 s |
+| Z Factor | 24/24 | 95.83 s | 168.26 s |
+| AutoResearch | 24/24 | 121.83 s | 191.75 s |
+
+Selective rechecking [saved CPU when one calculation changed](reanalysis/README.md#when-did-rechecking-pay) and cost more when four changed. A file cache was fastest in both settings. The [audit](reanalysis/audit.md) also demonstrates how changing a submission rule can reverse a ranking.
+
+With a full checkout and Python 3.11+, run the historical replay offline.
 
 ```sh
 python3 -IBS evaluation/reanalysis/report.py
+python3 -IBS evaluation/reanalysis/components/replay.py
+python3 -IBS evaluation/reanalysis/seven.py
 ```
 
-[Read the paper](../paper/paper.pdf) · [Source bundle](../paper/source.zip) · [Follow-up on three standby options](reanalysis/components/README.md)
-
-## Current evidence
+## Evidence by question
 
 | Question | How to check it |
 | --- | --- |

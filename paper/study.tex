@@ -1,0 +1,55 @@
+\section{Six paired construction problems}
+
+We asked a narrower question than whether an agent discovers new science.
+With the same model and time, does offering the native Z Factor workflow
+improve the submitted construction? The
+\href{https://github.com/nazeeh111/Z-Factor/tree/33840228854896476c7f23a513e1ed351dedf01b/evaluation/astra}{pre-run commit}
+fixes the instances, allocation, dispatch text, submission format, exact
+scorer and stopping rules. A covering-design rehearsal and the thermal
+search were development work. They are absent from the final six.
+
+\heading{Sampling and estimand}
+HorizonMath~\cite{hm} supplies three construction objectives with strict
+reference targets. The public AlphaEvolve problem collection~\cite{ae}
+supplies three numerical or lattice instances. We chose problems with
+verifiable data and a range of plausible outcomes below the reference
+quality. We retained the mathematical objectives and normalized the
+submission interface to JSON witnesses. These are local subsets, not
+leaderboard attempts. The task selection was purposive and known to
+the developers. Public reference solutions may be in training data.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrl@{}}
+\toprule
+Instance & Quantity & Reference & Direction\\
+\midrule
+Sparse ruler & Marks covering 9,999 distances & 174 & Lower\\
+Difference triangles & Largest of $7\times6$ entries & 112 & Lower\\
+Heilbronn & Minimum area, 12 points & 0.03259886 & Higher\\
+Disk packing & Sum of 26 radii & 2.635 & Higher\\
+Grid subset & No equal distances at an apex, $64^2$ & 108 & Higher\\
+Lattice subset & No five on a sphere or plane, $7^3$ & 21 & Higher\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The displayed area is rounded. We use the source file's full decimal
+threshold. The disk reference itself is rounded. Exceeding it cannot
+establish a record.
+
+\heading{Protocol}
+Each arm received six fresh GPT-6.3 Astra sessions at high reasoning
+effort. The trials ran serially on one shared host with one CPU worker
+per investigator. We allowed local shell, Python, NumPy, SciPy and C++,
+with instructions against network access, other agents or outside
+workspaces. We counterbalanced first position three to three. The
+treatment received the frozen skill and local tools, with discretion
+to work directly. No particular solver or storage step was required.
+Neither arm received scientific intervention after opening the assignment.
+
+Each 300-second window closed on seal or timeout. Only the captured
+on-time file counted. We ran a separate verifier on the data and
+cross-checked with upstream code. Exact integer or rational comparisons
+determine feasibility. A valid witness beats a missing or invalid one.
+Integers tie exactly. The two continuous objectives tie within $10^{-8}$
+absolute difference. There were no retries after opening.

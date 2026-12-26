@@ -1,0 +1,49 @@
+\section{Reproducibility and attribution}
+
+The \repo{examples/thermal/README.md}{five-level example} includes an exact
+witness, numerical proposal code and a separate verifier. From the repository
+root with Python 3.11 or later, these commands check the public artifacts
+offline. The optional second benchmark check uses the pinned upstream sources,
+NumPy and SciPy. The table generator reads the captured results and refuses
+to certify stale tables.
+\begin{quote}\small\ttfamily
+python3 -IBS evaluation/frontiers/rate-range/verify.py\\
+python3 -IBS evaluation/astra/replay.py\\
+python3 -IBS paper/derived.py
+\end{quote}
+The family replay tests rational cases at five and nineteen levels and the
+counterexample to the uncorrected local bound. The general theorem depends
+on the written argument. A fresh Codex reviewer read the premises and proof
+and checked these cases independently. This repository report was produced
+with AI assistance, including the derivation, implementation and review.
+Neither external peer review nor a determination of priority has occurred.
+
+\begingroup
+\small
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\begin{thebibliography}{12}
+\setlength{\itemsep}{.35em}
+\bibitem{avitan} I. Avitan, R. Factor and D. Gelbwaser-Klimovsky.
+Necessary conditions for the Markovian Mpemba effect. \arx{2603.04567}, 2026.
+\bibitem{petkov} S. Petkov.
+\href{https://hexagonmath.org/pdf/2611.00660v1}{A four-state Markovian Mpemba effect in which every triplet test fails}. Hexagon 2611.00660v1, 2026.
+\bibitem{omega} The Omega Institute.
+\href{https://the-omega-institute.github.io/trureturing-mdbook/Blueprint/D5/S3/StatisticalMechanics/MarkovMpembaTripletRefutation.html}{A four-level counterexample to the Mpemba triplet conjecture}. TrueTuring proof archive.
+\bibitem{hm} E. Y. Wang et al.
+Measuring progress in reasoning toward mathematical discovery with automatic verification. \arx{2603.15617}, 2026.
+\bibitem{ae} B. Georgiev, J. G\'omez-Serrano, T. Tao and A. Z. Wagner.
+Mathematical exploration and discovery at scale. \arx{2511.02864}, 2025.
+\bibitem{alien} A. H. Artiles et al.
+The alien space of science. \arx{2603.01092v3}, 2026.
+\bibitem{narrow} Y. Tang and Y. Yang.
+AI research agents narrow scientific exploration. \arx{2605.27905v2}, 2026.
+\bibitem{analog} A. Shen, S. Druckmann and J. Zou.
+Unlocking LLM creativity in science through analogical reasoning. \arx{2605.11258}, 2026.
+\bibitem{adaptive} M. Farahbakhsh et al.
+AgentDiscover. \arx{2610.05334}, 2026.
+\bibitem{harness} A. Gupta et al.
+Automated discovery has no universally superior harness. \arx{2607.18235}, 2026.
+\bibitem{persistent} OpenAI.
+\href{https://openai.com/index/introducing-gpt-6-3-astra/}{Introducing GPT-6.3 Astra}, section on persistent mode, December 2026.
+\end{thebibliography}
+\endgroup

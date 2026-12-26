@@ -1,0 +1,46 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=6.32in,textheight=8.86in,top=.98in,headheight=15pt,headsep=18pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,microtype,xcolor}
+\definecolor{ink}{HTML}{071D48}
+\definecolor{accent}{HTML}{184EBC}
+\definecolor{muted}{HTML}{465771}
+\definecolor{hair}{HTML}{B6C5DA}
+\definecolor{light}{HTML}{EAF0FD}
+\definecolor{green}{HTML}{E6FF72}
+\usepackage[colorlinks=true,citecolor=accent,linkcolor=accent,urlcolor=accent,breaklinks=true]{hyperref}
+\hypersetup{pdftitle={Z Factor for autonomous scientific discovery},pdfauthor={Z Factor project}}
+\urlstyle{same}
+\newcommand{\repo}[2]{\href{https://github.com/nazeeh111/Z-Factor/blob/v2026.12.26/#1}{#2}}
+\newcommand{\runin}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\bfseries #1}\par\smallskip\noindent}
+\linespread{1.055}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{1.2em}
+\renewcommand{\arraystretch}{1.16}
+\newtheorem{theorem}{Theorem}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-2.2ex plus -.5ex minus -.25ex}{1.05ex plus .1ex}{\normalfont\Large\bfseries\color{ink}}}
+\def\ps@report{\let\@oddfoot\@empty\let\@evenfoot\@empty
+ \def\@oddhead{\vbox{\hbox to\textwidth{\footnotesize\color{muted}\textbf{Z Factor}\quad Autonomous scientific discovery\hfil Research note\hspace{1.6em}\textbf{\thepage}}\vskip4pt{\color{hair}\hrule height .45pt}}}
+ \let\@evenhead\@oddhead}
+\makeatother
+\pagestyle{report}
+\raggedbottom
+\input{tables}
+\begin{document}
+\input{opening}
+\clearpage
+\input{search}
+\clearpage
+\input{chain}
+\clearpage
+\input{bound}
+\clearpage
+\input{family}
+\clearpage
+\input{study}
+\clearpage
+\input{results}
+\clearpage
+\input{references}
+\end{document}

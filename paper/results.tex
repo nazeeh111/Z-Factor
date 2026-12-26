@@ -1,0 +1,51 @@
+\section{What changed under the same clock?}
+
+Both arms returned a feasible construction on every problem. Comparing
+only validity would hide four differences in quality. Of six pairs,
+three favored Z Factor, one favored native use and two tied. On the
+HorizonMath subset each workflow won once. The remaining advantage
+came from the disk and grid problems in the AlphaEvolve collection.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrl@{}}
+\toprule
+Objective & Astra 6.3 & Astra 6.3 + Z Factor & Better result\\
+\midrule
+\trialrows
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent Directions follow Section 6. On the disk problem the Z Factor
+session exceeded the rounded reference. The sum agrees within $10^{-8}$
+with a \href{https://github.com/algorithmicsuperintelligence/openevolve/blob/main/examples/circle_packing/best_program.py}{reported OpenEvolve score}.
+\href{https://arxiv.org/html/2603.29640v1}{ASI-Evolve, Table 4} reports
+a higher sum. We assign no discovery credit for this pair.
+
+\heading{Failure analysis}
+On the grid, a native attempt spent most of its remaining search budget
+building a conflict table. Its planned exchange loop never ran. The Z Factor
+session also encountered an expensive initialization, then used a compact
+representation of relative offsets. In contrast, native search found
+the better triangle configuration and refined it to high precision.
+None of the 42 surviving solver source files imports the optional
+search helper. The comparison measures access to a workflow. It
+cannot identify the cause of a particular win.
+
+\heading{Costs and interpretation}
+The total charged times were \NativeTotal{} and \ZTotal{} seconds,
+respectively. Dividing by six feasible witnesses per arm gives
+\NativeTime{} and \ZTime{} seconds. One Z Factor receipt was captured
+72.40 seconds after the nominal wall deadline. Its certificate was
+saved at 114.21 seconds, inside the window. Charging through capture
+instead of closure reverses the timing order (274.68 versus 284.94
+seconds per witness). We draw no speed conclusion. CPU contention
+varied. Token billing and the cost of a discovery were unavailable.
+
+In an \repo{evaluation/reanalysis/README.md}{earlier study}, all four workflows
+solved all 24 assigned designs each and native use had the earliest
+mean verified result. The present sample also gives no evidence of
+higher feasibility. It measures attained quality on public constructions
+under short windows. The provider reports gains from
+\emph{persistent} reasoning at much longer budgets~\cite{persistent}.
+We tested high effort only. Neither a long-horizon comparison nor an
+estimate across providers follows from these data.

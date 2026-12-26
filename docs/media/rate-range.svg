@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="276" viewBox="0 0 960 276" role="img" aria-labelledby="rate-range-title rate-range-desc">
+  <title id="rate-range-title">Five states, a tenfold narrower rate range</title>
+  <desc id="rate-range-desc">The ratio of the fastest to the slowest transition falls from 91,039 to 17,068 to 8,898, while the amplitude gain drops from 1.467 to 1.400 percent.</desc>
+  <rect width="960" height="276" fill="#f2f6fc"/>
+  <g font-family="Helvetica Neue,Arial,sans-serif" fill="#071d48" font-size="22">
+    <g font-weight="bold">
+      <text x="32" y="40">Design</text>
+      <text x="216" y="40">Fastest / slowest rate</text>
+      <text x="928" y="40" text-anchor="end">Gain</text>
+    </g>
+    <path d="M216 64V226M356 64V226M496 64V226M636 64V226" fill="none" stroke="#c4d0e5"/>
+    <g font-size="18" text-anchor="middle" fill="#415578">
+      <text x="216" y="252">0</text>
+      <text x="356" y="252">30,000</text>
+      <text x="496" y="252">60,000</text>
+      <text x="636" y="252">90,000</text>
+    </g>
+    <text x="32" y="98">Original</text>
+    <text x="32" y="152">One edge</text>
+    <text x="32" y="206" font-weight="bold">New search</text>
+    <g fill="#899fc7">
+      <rect x="216" y="77" width="424.847" height="26"/>
+      <rect x="216" y="131" width="79.651" height="26"/>
+    </g>
+    <rect x="216" y="185" width="41.523" height="26" fill="#184ebc"/>
+    <g text-anchor="end" style="font-variant-numeric:tabular-nums">
+      <text x="784" y="98">91,038.70</text><text x="928" y="98">1.467%</text>
+      <text x="784" y="152">17,068.05</text><text x="928" y="152">1.467%</text>
+      <text x="784" y="206" fill="#184ebc" font-weight="bold">8,897.85</text><text x="928" y="206">1.400%</text>
+    </g>
+  </g>
+</svg>

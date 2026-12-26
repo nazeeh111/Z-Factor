@@ -52,7 +52,7 @@ def finite():
         require(margin > Q('.00119') and gain > Q('.014'), 'Thresholds')
         print(f'{label:10} m={float(margin):.10f} G={float(gain):.10f} D={float(spread):.6f}')
     require(third[2] < 9000 < second[2] and 10*third[2] < first[2], 'Rate comparison')
-    return roots, params
+    return roots, params, (first, second, third)
 
 
 def family(roots, params):
@@ -83,4 +83,5 @@ def counterexample():
 
 if __name__ == '__main__':
     counterexample()
-    family(*finite())
+    roots, params, _ = finite()
+    family(roots, params)

@@ -1,6 +1,6 @@
-# <img src="docs/media/masthead.svg" width="960" alt="Z Factor: autonomous scientific discovery">
+# <img src="docs/media/masthead.svg" width="960" alt="Z-Factor: autonomous scientific discovery">
 
-**Turn a research question into an experiment another scientist can rerun.** Z Factor is a lightweight framework for autonomous scientific discovery. Your AI agent chooses the method. Z Factor helps it keep competing designs, resume a search and trace which conclusions depend on a corrected measurement.
+**Turn a research question into an experiment another scientist can rerun.** Z-Factor is a lightweight framework for autonomous scientific discovery. Your AI agent chooses the method. Z-Factor helps it keep competing designs, resume a search and trace which conclusions depend on a corrected measurement.
 
 [Install](#install) · [Offline kit](https://github.com/nazeeh111/Z-Factor/releases/latest) · [Reproduce a result](#reproduce-a-result) · [Astra comparison](#six-construction-problems) · [Paper](paper/paper.pdf) · [LaTeX](paper/source.zip) · [Contribute](CONTRIBUTING.md)
 
@@ -14,7 +14,7 @@ The key observation came from the earlier witness. Its slow mode has equal value
 
 The [exact checker](examples/thermal/check.py) verifies that the mode remains the slowest and that both normalized rate residuals exceed 0.00119 on all ten triples. The late-time amplitude gain remains above 1.4%. A [follow-up proof](evaluation/frontiers/rate-range/README.md) gives the sharp exponential growth rate of the required ratio as levels are added at fixed small margins. These are results in a mathematical model.
 
-Reproduce all three designs offline from the [release kit](https://github.com/nazeeh111/Z-Factor/releases/latest) or a full checkout. Unpack the kit and run the command from the extracted folder, or run it from the repository root of a full checkout. You only need Python 3.11+.
+Reproduce all three designs offline from the [release kit](https://github.com/nazeeh111/Z-Factor/releases/latest) or a full checkout. The sparse install below leaves out evaluation/, so this command is not available there. Unpack the kit and run the command from the extracted folder, or run it from the repository root of a full checkout. The engine runs on Python 3.10+. This offline check needs Python 3.11+.
 
 ```sh
 python3 -IBS evaluation/frontiers/rate-range/verify.py
@@ -24,7 +24,7 @@ python3 -IBS evaluation/frontiers/rate-range/verify.py
 
 ## Install
 
-Use the agent you already have. The engine runs on macOS or Linux with Python 3.10+ and no third-party packages. Ask your agent to install Z Factor from this repository or run these commands in a new project.
+Use the agent you already have. The engine runs on macOS or Linux with Python 3.10+ and no third-party packages. Offline checks under evaluation/ need Python 3.11+ and the release kit or a full checkout. Ask your agent to install Z-Factor from this repository or run these commands in a new project.
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/nazeeh111/Z-Factor .z-factor/engine
@@ -32,9 +32,9 @@ git -C .z-factor/engine sparse-checkout set .agents catalog integrations docs ex
 ./.z-factor/engine/research --setup --project . </dev/null
 ```
 
-The sparse install leaves out the evaluation archive. It registers the project skill for Codex or OpenCode. For Claude Code add `--host claude-code` to setup. [Existing installation](docs/connect.md#saved-preferences) · [Other hosts and model commands](docs/connect.md#run-a-model-command)
+The sparse install leaves out the evaluation archive. Commands that read evaluation/, including evaluation/frontiers/rate-range/verify.py, need the release kit or a full checkout. It registers the project skill for Codex or OpenCode. For Claude Code add `--host claude-code` to setup. [Existing installation](docs/connect.md#saved-preferences) · [Other hosts and model commands](docs/connect.md#run-a-model-command)
 
-> Use Z Factor to reproduce Figure 2 from this paper. Vary the least certain assumption and test whether the conclusion changes. Leave a result I can check and a run I can resume.
+> Use Z-Factor to reproduce Figure 2 from this paper. Vary the least certain assumption and test whether the conclusion changes. Leave a result I can check and a run I can resume.
 
 A short question can stay in one chat. For a longer investigation, keep a run. Use `./.z-factor/engine/research --progress` to find it.
 
@@ -46,9 +46,9 @@ A short question can stay in one chat. For a longer investigation, keep a run. U
 
 ## Six construction problems
 
-We ran GPT-6.3 Astra at **high reasoning effort** on two public problem sets. Each workflow had one fresh session per problem, the same solver tools and a 300-second allowance. We compared the quality of the submitted constructions. **Z Factor won three pairs, native Astra won one and two tied.**
+We ran GPT-6.3 Astra at **high reasoning effort** on two public problem sets. Each workflow had one fresh session per problem, the same solver tools and a 300-second allowance. We compared the quality of the submitted constructions. **Z-Factor won three pairs, native Astra won one and two tied.**
 
-| Benchmark or measure | Astra 6.3 | Astra 6.3 + Z Factor | Difference |
+| Benchmark or measure | Astra 6.3 | Astra 6.3 + Z-Factor | Difference |
 |---|---:|---:|---:|
 | HorizonMath · pairs won | 1/3 | 1/3 | 0 |
 | AlphaEvolve · pairs won | 0/3 | 2/3 | +2 |
@@ -56,11 +56,11 @@ We ran GPT-6.3 Astra at **high reasoning effort** on two public problem sets. Ea
 | Verified feasible constructions | 6/6 | 6/6 | 0 |
 | Time per feasible construction ↓ | 274.6 s | 272.8 s | -1.8 s |
 
-All 12 constructions passed the exact checker and the original validators. The Z Factor sessions received the skill and could choose their own solvers. The saved solver code never imports the optional search helper. These six pairs cannot establish a general advantage or tell us which tool caused a win. Charging through one late capture [reverses the timing order](evaluation/astra/README.md#what-was-matched). Persistent reasoning was outside this comparison.
+All 12 constructions passed the exact checker and the original validators. The Z-Factor sessions received the skill and could choose their own solvers. The saved solver code never imports the optional search helper. These six pairs cannot establish a general advantage or tell us which tool caused a win. Charging through one late capture [reverses the timing order](evaluation/astra/README.md#what-was-matched). Persistent reasoning was outside this comparison.
 
-[![Two verified packings of 26 disks. Native Astra submitted a radius sum of 2.630861137 and Astra with Z Factor submitted 2.635977395.](evaluation/astra/packing.svg)](evaluation/astra/README.md)
+[![Two verified packings of 26 disks. Native Astra submitted a radius sum of 2.630861137 and Astra with Z-Factor submitted 2.635977395.](evaluation/astra/packing.svg)](evaluation/astra/README.md)
 
-The lines connect disks separated by at most one millionth of the square's side. The Z Factor submission won this pair. [ASI-Evolve reports a higher sum in Table 4](https://arxiv.org/html/2603.29640v1).
+The lines connect disks separated by at most one millionth of the square's side. The Z-Factor submission won this pair. [ASI-Evolve reports a higher sum in Table 4](https://arxiv.org/html/2603.29640v1).
 
 [All submissions and times](evaluation/astra/README.md) · [Frozen protocol](evaluation/astra/protocol.md) · [Benchmark selection](evaluation/astra/selection.md) · [Historical comparisons](evaluation/README.md#historical-comparisons)
 

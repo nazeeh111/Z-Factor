@@ -2,7 +2,7 @@
 
 ## Set up Z Factor in a project
 
-**Want to try it first?** From a checkout or the extracted [release kit](https://github.com/nazeeh111/Z-Factor/releases/latest), run `./research --demo`. It works offline without setup. For just the [experiment planner](experiments.md) or [design search](discovery.md), copy `zfactor.py` into your Python project.
+**Want to try it first?** From a checkout or the extracted [release kit](https://github.com/nazeeh111/Z-Factor/releases/latest), run `./research --demo networks` for a solved problem and an open one, or `./research --demo` to choose experiments. Both work offline without setup. For just the [experiment planner](experiments.md) or [design search](discovery.md), copy `zfactor.py` into your Python project.
 
 Give the repository URL to your coding host and ask it to install Z Factor in the current project. For a new project, place the checkout at `.z-factor/engine`. [Z Factor repository](https://github.com/nazeeh111/Z-Factor)
 
@@ -113,7 +113,7 @@ In a new project the first interactive investigation also asks how you want to p
 
 Project setup verifies the local registration and saves your choices. To run research with live inference, use the active model in your coding host or supply a working model command below. Model access and authentication come from that existing setup.
 
-From a standard project installation, start a native investigation with `./.z-factor/engine/research --native --config verifier.json --run research-runs/first --goal-file objective.txt`. The verifier, its working directory, and its evidence files come from the configuration. An explicitly configured model command requires its own transport choice.
+For a [problem folder](problems.md), use `./.z-factor/engine/research --native --problem DIR`. For separate files, start a native investigation with `./.z-factor/engine/research --native --config verifier.json --run research-runs/first --goal-file objective.txt`. The verifier, its working directory, and its evidence files come from the configuration. An explicitly configured model command requires its own transport choice.
 
 ## Continue work already in progress
 

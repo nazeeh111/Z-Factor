@@ -1,0 +1,1 @@
+What is the largest number of nodes in a simple undirected network with at most 4 links per node and at most 3 hops between any two nodes?

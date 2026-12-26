@@ -4,12 +4,17 @@ Use `./research` at the repository root or `./.z-factor/engine/research` from an
 
 | Goal | Command |
 |---|---|
+| Save the interactive graph inspector | `./research --demo networks --html > lab.html` |
+| Solve a small problem and keep an open case | `./research --demo networks --run RUN` |
+| Start with a trusted [problem folder](docs/problems.md) | `./research --native --problem DIR --run RUN` |
 | See real measurements revealed in four stages | `./research --demo` |
 | Plan the next four of sixteen tests | `./research --suggest experiments.csv --batch 4 --remaining 16` |
 | Search a cheap objective in Python | [Import explore](docs/discovery.md#keep-useful-alternatives-in-python) |
 | Start a saved investigation | `./research --native --run RUN --goal-file objective.md` |
 | Supply a reply | `./research --submit RUN answer.json` |
 | Inspect a checkpoint | `./research --progress RUN` |
+| Retrieve one certificate and check its evidence status | `./research --progress RUN --attempt 2` |
+| Print a Markdown handoff | `./research --handoff RUN` |
 | Continue with a new observation | `./research --resume RUN --context-file measurement.md` |
 | Review a correction | `./research --trace RUN --impact` |
 | Reproduce a result elsewhere | `./research --export RUN --attempt 1 --test-replay --out result.zip` |
@@ -49,6 +54,14 @@ Ask your host to use the [skill](.agents/skills/z-factor/SKILL.md) on a question
 The first command returns a JSON request. Your host answers it using the exact `request_id`. Submit one JSON reply from a file or pipe it to `./research --submit RUN -`. This returns the next request or the run status. A terminal status includes the checker's finding when applicable. For a reply to the same request that has already been accepted, the identical submission does not add another attempt. A changed or stale reply may be rejected. After a lost response, inspect `--progress` and the last external effect before retrying.
 
 Use a trusted `--config` to add a verifier. An unverified claim remains open. For an answer you already have, use [record](#record-a-result-you-already-have) without a request ID. Existing callers can use `python3 zfactor.py submit RUN -` for just the verification receipt, `next RUN` for a request or `report RUN` for a Markdown report.
+
+### Work with evidence
+
+`--problem DIR` reads the exact text in `DIR/objective.txt` and the commands in `DIR/project.json`. Check the configuration before using it. The flag replaces `--goal-file` and `--config`. Combining it with a catalog is an error. An explicit `--native` accepts only configurations without a model command. [Copy a working problem](docs/problems.md).
+
+Read `--progress RUN` without waiting for the model. If compatible integer bounds are available, `best_checked.bounds` identifies both attempts, projected integer values, the gap and its state. A request carries the same information under `checked_progress.bounds`. That field is null for a one-sided unconditional integer comparison and can be absent from older requests. For `open` the gap is positive, for `meet` it is zero and for `conflict` it is null. Matching bounds alone never mark an objective verified. [Comparison rules and example](docs/problems.md#track-the-gap).
+
+Use `--progress RUN --attempt N` to read the submitted certificate, `effective_check` and `evidence_status` without running a command from the project or spending a round. Check for later researcher context and changed inputs before reuse. For a short local summary use `--handoff RUN`. Its links point to files on this machine. For a portable replay use `--export`.
 
 ### Keep a previous request in a host
 

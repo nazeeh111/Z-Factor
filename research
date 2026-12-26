@@ -137,29 +137,45 @@ def list_progress(directory, limit, json_output):
         print(f"  {launcher} --progress {shell_argument(row['run'])}")
 
 
-QUICK_START = """Plan, investigate and verify with your own agent.
+QUICK_START = """Z Factor   /   Research hard problems with your own AI agent
 
 Try it offline
+  ./research --demo networks                       Replay a solved case and an open one
   ./research --demo                                Replay four batches of measured data
   ./research --suggest experiments.csv --batch 4   Choose what to measure next
 
 Run an investigation
   ./research --setup --defaults                    Register in the current project
   ./research --native --run RUN "question"         Get the first request
+  ./research --native --problem DIR                Use a trusted problem and checker
   ./research --submit RUN answer.json              Return the next request or result
   ./research --progress RUN                        Inspect without spending a round
   ./research --resume RUN                          Continue a saved investigation
+  ./research --handoff RUN                         Summarize evidence and remaining work
 
 Use --help after --suggest, --setup, --submit or --demo for examples and options."""
 
 
 def main():
     if len(sys.argv) == 1 and sys.stdout.isatty():
-        print(QUICK_START.replace("./research", shell_argument(sys.argv[0])))
+        launcher = shell_argument(sys.argv[0])
+        print("Z Factor   /   Research hard problems with your own AI agent\n")
+        print(f"Replay a solved problem and an open one\n  {launcher} --demo networks")
+        print(f"Connect your agent in this project\n  {launcher} --setup --defaults")
+        print(f"See all commands\n  {launcher} --help")
         return
+    if sys.argv[1:3] == ["--demo", "networks"]:
+        from runpy import run_path
+        replay = run_path(str(HERE / "examples" / "networks" / "replay.py"))
+        return replay["main"](sys.argv[3:], shell_argument(sys.argv[0]), shell_argument)
     if sys.argv[1:2] == ["--demo"]:
         from integrations.demo import main as demo
         return demo(sys.argv[2:], shell_argument(sys.argv[0]))
+    if sys.argv[1:2] == ["--handoff"]:
+        parser = argparse.ArgumentParser(prog="research --handoff",
+                                         description="Print the checked result and next step in Markdown.")
+        parser.add_argument("run", type=Path)
+        return core("report", "--handoff", "--", parser.parse_args(sys.argv[2:]).run)
     if sys.argv[1:2] == ["--submit"]:
         parser = argparse.ArgumentParser(
             prog="research --submit", description="Submit an answer and return the next request or final status.",
@@ -201,10 +217,15 @@ def main():
         if option == "--progress":
             parser.add_argument("run", nargs="?", type=Path, help="Omit to list recent project investigations")
             parser.add_argument("--limit", type=int, help="Number of recent runs to list (default: 10)")
+            parser.add_argument("--attempt", type=int, metavar="N", help="Read a certificate and its current evidence status")
             parser.add_argument("--json", action="store_true", help="Show the project listing as JSON (automatic when piped)")
             args = parser.parse_args(sys.argv[2:])
             if args.limit is not None and (args.limit < 1 or args.run is not None):
                 parser.error("--limit needs a positive number and applies only when listing runs.")
+            if args.attempt is not None:
+                if args.run is None:
+                    parser.error("--attempt needs a saved run.")
+                return core("progress", "--attempt", args.attempt, "--", args.run)
             if args.run is None:
                 from integrations.setup import preference_root
                 project = preference_root(Path.cwd()) or Path.cwd()
@@ -249,6 +270,8 @@ def main():
     group = p.add_mutually_exclusive_group()
     group.add_argument("objective", nargs="?", help="Problem name, URL or full objective")
     group.add_argument("--goal-file", type=Path, help="UTF-8 objective, preserved verbatim")
+    group.add_argument("--problem", type=Path, metavar="DIR",
+                       help="Open objective.txt and trusted project.json together from DIR")
     group.add_argument("--resume", type=Path, help="Resume a run using its original settings")
     notes = p.add_mutually_exclusive_group()
     notes.add_argument("--context", help="A new measurement, correction, or other working note")
@@ -280,6 +303,12 @@ def main():
     transport.add_argument("--model", nargs=argparse.REMAINDER, metavar="COMMAND",
                            help="Pass a UTF-8 prompt to a command that emits JSON. Put this option last.")
     a = p.parse_args()
+    if a.problem is not None:
+        if a.config or a.catalog:
+            p.error("--problem supplies its own project.json. Omit --config and --catalog.")
+        a.config, a.goal_file = a.problem / "project.json", a.problem / "objective.txt"
+        if not (a.config.is_file() and a.goal_file.is_file()):
+            p.error("--problem needs both objective.txt and a trusted project.json in the same folder.")
     if a.command_timeout is not None and not a.resume:
         p.error("--command-timeout changes an active run with --resume")
     if a.context_attempt is not None and (not a.resume or a.reconsider or
@@ -340,8 +369,10 @@ def main():
         packet_model = [sys.executable, str(HERE / "integrations" / "mailbox.py"), "request", str(a.mailbox.resolve())]
     elif a.codex:
         packet_model = [sys.executable, str(HERE / "integrations" / "codex_model.py")]
-    if a.model:
+    if a.model or a.problem is not None:
+        # Check the supplied folder before first-time setup or creating a run.
         _, cwd = configuration(config)
+    if a.model:
         executable = a.model[0]
         if os.sep in executable:
             found = shutil.which(Path(cwd) / executable)

@@ -1,7 +1,9 @@
 """A project can find its saved runs without running a model or following directory links."""
+import errno
 import json
 import os
 import pty
+import select
 import shlex
 from pathlib import Path
 import subprocess
@@ -47,15 +49,32 @@ class ProjectProgress(unittest.TestCase):
 
             def terminal(*args):
                 master, slave = pty.openpty()
-                try:
-                    subprocess.run([str(RESEARCH), *args], cwd=project, stdin=subprocess.DEVNULL,
-                                            stdout=slave, stderr=subprocess.PIPE, timeout=120, check=True)
-                    return os.read(master, 8192).decode().replace("\r\n", "\n")
-                finally:
+                # Drain the terminal while the command runs. A path repeated
+                # in the help text can exceed the whole macOS tty buffer.
+                with subprocess.Popen([str(RESEARCH), *args], cwd=project, stdin=subprocess.DEVNULL,
+                                      stdout=slave) as child:
                     os.close(slave)
-                    os.close(master)
+                    output = bytearray()
+                    try:
+                        while select.select([master], [], [], 120)[0]:
+                            try:
+                                chunk = os.read(master, 8192)
+                            except OSError as error:
+                                if error.errno != errno.EIO:
+                                    raise
+                                break
+                            if not chunk:
+                                break
+                            output.extend(chunk)
+                        self.assertEqual(child.wait(timeout=1), 0)
+                    finally:
+                        os.close(master)
+                        if child.poll() is None:
+                            child.kill()
+                    return output.decode().replace("\r\n", "\n")
 
             self.assertIn("--setup", terminal())
+            self.assertIn("--demo networks", terminal("--help"))
             self.assertIn("No saved investigations", terminal("--progress"))
             self.assertFalse((project / "research-runs").exists())
             run = project / "research-runs" / "O'Brien lab"

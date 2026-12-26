@@ -45,7 +45,7 @@ def walkthrough(header, rows, designs, actual):
 def main(argv, launcher="./research"):
     again = f"{launcher} --demo --table 0 | {launcher} --suggest - --batch 4 --remaining 16"
     parser = argparse.ArgumentParser(prog=launcher + " --demo", description=__doc__,
-                                     epilog="Rebuild the first batch with " + again)
+                                     epilog=f"Rebuild the first batch with {again}. For graph theory, try {launcher} --demo networks.")
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true", help="Emit the batch history as JSON")
     output.add_argument("--table", type=int, choices=range(5), metavar="N",

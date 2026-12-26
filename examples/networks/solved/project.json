@@ -1,0 +1,9 @@
+{
+  "workdir": "..",
+  "verifier": ["python3", "-IBS", "check.py"],
+  "evidence_files": ["check.py", "solved/objective.txt"],
+  "knowledge": "isolated",
+  "sources": [
+    "Use certificate {nodes: n, edges: [[u, v], ...]} with labels 0 through n-1, or {moore: n} for the branching bound. A construction meeting that bound solves the problem."
+  ]
+}

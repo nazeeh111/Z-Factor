@@ -9,6 +9,10 @@ A particularly useful contribution is a result someone else can try to disprove.
 
 The [thermal example](examples/thermal/README.md) shows one search and an exact verifier. The [plug-in guide](examples/plug-in/README.md) explains how to supply a different model or checker. For empirical work, include uncertainty and independent holdout data where applicable. Label simulated observations. Leave out private inputs, tokens and model transcripts.
 
+## Build a better network
+
+Can 42 nodes connect in at most three hops with only four ports each? [Replay the seed and one failed upgrade](examples/networks/README.md) and inspect the archived exclusions before choosing a search space. A construction needs a full edge list. A nonexistence result needs an argument covering every case it claims to exclude. A new [problem folder](docs/problems.md) with a known answer, a near miss and an unresolved extension is also useful.
+
 ## Improve the five-level chain
 
 [Try to beat 4,877.33 at fixed energies](examples/thermal/README.md#what-blocked-the-old-search) or **4,351.29** with new energies. Compare the exact ratios before claiming a gain. Both require a hot-to-cold amplitude gain of at least 0.01401 and both normalized residuals of at least 0.001192 on every triple. [Run the independent checks](examples/thermal/README.md#check-the-two-new-designs). A tighter lower bound would also advance the problem.
@@ -24,6 +28,7 @@ Keep the native workflow usable without dependencies or a specific provider. Pre
 From a full checkout on macOS or Linux with Python 3.11 or later, start with the affected test and the offline replay.
 
 ```sh
+./research --demo networks
 ./research --demo
 python3 -BS -m unittest discover -s tests -p test_suggest.py
 python3 -IBS evaluation/astra/replay.py

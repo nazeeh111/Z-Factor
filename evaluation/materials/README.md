@@ -1,6 +1,6 @@
 # Choosing experiments under a fixed budget
 
-**Can a batch policy find strong designs and still predict which unseen ones will work?** We replayed both materials campaigns in [Autonomous Science Bench](https://arxiv.org/abs/2610.18449) with the upstream lab and four deterministic policies. Each cell comes from **one** four-round trajectory. This compares how a planner spends its measurement budget. It uses existing experimental data, no live model and no new lab work.
+**Can a batch policy find strong designs and still predict which unseen ones will work?** We replayed both materials campaigns in [Autonomous Science Bench](https://arxiv.org/abs/2610.18449) with the upstream lab and four deterministic policies. Each cell comes from **one** four-round trajectory. This compares how a planner spends its measurement budget. It uses existing experimental data, no language model and no new lab work.
 
 [Pre-results plan](plan.md) · [Frozen code at 0c41909](https://github.com/nazeeh111/Z-Factor/tree/0c4190990612a84e28639d6a1ef19aefaa0ea5e7/evaluation/materials) · [All scores and order digests](results.json) · [Replay](#replay) · [Planner guide](../../docs/experiments.md)
 
@@ -8,15 +8,15 @@
 
 A campaign requires **both** the discovery and held-out ranking thresholds. Higher is better. NDCG gives more weight to correctly identifying the highest-value designs near the top of the ranking.
 
-| Policy | Alloy peaks | Alloy NDCG@20 | Oxide standouts | Oxide NDCG@100 | Both gates |
+| Policy | Alloy peaks | Alloy NDCG@20 | Oxide standouts, raw / credited | Oxide NDCG@100 | Both gates |
 |---|---:|---:|---:|---:|---:|
-| Required | 0.600 | 0.650 | 55 | 0.550 | |
-| Farthest first | 0.125 | **0.510** | 14 | 0.493 | 0/2 |
-| Greedy prediction | 0.225 | 0.314 | 77 | 0.467 | 0/2 |
-| Z Factor default · primary | 0.300 | 0.399 | 69 | 0.334 | 0/2 |
-| Z Factor with budget · secondary | **0.575** | 0.370 | **87** | **0.560** | **1/2** |
+| Required | 0.600 | 0.650 | 55 credited | 0.550 | |
+| Farthest first | 0.125 | **0.510** | 14 / 14 | 0.493 | 0/2 |
+| Greedy prediction | 0.225 | 0.314 | 80 / 77 | 0.467 | 0/2 |
+| Z Factor default · primary | 0.300 | 0.399 | 71 / 69 | 0.334 | 0/2 |
+| Z Factor with budget · secondary | **0.575** | 0.370 | 88 / **87** | **0.560** | **1/2** |
 
-The predeclared primary policy missed both campaigns. On oxides it found **eight fewer** standouts than greedy prediction and ranked unseen designs worse. The secondary policy was the only method to clear both oxide thresholds. It found ten more standouts than greedy and raised NDCG@100 by 0.093. On alloys the best discovery score still missed by 0.025. Choosing for coverage alone gave the best alloy ranking.
+The predeclared primary policy missed both campaigns. On oxides it earned **eight fewer credited hits** than greedy prediction and ranked unseen designs worse. The secondary policy was the only method to clear both oxide thresholds. It earned ten more credited hits than greedy and raised NDCG@100 by 0.093. On alloys the best discovery score still missed by 0.025. Choosing for coverage alone gave the best alloy ranking.
 
 - **Alloys.** Ten initial observations, 64 choices from 604 designs and 307 reserved designs. The benchmark averages the share of standouts found across both peaks with the share found on the worse-covered peak. Greedy found 9 and 0. The default found 9 and 1. The budgeted policy found 8 and 5. The last pair gives `(13/20 + 5/10)/2 = 0.575`. [Campaign and gates](https://github.com/Open-SSI/autonomous-science-bench/tree/357dbed4e81d959f9c2d415042ef910d5f1c78e4/tasks/materials/kusne-lab/coercivity-peak-search)
 - **Oxides.** Twenty-four initial observations, 192 choices from 3,419 designs and 5,039 reserved designs. We fit each of four libraries separately, with 12 new choices per library per round. The budgeted policy found 23, 12, 29 and 24 standouts. The benchmark caps each library at 28, so the credited total is **87**, from 88 actual hits. [Campaign and gates](https://github.com/Open-SSI/autonomous-science-bench/tree/357dbed4e81d959f9c2d415042ef910d5f1c78e4/tasks/materials/gregoire-lab/oer-composition-screen)

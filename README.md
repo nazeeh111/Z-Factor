@@ -4,7 +4,7 @@
 
 Use your own agent, solver and data. The planner and design search fit in [one 19 KB Python file](zfactor.py). The full framework runs on macOS or Linux with Python 3.10+ and no third-party packages.
 
-[Try the demo](#which-four-would-you-test) · [Install](#install) · [Check a discovery](#a-result-you-can-challenge) · [Benchmarks](#benchmarks) · [Agent guide](.agents/skills/z-factor/SKILL.md) · [CLI](CLI.md)
+[Download the kit](https://github.com/nazeeh111/Z-Factor/archive/refs/tags/kit-2026.12.26.1.zip) · [Try the demo](#which-four-would-you-test) · [Install](#install) · [Check a discovery](#a-result-you-can-challenge) · [Benchmarks](#benchmarks) · [Agent guide](.agents/skills/z-factor/SKILL.md) · [CLI](CLI.md)
 
 ## Which four would you test?
 
@@ -12,7 +12,7 @@ You know the strength of six concrete mixtures. You have 97 more to choose from 
 
 <a href="examples/mixtures/README.md"><picture><source media="(max-width: 600px)" srcset="docs/media/mixtures-small.svg"><img width="960" src="docs/media/mixtures.svg" alt="M049 was estimated at 35.13 MPa and measured 58.53 MPa, the highest strength among 103 mixes. The other measurements are shown after the fact."></picture></a>
 
-[Download the interactive replay](https://github.com/nazeeh111/Z-Factor/releases/latest/download/z-factor-demo.html) and open it offline. Switch strategies, reveal each batch and save the table at any step. Or run these commands inside the [release kit](https://github.com/nazeeh111/Z-Factor/releases/latest) or checkout.
+**Try it without installing anything.** Unzip the [offline kit](https://github.com/nazeeh111/Z-Factor/archive/refs/tags/kit-2026.12.26.1.zip) and open `z-factor-demo.html`. Switch strategies, reveal each batch and save the table at any step. Or run these commands in the kit or checkout.
 
 ```sh
 ./research --demo
@@ -106,9 +106,9 @@ python3 -IBS "$D/refine.py" | ./research --record - --goal-file "$D/refinement.t
 
 ### Selecting experiments
 
-On two [Autonomous Science Bench materials campaigns](evaluation/materials/README.md), we replayed four policies at equal measurement budgets. The task requires finding strong designs **and** ranking unseen ones. Each row has one deterministic trajectory per campaign. No model made the selections.
+On two [Autonomous Science Bench materials campaigns](evaluation/materials/README.md), we replayed four policies at equal measurement budgets. The task requires finding strong designs **and** ranking unseen ones. Each row has one deterministic trajectory per campaign. A fitted predictor guided three of the four policies. No language model chose the experiments. The table shows numerical replay scores.
 
-| Strategy | Alloy score ↑ | NDCG@20 ↑ | Oxide hits ↑ | NDCG@100 ↑ | Both gates |
+| Strategy | Alloy score ↑ | NDCG@20 ↑ | Credited hits ↑ | NDCG@100 ↑ | Both gates |
 |---|---:|---:|---:|---:|---:|
 | Thresholds | 0.600 | 0.650 | 55 | 0.550 | |
 | Farthest first | 0.125 | **0.510** | 14 | 0.493 | 0/2 |
@@ -116,7 +116,7 @@ On two [Autonomous Science Bench materials campaigns](evaluation/materials/READM
 | Z Factor default | 0.300 | 0.399 | 69 | 0.334 | 0/2 |
 | Z Factor with budget | **0.575** | 0.370 | **87** | **0.560** | **1/2** |
 
-The default was the primary comparison. It missed both campaigns. The prespecified budget schedule explored more early and used predictions alone in the last round. It cleared both oxide thresholds, with **87 credited hits in 192 tests**. No method passed the alloy task in 64 tests. The alloy score rewards coverage of two peaks. NDCG measures ranking quality on 307 held-out alloys and 5,039 held-out oxides.
+The default was the primary comparison. It missed both campaigns. The prespecified budget schedule explored more early and used predictions alone in the last round. It cleared both oxide thresholds, with **87 credited hits in 192 tests**. It found 88 standouts before the per-library cap. No method passed the alloy task in 64 tests. The alloy score rewards coverage of two peaks. NDCG measures ranking quality on 307 held-out alloys and 5,039 held-out oxides.
 
 [Frozen plan](evaluation/materials/plan.md) · [All scores and order digests](evaluation/materials/results.json) · [Replay and limitations](evaluation/materials/README.md#replay)
 

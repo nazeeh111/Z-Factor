@@ -33,7 +33,7 @@ The public commands are `./research` and `python3 zfactor.py`. Older integration
 ./research --demo --table 0 | ./research --suggest - --batch 4 --remaining 16
 ```
 
-Use columns `id`, numeric inputs, then `score`. A blank score is eligible. Mark committed work `pending`. The default output is JSON. `--ids` prints a single-column CSV. Use `--minimize` for a cost and `--remaining` for the number of uncommitted slots including the current batch. The [experiment guide](docs/experiments.md) covers the Python API, output fields, assumptions and examples. This command does not run a model or write a checkpoint.
+Use columns `id`, numeric inputs, then `score`. A blank score is eligible. Mark committed work `pending`. The default output is JSON. `--ids` prints a single-column CSV. Use `--minimize` for a cost and `--remaining` for the number of uncommitted slots including the current batch. The [experiment guide](docs/experiments.md) covers the Python API, output fields, assumptions and examples. The command fits a local predictor. It makes no language model calls and writes no checkpoint.
 
 ## Native agent
 

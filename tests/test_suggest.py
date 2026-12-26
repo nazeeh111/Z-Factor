@@ -158,3 +158,19 @@ class BatchTest(unittest.TestCase):
         self.assertEqual((bad.returncode, bad.stdout), (2, b''))
         self.assertIn(b'line 3, column 2', bad.stderr)
         self.assertNotIn(b'private', bad.stderr)
+
+    def test_sample_ids_are_never_silently_rewritten(self):
+        for option in ([], ['--ids']):
+            def call(identifier):
+                return subprocess.run(
+                    [sys.executable, '-IBS', ROOT/'zfactor.py', 'suggest', '-', *option],
+                    input='id,x,score\n"'+identifier+'",1,\n', capture_output=True, text=True, timeout=120)
+            for identifier in (' A ', 'A\rB'):
+                bad = call(identifier)
+                self.assertEqual((bad.returncode, bad.stdout), (2, ''))
+                self.assertIn('control characters from the id at line', bad.stderr)
+            for identifier in ('A', 'A B'):
+                ok = call(identifier)
+                self.assertEqual(ok.returncode, 0, ok.stderr)
+                self.assertEqual(ok.stdout.splitlines()[1] if option else json.loads(ok.stdout)['next'][0]['id'],
+                                 identifier)

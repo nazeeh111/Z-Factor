@@ -16,7 +16,7 @@ The [concrete example](../examples/mixtures/README.md) starts with six results. 
 
 ## Bring a table
 
-Save a UTF-8 CSV file as `experiments.csv`. Use one unique ID, one or more numeric inputs and a final column named `score`. The example below illustrates the format.
+Save a UTF-8 CSV file as `experiments.csv`. Use a unique ID, one or more numeric inputs and a final column named `score`. IDs may contain internal spaces and quoted commas. Remove surrounding whitespace and control characters first. The reader rejects them to keep the join with your records exact. The example below illustrates the format.
 
 ```csv
 id,speed,depth,score

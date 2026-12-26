@@ -24,7 +24,7 @@ The first batch is M094, M007, M053 and M049. By estimated strength, M049 ranks 
 
 The starting rows and outcome matter. We used this dataset during development. For the separate predeclared comparison, see [both materials campaigns](../../evaluation/materials/README.md).
 
-Open the [downloadable walkthrough](https://github.com/nazeeh111/Z-Factor/releases/latest/download/z-factor-demo.html) locally or build it yourself. The HTML works offline with JavaScript enabled. Change the policy, inspect the estimates, reveal the measurements and save the current CSV. The file contains the recorded trajectories, so it is unsuitable for a blinded test.
+Unzip the [offline kit](https://github.com/nazeeh111/Z-Factor/archive/refs/tags/kit-2026.12.26.1.zip) and open `z-factor-demo.html`, or build the file yourself. The HTML works offline with JavaScript enabled. Change the policy, inspect the estimates, reveal the measurements and save the current CSV. The file contains the recorded trajectories, so it is unsuitable for a blinded test.
 
 ```sh
 ./research --demo --exploration 0

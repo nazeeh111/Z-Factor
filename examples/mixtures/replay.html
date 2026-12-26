@@ -190,6 +190,8 @@
 </main>
 <script type="application/json" id="data"><!-- replay data --></script>
 <script>
+(() => {
+"use strict";
 const find = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const {runs, header, designs} = JSON.parse(find("#data").textContent);
@@ -200,7 +202,7 @@ let batch = 1, revealed = false;
 function draw() {
   const {history, readings} = runs[policy.value];
   const {picks, forecasts, available} = history[batch];
-  const lead = focus(picks, readings);
+  const lead = highlightedPick(picks, readings);
   const w = chart.clientWidth, h = chart.clientHeight;
   const x = rank => 24 + (w-36) * Math.log(rank) / Math.log(available);
   const y = strength => 36 + (h-68) * (60-strength)/50;
@@ -230,7 +232,7 @@ function draw() {
   chart.innerHTML = marks.join("");
 }
 
-function focus(picks, readings) {
+function highlightedPick(picks, readings) {
   const value = p => revealed ? readings[p.id] : policy.value==="greedy" ? -p.prediction_rank : p.prediction_rank;
   return picks.reduce((a,b) => value(a) >= value(b) ? a : b);
 }
@@ -250,7 +252,7 @@ function update() {
   const step = revealed ? batch : batch-1;
   const before = history[batch-1], now = history[step];
   const {available, picks, exploration} = history[batch];
-  const lead = focus(picks, readings);
+  const lead = highlightedPick(picks, readings);
   find("#best").textContent = format(now.best_score);
   find("#count").textContent = now.measured+" of "+designs.length+" mixes";
   find("#heading").textContent = "Batch "+batch+" of 4";
@@ -296,5 +298,6 @@ find("#advance").addEventListener("click", () => {
 });
 window.addEventListener("resize", draw);
 update();
+})();
 </script>
 </html>

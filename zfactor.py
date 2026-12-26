@@ -388,9 +388,13 @@ Output is JSON. Use --ids to pipe a one-column CSV to another tool.""")
         for row in reader:
             if not row:
                 continue
-            if len(row) != len(labels) or not row[0].strip() or row[0].strip() in designs:
-                raise ValueError(f"Check the field count and unique id at line {reader.line_num}.")
-            key, score = row[0].strip(), row[-1].strip()
+            if len(row) != len(labels):
+                raise ValueError(f"Expected {len(labels)} fields at line {reader.line_num}.")
+            key, score = row[0], row[-1].strip()
+            if not key.strip() or key in designs:
+                raise ValueError(f"Supply a nonempty, unique id at line {reader.line_num}.")
+            if not key.isprintable() or key != key.strip():
+                raise ValueError(f"Remove padding or control characters from the id at line {reader.line_num}.")
             designs[key] = [number(row, i) for i in range(1, len(labels)-1)]
             if score == 'pending':
                 pending.append(key)

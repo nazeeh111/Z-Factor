@@ -2,9 +2,9 @@
 
 **Give your AI agent a research question and an experiment budget.** Z Factor helps it decide what to test next, resume from the strongest result and leave evidence another scientist can check.
 
-Use your own agent, solver and data. The planner and design search fit in [one 19 KB Python file](zfactor.py). The full framework runs on macOS or Linux with Python 3.10+ and no third-party packages.
+Use your own agent, solver and data. The planner and design search fit in [one Python file](zfactor.py). The full framework runs on macOS or Linux with Python 3.10+ and no third-party packages.
 
-[Download the kit](https://github.com/nazeeh111/Z-Factor/archive/refs/tags/kit-2026.12.26.1.zip) · [Try the demo](#which-four-would-you-test) · [Install](#install) · [Check a discovery](#a-result-you-can-challenge) · [Benchmarks](#benchmarks) · [Agent guide](.agents/skills/z-factor/SKILL.md) · [CLI](CLI.md)
+[Download the kit](https://github.com/nazeeh111/Z-Factor/releases/download/v2026.12.26.1/z-factor-2026.12.26.1.zip) · [Try the demo](#which-four-would-you-test) · [Install](#install) · [Check a discovery](#a-result-you-can-challenge) · [Benchmarks](#benchmarks) · [Agent guide](.agents/skills/z-factor/SKILL.md) · [CLI](CLI.md)
 
 ## Which four would you test?
 
@@ -12,7 +12,7 @@ You know the strength of six concrete mixtures. You have 97 more to choose from 
 
 <a href="examples/mixtures/README.md"><picture><source media="(max-width: 600px)" srcset="docs/media/mixtures-small.svg"><img width="960" src="docs/media/mixtures.svg" alt="M049 was estimated at 35.13 MPa and measured 58.53 MPa, the highest strength among 103 mixes. The other measurements are shown after the fact."></picture></a>
 
-**Try it without installing anything.** Unzip the [offline kit](https://github.com/nazeeh111/Z-Factor/archive/refs/tags/kit-2026.12.26.1.zip) and open `z-factor-demo.html`. Switch strategies, reveal each batch and save the table at any step. Or run these commands in the kit or checkout.
+**[Download the interactive demo](https://github.com/nazeeh111/Z-Factor/releases/download/v2026.12.26.1/z-factor-demo.html)** and open it offline in your browser. Switch strategies, reveal each batch and save the table at any step. Or run these commands in the kit or checkout.
 
 ```sh
 ./research --demo
@@ -45,7 +45,7 @@ Use a CSV with `id`, numeric features and a final `score`. A blank score is avai
 ./.z-factor/engine/research --suggest experiments.csv --batch 4 --remaining 16
 ```
 
-For Python, copy [zfactor.py](zfactor.py) next to your script. No setup required.
+For Python, download [zfactor.py](https://github.com/nazeeh111/Z-Factor/releases/download/v2026.12.26.1/zfactor.py) next to your script. No setup required.
 
 ```python
 from zfactor import suggest
@@ -90,7 +90,7 @@ An earlier search reached a fastest-to-slowest rate ratio of 8,897.85. At those 
 
 The second design brings two levels much closer together. Both designs pass all 20 residual tests and reach a **1.401% late-time amplitude gain**. A nearby design at 4,340.92 fails. These are mathematical constructions with no claim of optimality or laboratory observation.
 
-**Reproduce both witnesses** from a checkout or the kit. The last command exports a self-contained archive and tests it in a separate directory.
+**[Download the checked witnesses](https://github.com/nazeeh111/Z-Factor/releases/download/v2026.12.26.1/thermal-chains.zip)** or rebuild them from a checkout or the kit. The last command exports an archive and tests it in a separate directory.
 
 ```sh
 D=examples/thermal

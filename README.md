@@ -1,8 +1,8 @@
-# <img src="docs/media/masthead.svg" width="960" alt="Z Factor — autonomous scientific discovery">
+# <img src="docs/media/masthead.svg" width="960" alt="Z-Factor: autonomous scientific discovery">
 
 **Turn your AI agent into a research engineer.** Give it a conjecture, a design target or an experiment budget. Get back a result you can test, a record of failed attempts and a precise starting point for the next investigation.
 
-Z Factor is a lightweight, model-independent Python framework for **autonomous scientific discovery** in mathematics, physics and engineering. Your agent chooses the method. Z Factor runs your checks, saves the strongest comparable results and shows which claims depend on changed inputs.
+Z-Factor is a lightweight, model-independent Python framework for **autonomous scientific discovery** in mathematics, physics and engineering. Your agent chooses the method. Z-Factor runs your checks, saves the strongest comparable results and shows which claims depend on changed inputs.
 
 [Download the kit](https://github.com/nazeeh111/Z-Factor/releases/download/v2026.12.26.2/z-factor-2026.12.26.2.zip) · [Install](#install) · [Solve a problem](docs/problems.md) · [Check a discovery](#a-result-you-can-challenge) · [Plan experiments](#which-four-would-you-test) · [Benchmarks](#benchmarks) · [CLI](CLI.md)
 
@@ -10,11 +10,11 @@ Z Factor is a lightweight, model-independent Python framework for **autonomous s
 
 **41 nodes work. More than 47 is impossible. Can you build 42?** Each node has four ports. Every pair must be connected in three hops or fewer.
 
-On [December 17](https://github.com/nazeeh111/Z-Factor/commit/2a52f0ef02080509eb4c59eb6d8cf007f74b9c94), Z Factor recorded a [computer-assisted upper bound of 47](evaluation/frontiers/network48/README.md). On December 25, [Leaps in Bounds](https://leapsinbounds.org/constants/degree-diameter-4-3/) recorded the same bound with a [separate Lean proof by calderaprime and Claude](https://github.com/daniel-munro/leaps-in-bounds/pull/825). The methods differ. Our calculation depends on its written reductions. We make no priority claim.
+On [December 17](https://github.com/nazeeh111/Z-Factor/commit/2a52f0ef02080509eb4c59eb6d8cf007f74b9c94), Z-Factor recorded a [computer-assisted upper bound of 47](evaluation/frontiers/network48/README.md). On December 25, [Leaps in Bounds](https://leapsinbounds.org/constants/degree-diameter-4-3/) recorded the same bound with a [separate Lean proof by calderaprime and Claude](https://github.com/daniel-munro/leaps-in-bounds/pull/825). The methods differ. Our calculation depends on its written reductions. We make no priority claim.
 
 **[Download the interactive network lab](https://github.com/nazeeh111/Z-Factor/releases/download/v2026.12.26.2/network-lab.html)** and open it in a browser. Change two links, inspect each failed path or test your own graph. Everything runs locally.
 
-To keep a run for your agent, use the extracted kit or a checkout. You need Python 3.10+ on macOS or Linux. No API key or third-party packages required.
+To keep a run for your agent, use the extracted kit or a checkout. You need Python 3.10+ on macOS or Linux. No API key or third-party packages required. Offline checks under `evaluation/` need Python 3.11+ and the release kit or a full checkout.
 
 ```sh
 ./research --demo networks --run research-runs/network
@@ -36,7 +36,7 @@ The last command returns the next request for your agent. The local demo uses no
 
 ## Install
 
-Ask your coding agent to **install [Z Factor](https://github.com/nazeeh111/Z-Factor) in this project** or run the following from the root of a new project. The sparse checkout leaves the research archive on GitHub.
+Ask your coding agent to **install [Z-Factor](https://github.com/nazeeh111/Z-Factor) in this project** or run the following from the root of a new project. The sparse checkout leaves the research archive on GitHub. Use a full checkout or the kit for commands that read `evaluation/`, including `evaluation/frontiers/rate-range/verify.py`.
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/nazeeh111/Z-Factor .z-factor/engine
@@ -48,7 +48,7 @@ This registers the [skill](.agents/skills/z-factor/SKILL.md) for Codex or OpenCo
 
 **Give your agent a problem in plain language**
 
-> Use Z Factor to reproduce the strongest result in this project. Find an assumption that confines the search. Change it, run a test that could disprove your idea and leave a way to check or continue the work.
+> Use Z-Factor to reproduce the strongest result in this project. Find an assumption that confines the search. Change it, run a test that could disprove your idea and leave a way to check or continue the work.
 
 ## From solved problems to open research
 
@@ -101,7 +101,7 @@ python3 -IBS "$D/refine.py" | ./research --record - --goal-file "$D/refinement.t
 
 ## Which four would you test?
 
-You know the strength of six concrete mixtures. You have 97 more to choose from and a budget of 16 tests. Picking the four highest estimates would miss the strongest mix in the first round. Z Factor spends one slot on **M049**, ranked **31st** by predicted strength.
+You know the strength of six concrete mixtures. You have 97 more to choose from and a budget of 16 tests. Picking the four highest estimates would miss the strongest mix in the first round. Z-Factor spends one slot on **M049**, ranked **31st** by predicted strength.
 
 <a href="examples/mixtures/README.md"><picture><source media="(max-width: 600px)" srcset="docs/media/mixtures-small.svg"><img width="960" src="docs/media/mixtures.svg" alt="M049 was estimated at 35.13 MPa and measured 58.53 MPa, the highest strength among 103 mixes. The other measurements are shown after the fact."></picture></a>
 
@@ -145,9 +145,9 @@ print(plan.predict([50, 3]))  # estimate in the original units
 
 ### GPT-6.3 Astra on six construction problems
 
-GPT-6.3 Astra at **high** reasoning effort ran once per problem per workflow, with equivalent solver tools and 300 seconds per session. Each pair was decided by the quality of the verified construction. The study used the earlier Z Factor skill and predates the planner and the new bound tracking.
+GPT-6.3 Astra at **high** reasoning effort ran once per problem per workflow, with equivalent solver tools and 300 seconds per session. Each pair was decided by the quality of the verified construction. The study used the earlier Z-Factor skill and predates the planner and the new bound tracking.
 
-| Pairs won | Astra 6.3 | Astra 6.3 + Z Factor | Difference in wins |
+| Pairs won | Astra 6.3 | Astra 6.3 + Z-Factor | Difference in wins |
 |---|---:|---:|---:|
 | HorizonMath | 1/3 | 1/3 | 0 |
 | AlphaEvolve | 0/3 | 2/3 | +2 |
@@ -166,8 +166,8 @@ On two [Autonomous Science Bench materials campaigns](evaluation/materials/READM
 | Thresholds | 0.600 | 0.650 | 55 | 0.550 | |
 | Farthest first | 0.125 | **0.510** | 14 | 0.493 | 0/2 |
 | Highest predictions | 0.225 | 0.314 | 77 | 0.467 | 0/2 |
-| Z Factor default | 0.300 | 0.399 | 69 | 0.334 | 0/2 |
-| Z Factor with budget | **0.575** | 0.370 | **87** | **0.560** | **1/2** |
+| Z-Factor default | 0.300 | 0.399 | 69 | 0.334 | 0/2 |
+| Z-Factor with budget | **0.575** | 0.370 | **87** | **0.560** | **1/2** |
 
 The default was the primary comparison. It missed both campaigns. The prespecified budget schedule explored more early and used predictions alone in the last round. It cleared both oxide thresholds, with **87 credited hits in 192 tests**. It found 88 standouts before the per-library cap. No method passed the alloy task in 64 tests. The alloy score rewards coverage of two peaks. NDCG measures ranking quality on 307 held-out alloys and 5,039 held-out oxides.
 

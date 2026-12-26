@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Z-Factor: verified thermal replay</title>
+<title>Z-Factor | Five-level thermal relaxation</title>
+<meta name="description" content="Explore exact checks on a five-level Mpemba model. Compare two witnesses and a rejected design, then reproduce the calculation in Python.">
 <style>
   :root {
     --ink: #071d48;
@@ -84,6 +85,11 @@
     padding: 0 12px;
   }
   button { cursor: pointer; }
+  select,input,.panel,.layout>* { min-width: 0; max-width: 100%; }
+  .metric b { text-align: right; }
+  #residual-body td:nth-child(4) { font-variant-numeric: tabular-nums; }
+  #residual-body tr:has(.fail) { background: #fff2ef; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   button:hover, select:hover { border-color: var(--muted); }
   button[aria-pressed="true"], button.primary {
     background: var(--ink);
@@ -147,15 +153,14 @@
 </header>
 <main id="top">
   <div class="hero">
-    <p class="kicker">Interactive replay showcase</p>
-    <h1>Give your AI agent a research question and an experiment budget.</h1>
-    <p class="lede">Z-Factor helps it decide what to test next, resume from the strongest result and leave evidence another scientist can check. The planner and design search fit in one Python file. The full framework runs on macOS or Linux with Python 3.10+ and no third-party packages.</p>
-    <p><strong>Can a hotter system relax faster if you narrow its range of transition rates?</strong> In a five-level model of the Mpemba effect, the hotter preparation excites less of the slowest decaying mode even though every three-level test points the other way.</p>
-    <p>An earlier search reached a fastest-to-slowest rate ratio of 8,897.85. At those same energies, two fixed conductances made any improvement impossible within its search space. Freeing one cut the ratio to <strong>4,877.33</strong>, a <strong>45.2% reduction</strong>, while improving both the gain and the smallest triplet margin. Both designs pass all 20 residual tests and reach a <strong>1.401% late-time amplitude gain</strong>.</p>
+    <p class="kicker">Z-Factor / Mathematical physics</p>
+    <h1>One fixed conductance held back the search</h1>
+    <p class="lede">Can a hotter system relax faster even when every three-level test points the other way? Explore a five-level model of the Mpemba effect, then see where a promising design fails.</p>
+    <p>Two fixed conductances set a floor on the ratio between the fastest and slowest rates. Freeing one let us narrow that range at the same five energies. The two new designs preserve a smaller slow-mode amplitude for the hotter preparation.</p>
     <div class="stats">
       <div class="stat"><b>8,897.85 to 4,877.33</b><span>Fastest-to-slowest rate ratio at the same five energies</span></div>
       <div class="stat"><b>45.2% reduction</b><span>Drop after freeing one previously fixed conductance</span></div>
-      <div class="stat"><b>20/20 residual tests</b><span>Both published designs pass; gain 1.401%</span></div>
+      <div class="stat"><b>20/20 residual tests</b><span>Both new designs pass with a 1.401% gain</span></div>
     </div>
   </div>
 
@@ -166,7 +171,7 @@
     <div class="compare-row" style="margin-top:10px">
       <label for="compare-a">Compare</label>
       <select id="compare-a"></select>
-      <span>with</span>
+      <label for="compare-b">with</label>
       <select id="compare-b"></select>
     </div>
     <div class="layout">
@@ -177,18 +182,19 @@
         </svg>
         <p class="note">Published ratios: 91,038.70, then 17,068.05, then 8,897.85. New constructions give 4,877.33 at fixed energies and 4,351.29 with new energies.</p>
       </div>
-      <div class="panel metrics" id="stage-detail"></div>
+      <div class="panel metrics" id="stage-detail" aria-live="polite"></div>
     </div>
   </section>
 
   <section id="residuals">
-    <h2>20/20 residual verification inspector</h2>
-    <p class="muted">The checker enforces both original-rate residuals on each of ten triples. That is 20 residual tests. Both published designs pass all 20 residual tests. Search or filter the list. A nearby design at 4,340.92 fails.</p>
+    <h2>Which designs pass all 20 checks?</h2>
+    <p class="muted">Check two residuals on each of ten triples. Each normalized residual must be at least <strong>0.001192</strong>. Select the nearby design and filter for failures to see why a rate ratio of 4,340.92 falls short.</p>
     <div class="filters" style="margin-top:14px">
       <input id="residual-search" type="search" placeholder="Search triple, residual, or design" aria-label="Search residual checks">
       <select id="residual-design" aria-label="Filter by design">
         <option value="fixed">Fixed energies, ratio 4,877.33</option>
         <option value="moved">New energies, ratio 4,351.29</option>
+        <option value="nearby">Rejected, ratio 4,340.92</option>
       </select>
       <select id="residual-kind" aria-label="Filter by residual">
         <option value="all">Both residuals</option>
@@ -201,7 +207,7 @@
         <option value="fail">Fail</option>
       </select>
     </div>
-    <p class="note" id="residual-count"></p>
+    <p class="note" id="residual-count" role="status"></p>
     <div class="table-wrap">
       <table>
         <thead>
@@ -209,14 +215,14 @@
             <th>Check</th>
             <th>Triple</th>
             <th>Residual</th>
-            <th>Design</th>
+            <th>Normalized value</th>
             <th>Status</th>
           </tr>
         </thead>
         <tbody id="residual-body"></tbody>
       </table>
     </div>
-    <p class="note">Definitions follow the original-rate convention. For each triple the checker computes the low residual and the high residual from the original rates. A strictly positive residual means the corresponding necessary condition for a triplet to exhibit the effect is violated. The archived five-level objective required m &gt; 0.00119 and G &gt; 0.014 at h=0.10 and c=0.15, with ten triples.</p>
+    <p class="note">Each residual uses the original rates, divided by the largest downward rate on that triple. The table rounds to 12 decimal places after the exact comparison. The two accepted designs also meet the gain and rate requirements. <a href="https://github.com/nazeeh111/Z-Factor/blob/main/tests/test_refinement.py">Recompute all 60 entries</a>.</p>
   </section>
 
   <section id="commands">
@@ -232,8 +238,9 @@ git -C .z-factor/engine sparse-checkout set .agents catalog integrations docs ex
     </div>
 
     <div class="cmd">
-      <div class="cmd-head"><h3>Full checkout</h3><button class="copy" type="button" data-copy="cmd-full">Copy</button></div>
-      <pre id="cmd-full">git clone https://github.com/nazeeh111/Z-Factor .z-factor/engine</pre>
+      <div class="cmd-head"><h3>Full checkout in a separate project</h3><button class="copy" type="button" data-copy="cmd-full">Copy</button></div>
+      <pre id="cmd-full">git clone https://github.com/nazeeh111/Z-Factor
+cd Z-Factor</pre>
       <p class="note">Use a full checkout or the release kit for evaluation/ checks. Python 3.11+ is required for those offline checks.</p>
     </div>
 
@@ -244,7 +251,7 @@ out=$(mktemp -d)
 python3 -IBS "$D/refine.py" | ./research --record - --goal-file "$D/refinement.txt" \
   --config "$D/refinement.json" --run "$out/run"
 ./research --export "$out/run" --attempt 1 --test-replay --out "$out/chains.zip"</pre>
-      <p class="note">Run from a checkout or the kit. The last command exports an archive and tests it in a separate directory.</p>
+      <p class="note">Run from the checkout root or the extracted kit. For the sparse install, first change into <code>.z-factor/engine</code>. The last command exports an archive and tests it in a separate directory.</p>
     </div>
 
     <div class="cmd">
@@ -259,15 +266,9 @@ python3 -IBS "$D/referee/verify.py"</pre>
   <section id="caveats">
     <h2>Scope and model caveats</h2>
     <ul>
-      <li>These are mathematical constructions with no claim of optimality or laboratory observation.</li>
-      <li>The second design brings two levels much closer together. If energy spacing matters, keep the fixed-energy comparison at 4,877.33.</li>
-      <li>A nearby design at 4,340.92 fails.</li>
-      <li>The gain is a late-time amplitude gain. The results describe late-time amplitudes in the model.</li>
-      <li>These statements concern a mathematical model at late times. They imply neither a reversal at every time nor laboratory confirmation.</li>
-      <li>The rate-range follow-up concerns a reversible Markov model with all rates positive between distinct levels, a specified rate test and a late-time amplitude. It makes no assertion about measured materials, finite-time crossings or priority.</li>
-      <li>Publication priority is unverified. Optimality remains open.</li>
-      <li>A checker can certify only what it tests. Without an applicable verifier, a claim remains open.</li>
-      <li>The 45.2% reduction is the drop from 8,897.85 to 4,877.33 at the same five energies.</li>
+      <li>This is a mathematical model of late-time amplitudes. The examples establish neither laboratory behavior nor a reversal at every time.</li>
+      <li>The 45.2% reduction compares the same five energies. The design at 4,351.29 moves two levels closer together.</li>
+      <li>Optimality and publication priority remain open. A checker can certify only the conditions it tests.</li>
     </ul>
   </section>
 </main>
@@ -281,8 +282,11 @@ python3 -IBS "$D/referee/verify.py"</pre>
     ·
     <a href="https://github.com/nazeeh111/Z-Factor/blob/main/CLI.md">CLI.md</a>
   </p>
-  <p>Every figure on this page is taken from the repository README and evaluation files. This static page does not rerun the checker.</p>
+  <p>Built by <a href="https://nazeeh111.github.io/">Nazeeh Abdul-Hadi</a>. This static replay displays saved values. Use the Python commands above to run the checker.</p>
 </footer>
+<script id="residual-data" type="application/json">
+{"fixed":[["0.395181918302",true],["0.534006357167",true],["0.001261747507",true],["0.001192237085",true],["0.001261747507",true],["0.001192236222",true],["0.002847848425",true],["0.001239544928",true],["0.002847848425",true],["0.001239542156",true],["0.003046540661",true],["0.004563655186",true],["0.001192000000",true],["0.117434275048",true],["0.001192000000",true],["0.117434273888",true],["0.003042482047",true],["0.004557575466",true],["0.004315731227",true],["0.006464876524",true]],"moved":[["0.445231639416",true],["0.609774322411",true],["0.001193997614",true],["0.001192247197",true],["0.001193997614",true],["0.001192246470",true],["0.003017770968",true],["0.001264089147",true],["0.003017770968",true],["0.001264086663",true],["0.003714189189",true],["0.005565807652",true],["0.001192000000",true],["0.116182277090",true],["0.001192000000",true],["0.116182276108",true],["0.003709269127",true],["0.005558434812",true],["0.005002335407",true],["0.007496127760",true]],"nearby":[["0.444407773816",true],["0.608645980015",true],["0.001193997614",true],["0.001192247197",true],["0.001193997614",true],["0.001192246470",true],["0.003012688906",true],["0.001025875966",false],["0.003012688906",true],["0.001025873486",false],["0.003714189189",true],["0.005565807652",true],["0.001192000000",true],["0.115834088183",true],["0.001192000000",true],["0.115834087202",true],["0.003709269127",true],["0.005558434812",true],["0.005002373486",true],["0.007496184821",true]]}
+</script>
 <script>
 (function () {
   var stages = [
@@ -291,12 +295,12 @@ python3 -IBS "$D/referee/verify.py"</pre>
       name: "Archived witness",
       ratio: "91,038.70",
       value: 91038.70,
-      gain: "0.014668641546 rounded",
+      gain: "1.4669% rounded",
       summary: "The archived five-level example has ten triples, triplet margin m=0.001199553319..., and gain 0.014668641546 rounded."
     },
     {
       id: "edge",
-      name: "After 17,068.05",
+      name: "Refined witness",
       ratio: "17,068.05",
       value: 17068.05,
       gain: null,
@@ -331,8 +335,8 @@ python3 -IBS "$D/referee/verify.py"</pre>
       name: "Nearby rejected design",
       ratio: "4,340.92",
       value: 4340.92,
-      gain: null,
-      summary: "A nearby design at 4,340.92 fails."
+      gain: "1.401%",
+      summary: "Both high residuals on triples (1, 3, 4) and (1, 3, 5) miss the threshold."
     }
   ];
 
@@ -344,10 +348,8 @@ python3 -IBS "$D/referee/verify.py"</pre>
     { id: "low", label: "Low residual" },
     { id: "high", label: "High residual" }
   ];
-  var designs = [
-    { id: "fixed", label: "Fixed energies, 4,877.33", status: "pass" },
-    { id: "moved", label: "New energies, 4,351.29", status: "pass" }
-  ];
+  var residuals = JSON.parse(document.getElementById("residual-data").textContent);
+  var designs = stages.filter(function (stage) { return residuals[stage.id]; });
 
   var current = 3;
   var buttons = document.getElementById("stage-buttons");
@@ -375,9 +377,12 @@ python3 -IBS "$D/referee/verify.py"</pre>
       select.appendChild(option);
     });
   });
-  compareA.value = "2";
-  compareB.value = "3";
-  compareA.addEventListener("change", render);
+  compareA.value = String(current);
+  compareB.value = "2";
+  compareA.addEventListener("change", function () {
+    current = Number(compareA.value);
+    render();
+  });
   compareB.addEventListener("change", render);
 
   function logWidth(value, max) {
@@ -388,7 +393,7 @@ python3 -IBS "$D/referee/verify.py"</pre>
 
   function renderChart(activeIds) {
     var max = 91038.70;
-    var svg = [];
+    var svg = ['<title id="chart-title">Rate ratios by design</title><desc id="chart-desc">Rates in order of the six designs listed above. The final design fails two checks.</desc>'];
     svg.push('<rect width="640" height="280" fill="#ffffff"/>');
     stages.forEach(function (stage, index) {
       var y = 28 + index * 40;
@@ -417,12 +422,13 @@ python3 -IBS "$D/referee/verify.py"</pre>
     var html = "<h3>" + stage.name + "</h3>";
     html += metric("Rate ratio", stage.ratio);
     html += metric("Late-time amplitude gain", stage.gain || "Not separately published for this stage");
-    html += metric("Residual tests", stage.id === "fixed" || stage.id === "moved" ? "20/20 pass" : (stage.id === "nearby" ? "Fails" : "Published ratio only"));
+    var rows = residuals[stage.id];
+    if (rows) html += metric("Residual tests", rows.filter(function (row) { return row[1]; }).length + "/20 pass");
     html += "<p class=\"muted\">" + stage.summary + "</p>";
     html += "<h3>Comparison</h3>";
     html += metric(a.name, a.ratio);
     html += metric(b.name, b.ratio);
-    if (a.id === "search" && b.id === "fixed") {
+    if ((a.id === "search" && b.id === "fixed") || (a.id === "fixed" && b.id === "search")) {
       html += metric("Published reduction", "45.2%");
     }
     detail.innerHTML = html;
@@ -439,8 +445,9 @@ python3 -IBS "$D/referee/verify.py"</pre>
           kind: kind.id,
           kindLabel: kind.label,
           design: design.id,
-          designLabel: design.label,
-          status: design.status
+          designLabel: design.name,
+          value: residuals[design.id][n-1][0],
+          status: residuals[design.id][n-1][1] ? "pass" : "fail"
         });
         n += 1;
       });
@@ -466,10 +473,11 @@ python3 -IBS "$D/referee/verify.py"</pre>
     });
     body.innerHTML = rows.map(function (row) {
       return "<tr><td>" + row.id + "</td><td>" + row.triple + "</td><td>" + row.kindLabel +
-        "</td><td>" + row.designLabel + "</td><td class=\"" + row.status + "\">" +
+        "</td><td>" + row.value + "</td><td class=\"" + row.status + "\">" +
         (row.status === "pass" ? "Pass" : "Fail") + "</td></tr>";
     }).join("");
-    count.textContent = rows.length + " of 20 residual tests shown for this design. Both published designs pass all 20.";
+    var passed = residuals[designFilter.value].filter(function (row) { return row[1]; }).length;
+    count.textContent = rows.length + " rows shown. " + passed + " of 20 checks pass for this design.";
   }
 
   [search, designFilter, kindFilter, statusFilter].forEach(function (el) {
@@ -486,12 +494,12 @@ python3 -IBS "$D/referee/verify.py"</pre>
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done).catch(function () {
-          fallbackCopy(text);
-          done();
+          if (fallbackCopy(text)) done();
+          else button.textContent = "Select code to copy";
         });
       } else {
-        fallbackCopy(text);
-        done();
+        if (fallbackCopy(text)) done();
+        else button.textContent = "Select code to copy";
       }
     });
   });
@@ -501,8 +509,9 @@ python3 -IBS "$D/referee/verify.py"</pre>
     area.value = text;
     document.body.appendChild(area);
     area.select();
-    document.execCommand("copy");
+    var copied = document.execCommand("copy");
     document.body.removeChild(area);
+    return copied;
   }
 
   render();

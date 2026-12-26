@@ -70,3 +70,23 @@ class Refinement(unittest.TestCase):
                     for j in range(k+1, 5):
                         shifted[i][j] -= shifted[i][k]*shifted[k][j]/pivot
             self.assertEqual((signs.count(False), signs.count(True)), (1, 3))
+
+    def test_offline_inspector_matches_exact_residuals_including_rejection(self):
+        from itertools import combinations
+        page = (HERE.parents[1]/'docs/index.html').read_text(encoding='utf-8')
+        data = json.loads(page.split('id="residual-data" type="application/json">')[1].split('</script>')[0])
+        self.assertEqual(set(data), {'fixed', 'moved', 'nearby'})
+        roots = list(map(Q, self.items['moved']['roots']))
+        self.items['nearby'] = build['construct'](roots, Q('.2495'))
+        for name, design in self.items.items():
+            q = [Q(r)**20 for r in design['roots']]
+            edges = dict(zip(combinations(range(5), 2), map(Q, design['edges']), strict=True))
+            values = []
+            for i, j, k in combinations(range(5), 3):
+                x, y, z = edges[i, j], edges[i, k], edges[j, k]
+                scale = max(q[i]*x, q[i]*y, q[j]*z)
+                values.append(q[j]*(z-y)/scale)
+                values.append(((q[i]-q[j])*x - (q[i]+q[k]/2)*y + (q[j]+q[k]/2)*z)/scale)
+            self.assertEqual(min(values), grade['measure'](design)[1])
+            self.assertEqual(data[name], [[f'{float(v):.12f}', v >= Q('.001192')] for v in values])
+            self.assertEqual(sum(row[1] for row in data[name]), 18 if name == 'nearby' else 20)

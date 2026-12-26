@@ -89,6 +89,8 @@ An earlier search reached a fastest-to-slowest rate ratio of 8,897.85. At those 
 
 The second design brings two levels much closer together. Both designs pass all 20 residual tests and reach a **1.401% late-time amplitude gain**. A nearby design at 4,340.92 fails. These are mathematical constructions with no claim of optimality or laboratory observation.
 
+**[Inspect all 60 residuals offline](https://github.com/nazeeh111/Z-Factor/releases/download/v2026.12.26.2/thermal-lab.html)** across both designs and the rejected candidate. Filter for failures to find the two triples that miss the threshold.
+
 **[Download the checked witnesses](https://github.com/nazeeh111/Z-Factor/releases/download/v2026.12.26.2/thermal-chains.zip)** or rebuild them from a checkout or the kit. The last command exports an archive and tests it in a separate directory.
 
 ```sh

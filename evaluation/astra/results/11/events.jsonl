@@ -1,0 +1,13 @@
+{"event": "run", "elapsed": 40.6036655830103, "program": "c++"}
+{"event": "exit", "elapsed": 53.74397162500827, "status": 0, "wall": 13.1403}
+{"event": "run", "elapsed": 54.296958833001554, "program": "search"}
+{"event": "exit", "elapsed": 58.891079749999335, "status": 0, "wall": 4.5941}
+{"event": "run", "elapsed": 108.76596695800254, "program": "python3"}
+{"event": "exit", "elapsed": 109.1492158750043, "status": 0, "wall": 0.3832}
+{"event": "run", "elapsed": 110.70634258299833, "program": "c++"}
+{"event": "exit", "elapsed": 127.08025787500083, "status": 0, "wall": 16.3739}
+{"event": "run", "elapsed": 127.86857250001049, "program": "imp"}
+{"event": "exit", "elapsed": 234.44186183300917, "status": 124, "wall": 106.5731}
+{"event": "run", "elapsed": 248.126981333, "program": "python3"}
+{"event": "exit", "elapsed": 251.31985370800248, "status": 0, "wall": 3.1928}
+{"event": "seal", "elapsed": 252.02860525000142}

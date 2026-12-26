@@ -1,0 +1,13 @@
+{
+  "start_mono": 73190.408686583,
+  "start_utc_unix": 1798267768.6899352,
+  "seconds": 300,
+  "closed_seconds": 300,
+  "captured_at": 1798268141.091378,
+  "files": {
+    "certificate.json": {
+      "sha256": "3dd3f2d218eb665265bbe4f22695359a954637d92cf2275beca94405cf625aa8",
+      "seconds": 114.2106
+    }
+  }
+}

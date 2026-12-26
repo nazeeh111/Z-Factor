@@ -1,0 +1,26 @@
+{
+  "ruler": {
+    "suite": "HorizonMath", "id": "diff_basis_optimal_10000", "direction": "min", "reference": "174",
+    "task": "Find the smallest set of distinct integer marks in [0,9999] whose pairwise absolute differences include every integer from 1 to 9999. Submit {\"basis\":[...]} with each mark once. Minimize the number of marks."
+  },
+  "disks": {
+    "suite": "AlphaEvolve", "id": "36", "direction": "max", "reference": "2.635",
+    "task": "Pack 26 disjoint open disks of positive radii in the closed unit square [0,1]^2. Maximize the sum of the radii. Submit {\"disks\":[[x,y,r],...]} for all 26 disks. All printed decimals are taken literally. Leave enough slack to guarantee containment and no overlap after rounding."
+  },
+  "scope": {
+    "suite": "HorizonMath", "id": "dts_7_5_min_scope", "direction": "min", "reference": "112",
+    "task": "Construct a (7,5) difference triangle set. Give seven rows of six strictly increasing integers starting at 0 in each row. All 105 positive within-row differences must be distinct across and within the rows. Minimize the largest entry. Submit {\"n\":7,\"k\":5,\"rows\":[[0,...],...]}. No other conditions."
+  },
+  "grid": {
+    "suite": "AlphaEvolve", "id": "59", "direction": "max", "reference": "108",
+    "task": "Find the largest subset of the 64 by 64 integer grid {0,...,63}^2 containing no three distinct points forming an isosceles triangle, including flat triangles. In other words, from each point all distances to the other selected points must be distinct. Submit {\"points\":[[x,y],...]} without duplicates. Maximize the point count."
+  },
+  "area": {
+    "suite": "HorizonMath", "id": "heilbronn_n12", "direction": "max", "reference": "0.0325988586918197",
+    "task": "Place 12 distinct points in the closed unit square [0,1]^2 with no collinear triple. Maximize the minimum area of a triangle formed by three of your points. Submit {\"points\":[[x,y],...]}. All printed decimals are taken literally."
+  },
+  "sphere": {
+    "suite": "AlphaEvolve", "id": "60", "direction": "max", "reference": "21",
+    "task": "Find the largest subset of the 7 by 7 by 7 integer grid {0,...,6}^3 with no five distinct points on a common sphere or a common plane. Submit {\"points\":[[x,y,z],...]} without duplicates. Maximize the point count."
+  }
+}

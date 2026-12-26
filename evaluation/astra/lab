@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+if [ "${1:-}" = start ]; then
+    touch READY
+    while [ ! -s clock.json ]; do sleep 0.1; done
+    cat TASK.md
+    exit
+fi
+export PATH="$(cat interpreter):$PATH"
+exec python3 -BS budget.py "$@"

@@ -1,0 +1,5 @@
+{
+  "verifier": ["python3", "-IBS", "check.py"],
+  "evidence_files": ["check.py", "objective.txt"],
+  "knowledge": "isolated"
+}

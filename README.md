@@ -1,4 +1,4 @@
-# <img src="docs/media/masthead.svg" width="960" alt="Z Factor — autonomous scientific discovery">
+# <img src="docs/media/masthead.svg" width="960" alt="Z Factor: autonomous scientific discovery">
 
 **Turn a research question into an experiment another scientist can rerun.** Z Factor is a lightweight framework for autonomous scientific discovery. Your AI agent chooses the method. Z Factor helps it keep competing designs, resume a search and trace which conclusions depend on a corrected measurement.
 
@@ -14,7 +14,7 @@ The key observation came from the earlier witness. Its slow mode has equal value
 
 The [exact checker](examples/thermal/check.py) verifies that the mode remains the slowest and that both normalized rate residuals exceed 0.00119 on all ten triples. The late-time amplitude gain remains above 1.4%. A [follow-up proof](evaluation/frontiers/rate-range/README.md) gives the sharp exponential growth rate of the required ratio as levels are added at fixed small margins. These are results in a mathematical model.
 
-Reproduce all three designs offline from the [release kit](https://github.com/nazeeh111/Z-Factor/releases/latest) or full checkout. You only need Python 3.11+.
+Reproduce all three designs offline from the [release kit](https://github.com/nazeeh111/Z-Factor/releases/latest) or a full checkout. Unpack the kit and run the command from the extracted folder, or run it from the repository root of a full checkout. You only need Python 3.11+.
 
 ```sh
 python3 -IBS evaluation/frontiers/rate-range/verify.py
@@ -70,7 +70,7 @@ The lines connect disks separated by at most one millionth of the square's side.
 
 | Question | Evidence and limits |
 |---|---|
-| How many nodes can four ports reach in three hops? | [Two searches exclude 48](evaluation/frontiers/network48/README.md) under the written graph reductions. A 41-node construction leaves **41–47**. |
+| How many nodes can four ports reach in three hops? | [Two searches exclude 48](evaluation/frontiers/network48/README.md) under the written graph reductions. A 41-node construction leaves **41 to 47**. |
 | How long can an induced path in a 9-cube be? | [Two implementations support at most 219 edges](evaluation/frontiers/prefix/README.md) under earlier forest bounds. They share lower-dimensional code. [Why a timed improvement earned no credit](evaluation/prior-credit/README.md). |
 | What must change to improve a job-shop schedule? | For the archived Ta32 instance, a better schedule must change [at least 14 machine orders](evaluation/frontiers/ta32/README.md) and [reverse at least 38 pairs](evaluation/frontiers/movement/37.md). |
 | Does reducing information sharing help reconstruction? | [A negative result](evaluation/into-the-unknown/README.md) with held-out comparisons and a substantial training cost. |

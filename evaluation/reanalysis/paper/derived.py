@@ -5,7 +5,7 @@ from statistics import median
 import sys
 
 HERE = Path(__file__).resolve().parent
-BASE = HERE.parent/"evaluation"/"reanalysis"
+BASE = HERE.parent
 sys.path.insert(0, str(BASE))
 from analysis import analyze, released
 from integrity import validate_series

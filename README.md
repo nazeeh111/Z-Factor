@@ -1,14 +1,14 @@
-# <img src="docs/media/masthead.svg" width="960" alt="Z Factor — autonomous scientific discovery">
+# <img src="docs/media/masthead.svg" width="960" alt="Z-Factor: autonomous scientific discovery">
 
-**Give your AI agent a research question and an experiment budget.** Z Factor helps it decide what to test next, resume from the strongest result and leave evidence another scientist can check.
+**Give your AI agent a research question and an experiment budget.** Z-Factor helps it decide what to test next, resume from the strongest result and leave evidence another scientist can check.
 
-Use your own agent, solver and data. The planner and design search fit in [one Python file](zfactor.py). The full framework runs on macOS or Linux with Python 3.10+ and no third-party packages.
+Use your own agent, solver and data. The planner and design search fit in [one Python file](zfactor.py). The full framework runs on macOS or Linux with Python 3.10+ and no third-party packages. Offline checks under evaluation/ need Python 3.11+ and the release kit or a full checkout.
 
 [Download the kit](https://github.com/nazeeh111/Z-Factor/releases/download/v2026.12.26.1/z-factor-2026.12.26.1.zip) · [Try the demo](#which-four-would-you-test) · [Install](#install) · [Check a discovery](#a-result-you-can-challenge) · [Benchmarks](#benchmarks) · [Agent guide](.agents/skills/z-factor/SKILL.md) · [CLI](CLI.md)
 
 ## Which four would you test?
 
-You know the strength of six concrete mixtures. You have 97 more to choose from and a budget of 16 tests. Picking the four highest estimates would miss the strongest mix in the first round. Z Factor spends one slot on **M049**, ranked **31st** by predicted strength.
+You know the strength of six concrete mixtures. You have 97 more to choose from and a budget of 16 tests. Picking the four highest estimates would miss the strongest mix in the first round. Z-Factor spends one slot on **M049**, ranked **31st** by predicted strength.
 
 <a href="examples/mixtures/README.md"><picture><source media="(max-width: 600px)" srcset="docs/media/mixtures-small.svg"><img width="960" src="docs/media/mixtures.svg" alt="M049 was estimated at 35.13 MPa and measured 58.53 MPa, the highest strength among 103 mixes. The other measurements are shown after the fact."></picture></a>
 
@@ -23,7 +23,7 @@ The second command rebuilds the first decision from the six readings alone. Each
 
 ## Install
 
-Run these commands in the root of a **new project**. The sparse checkout leaves the research archive on GitHub.
+Run these commands in the root of a **new project**. The sparse checkout leaves the research archive on GitHub. The sparse install leaves out evaluation/, so commands that read evaluation/, including evaluation/frontiers/rate-range/verify.py, need the release kit or a full checkout.
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/nazeeh111/Z-Factor .z-factor/engine
@@ -35,7 +35,7 @@ This registers the skill for Codex or OpenCode. For Claude Code add `--host clau
 
 **Try asking your agent**
 
-> Use Z Factor to reproduce the main result in this project. Find an assumption the previous search took for granted. Run the smallest test that could overturn it, then leave the evidence and a way to continue.
+> Use Z-Factor to reproduce the main result in this project. Find an assumption the previous search took for granted. Run the smallest test that could overturn it, then leave the evidence and a way to continue.
 
 ### Bring your data
 
@@ -113,8 +113,8 @@ On two [Autonomous Science Bench materials campaigns](evaluation/materials/READM
 | Thresholds | 0.600 | 0.650 | 55 | 0.550 | |
 | Farthest first | 0.125 | **0.510** | 14 | 0.493 | 0/2 |
 | Highest predictions | 0.225 | 0.314 | 77 | 0.467 | 0/2 |
-| Z Factor default | 0.300 | 0.399 | 69 | 0.334 | 0/2 |
-| Z Factor with budget | **0.575** | 0.370 | **87** | **0.560** | **1/2** |
+| Z-Factor default | 0.300 | 0.399 | 69 | 0.334 | 0/2 |
+| Z-Factor with budget | **0.575** | 0.370 | **87** | **0.560** | **1/2** |
 
 The default was the primary comparison. It missed both campaigns. The prespecified budget schedule explored more early and used predictions alone in the last round. It cleared both oxide thresholds, with **87 credited hits in 192 tests**. It found 88 standouts before the per-library cap. No method passed the alloy task in 64 tests. The alloy score rewards coverage of two peaks. NDCG measures ranking quality on 307 held-out alloys and 5,039 held-out oxides.
 
@@ -122,9 +122,9 @@ The default was the primary comparison. It missed both campaigns. The prespecifi
 
 ### Six construction problems
 
-In a separate study, GPT-6.3 Astra at **high** reasoning effort ran once per problem per workflow, with equivalent solver tools and 300 seconds per session. Each pair was decided by the quality of the verified construction. The study used the earlier Z Factor skill and predates the experiment planner.
+In a separate study, GPT-6.3 Astra at **high** reasoning effort ran once per problem per workflow, with equivalent solver tools and 300 seconds per session. Each pair was decided by the quality of the verified construction. The study used the earlier Z-Factor skill and predates the experiment planner.
 
-| Pairs won | Astra 6.3 | Astra 6.3 + Z Factor | Difference |
+| Pairs won | Astra 6.3 | Astra 6.3 + Z-Factor | Difference |
 |---|---:|---:|---:|
 | HorizonMath | 1/3 | 1/3 | 0 |
 | AlphaEvolve | 0/3 | 2/3 | +2 |

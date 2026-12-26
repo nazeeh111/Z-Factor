@@ -1,10 +1,10 @@
 # Project setup and model connections
 
-## Set up Z Factor in a project
+## Set up Z-Factor in a project
 
 **Want to try it first?** From a checkout or the extracted [release kit](https://github.com/nazeeh111/Z-Factor/releases/latest), run `./research --demo networks` for a solved problem and an open one, or `./research --demo` to choose experiments. Both work offline without setup. For just the [experiment planner](experiments.md) or [design search](discovery.md), copy `zfactor.py` into your Python project.
 
-Give the repository URL to your coding host and ask it to install Z Factor in the current project. For a new project, place the checkout at `.z-factor/engine`. [Z Factor repository](https://github.com/nazeeh111/Z-Factor)
+Give the repository URL to your coding host and ask it to install Z-Factor in the current project. For a new project, place the checkout at `.z-factor/engine`. [Z-Factor repository](https://github.com/nazeeh111/Z-Factor)
 
 For a new installation, run these commands from your project root. They download the engine, integrations, documentation and examples. The evaluation archive and test suite stay on GitHub. If you already have a checkout, [upgrade it in place](#saved-preferences).
 
@@ -21,7 +21,7 @@ Choose the registration your host reads. From the same project, pass `--host cod
 
 A model command can connect over standard input and output. A host that exchanges files can use `--mailbox DIR` with a checker-only `--config FILE`. Both use the same investigation and checker format. [Model command](#run-a-model-command) · [File-based handoff](../CLI.md)
 
-For an offline setup with a trusted checkout already available, run its local setup script. This also works with a standalone Z Factor checkout or a checkout staged by Stack+.
+For an offline setup with a trusted checkout already available, run its local setup script. This also works with a standalone Z-Factor checkout or a checkout staged by Stack+.
 
 ```sh
 python3 /path/to/Z-Factor/integrations/setup.py --project /path/to/project
@@ -29,9 +29,9 @@ python3 /path/to/Z-Factor/integrations/setup.py --project /path/to/project
 
 Omit `--defaults` to choose how to participate during the first terminal setup. You can enter a number, the displayed choice, or its mode name.
 
-- **How involved would you like to be?** Let Z Factor work independently (`autonomous`), send you progress updates (`updates`), or send updates and ask when it needs you to choose (`consult`).
+- **How involved would you like to be?** Let Z-Factor work independently (`autonomous`), send you progress updates (`updates`), or send updates and ask when it needs you to choose (`consult`).
 
-With “Ask me when you need me to choose,” Z Factor handles routine work and pauses when your preference would change what it tries next. For example, “Both designs fit. Which matters more to you, a faster response or using less memory?”
+With “Ask me when you need me to choose,” Z-Factor handles routine work and pauses when your preference would change what it tries next. For example, “Both designs fit. Which matters more to you, a faster response or using less memory?”
 
 Unattended setup defaults to `autonomous`. A host that has already collected your choices can pass the answers in one call.
 
@@ -109,7 +109,7 @@ If several directories contain profiles, setup stops so you can review the two s
 
 An older inference that used a conditional premise may need one retest because earlier checkers received only its statement and assumptions. Inspect `./research --trace RUN --impact`. After reviewing the checker, use `./research --retest RUN --claims` to supply the full qualification. This preserves the original submissions and spends no model rounds.
 
-In a new project the first interactive investigation also asks how you want to participate and saves your choice in `.z-factor/preferences.json`. From a subdirectory, setup and new runs use the nearest existing Z Factor profile, registered project or Git worktree. A nested Git project has its own settings. With no project marker, your working directory becomes the project. In the home directory or filesystem root, use `--setup --project PATH` to choose where to save defaults. One-run flags take precedence over saved choices. When a run supplies a preference flag, any unspecified choice uses its saved value or the default. Unattended runs use the same fallback. Both leave a new profile uninitialized until interactive first use or explicit setup. Ending input during first-use questions cancels the launch before saving a profile. Setup reports the skill path it registered. Rerun setup without the preference flags to keep the saved choices and recognize an existing registration of the same checkout. To update preferences offline, run setup from that checkout again with the flag for the choice you want to change. Existing project instructions, other skills, and active runs retain their settings. If the skill name is already occupied or a preferences file uses an unsupported schema, inspect the existing entry before retrying.
+In a new project the first interactive investigation also asks how you want to participate and saves your choice in `.z-factor/preferences.json`. From a subdirectory, setup and new runs use the nearest existing Z-Factor profile, registered project or Git worktree. A nested Git project has its own settings. With no project marker, your working directory becomes the project. In the home directory or filesystem root, use `--setup --project PATH` to choose where to save defaults. One-run flags take precedence over saved choices. When a run supplies a preference flag, any unspecified choice uses its saved value or the default. Unattended runs use the same fallback. Both leave a new profile uninitialized until interactive first use or explicit setup. Ending input during first-use questions cancels the launch before saving a profile. Setup reports the skill path it registered. Rerun setup without the preference flags to keep the saved choices and recognize an existing registration of the same checkout. To update preferences offline, run setup from that checkout again with the flag for the choice you want to change. Existing project instructions, other skills, and active runs retain their settings. If the skill name is already occupied or a preferences file uses an unsupported schema, inspect the existing entry before retrying.
 
 Project setup verifies the local registration and saves your choices. To run research with live inference, use the active model in your coding host or supply a working model command below. Model access and authentication come from that existing setup.
 
@@ -117,7 +117,7 @@ For a [problem folder](problems.md), use `./.z-factor/engine/research --native -
 
 ## Continue work already in progress
 
-From the project where you installed Z Factor, list recent investigations. Each entry shows the saved objective and the number of rounds already used.
+From the project where you installed Z-Factor, list recent investigations. Each entry shows the saved objective and the number of rounds already used.
 
 ```sh
 ./.z-factor/engine/research --progress
@@ -134,7 +134,7 @@ Keep the original question as the objective. Supply the part a new researcher wo
 ./.z-factor/engine/research --resume research-runs/calibration --context-file followup.md
 ```
 
-If the note already describes the question, `./.z-factor/engine/research --native --context-file handoff.md` is enough. Z Factor asks the model to state its interpretation and continue. Use the first command when the earlier work happened outside Z Factor. Use the second to update a run, including a later concern about a completed result. Attach a note just to attempt N with `--context-attempt N`. For a quick correction, use `./.z-factor/engine/research --resume RUN --context "The offset was measured before warm-up."` Large files are snapshotted and paged. The model can read their exact contents even after the original changes. Limits are 256 KiB per note and 1 MiB across 16 notes. A context note guides investigation; register the actual files with a verifier when a scientific claim depends on them.
+If the note already describes the question, `./.z-factor/engine/research --native --context-file handoff.md` is enough. Z-Factor asks the model to state its interpretation and continue. Use the first command when the earlier work happened outside Z-Factor. Use the second to update a run, including a later concern about a completed result. Attach a note just to attempt N with `--context-attempt N`. For a quick correction, use `./.z-factor/engine/research --resume RUN --context "The offset was measured before warm-up."` Large files are snapshotted and paged. The model can read their exact contents even after the original changes. Limits are 256 KiB per note and 1 MiB across 16 notes. A context note guides investigation; register the actual files with a verifier when a scientific claim depends on them.
 
 If a correction concerns a single submission, use `python3 .z-factor/engine/zfactor.py context RUN --attempt 2 "Only the second measurement used the old scale."` Unscoped notes can affect all submissions already made. Affected checker results remain available in the source run, with a marker on manuscript and review exports. Peer reuse can resume on a newly checked submission whose request included the note. Determine from the argument and the registered evidence whether the submission resolves the concern. Other submissions remain eligible under their own evidence. Rechecking the old certificate tests its registered inputs again.
 
@@ -162,15 +162,15 @@ The successor uses the native host by default and retains participation, follow-
 
 ## Run a model command
 
-These examples run from the Z Factor checkout. To use your installed project’s preferences from its root, invoke `./.z-factor/engine/research` with the same arguments.
+These examples run from the Z-Factor checkout. To use your installed project’s preferences from its root, invoke `./.z-factor/engine/research` with the same arguments.
 
-Put your model command at the end of the research command. Z Factor sends a UTF-8 prompt on standard input and expects one JSON object on standard output.
+Put your model command at the end of the research command. Z-Factor sends a UTF-8 prompt on standard input and expects one JSON object on standard output.
 
 ```sh
 ./research "Your research question" --model your-model --your-option value
 ```
 
-Everything after `--model` is passed as literal command arguments. Put Z Factor options such as `--goal-file` and `--run` before it. Without an explicit config, relative model paths start from your current directory. With `--config`, they start from the config’s working directory. The command runs with your ordinary user permissions and environment.
+Everything after `--model` is passed as literal command arguments. Put Z-Factor options such as `--goal-file` and `--run` before it. Without an explicit config, relative model paths start from your current directory. With `--config`, they start from the config’s working directory. The command runs with your ordinary user permissions and environment.
 
 ## Use a model you already have
 
@@ -194,7 +194,7 @@ For an API-only model or an imported Python callable, use a small command that r
 
 ## Set up the checks
 
-The prompt carries the objective, instructions, previous findings and any configured tools. The response includes `strategy`, `claim` and the research fields requested in that round. Z Factor supplies the request ID. Write diagnostics to stderr and keep stdout to a single JSON object of at most 1 MiB.
+The prompt carries the objective, instructions, previous findings and any configured tools. The response includes `strategy`, `claim` and the research fields requested in that round. Z-Factor supplies the request ID. Write diagnostics to stderr and keep stdout to a single JSON object of at most 1 MiB.
 
 A plain command gets the regular research workflow, including live intake for open questions. A model without access to live sources can report the limits in its intake. A submitted claim can only be marked verified by a trusted checker. Try the [included route checker](../examples/plug-in/README.md) with your configured model:
 
@@ -222,7 +222,7 @@ For a proof across several files, [the small-residue replay](../evaluation/front
 ./research --resume research-runs/YOUR_RUN
 ```
 
-Use the run directory printed when research starts. Z Factor retains malformed responses as unresolved rounds. If the command times out, exits with status 75, or the terminal interrupts it, the pending request remains available for retry. A saved submission can resume directly at its independent check. If your model command wrote a newer candidate before stopping, it can recheck the named output against the pending objective and submit it with the recovered request. A file left on disk has no established scientific status until checked. A live research packet whose intake has expired is refreshed before continuing.
+Use the run directory printed when research starts. Z-Factor retains malformed responses as unresolved rounds. If the command times out, exits with status 75, or the terminal interrupts it, the pending request remains available for retry. A saved submission can resume directly at its independent check. If your model command wrote a newer candidate before stopping, it can recheck the named output against the pending objective and submit it with the recovered request. A file left on disk has no established scientific status until checked. A live research packet whose intake has expired is refreshed before continuing.
 
 Large tool results stay in the run history. Later prompts show a preview and page count for those results. Use the read tool named in `recorded_observations.tool` with `{"attempt": 1, "page": 2}` to inspect the exact JSON text for that page. Use `{"catalog_page": 2}` to find older tool attempts. Page and attempt numbers start at one. A read uses one research round and returns existing tool data as an unresolved observation.
 

@@ -74,7 +74,7 @@ def main(argv, launcher="./research"):
         print(json.dumps(dict(source="UCI Concrete Slump Test", unit="MPa",
                               history=history, catalog_best=dict(id=full, score=actual[full])), indent=2))
         return
-    print("Z Factor   /   UCI Concrete Slump Test")
+    print("Z-Factor   /   UCI Concrete Slump Test")
     print("Find high 28-day strength in 103 existing measurements. No new tests are run.\n")
     print("Round    Revealed                      Seen     Best so far")
     for i, row in enumerate(history):

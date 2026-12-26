@@ -98,7 +98,7 @@ def main(argv, launcher, shell_argument):
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
         reply = tmp / "reply.json"
-        print("Z Factor   /   How many nodes can a network connect?\n")
+        print("Z-Factor   /   How many nodes can a network connect?\n")
         print("Three links per node, two hops", flush=True)
         solved = play("solved", tmp / "solved", reply)
         if solved.get("status") != "verified" or solved["checked_progress"]["bounds"]["state"] != "meet":

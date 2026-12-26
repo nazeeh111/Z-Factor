@@ -218,7 +218,7 @@ def check_review_evidence(path, root):
     basis = packet.pop("basis", None)
     if (not isinstance(packet.get("objective"), str) or packet.get("certificate") is None
             or not isinstance(packet.get("sources"), list)):
-        raise ValueError("expected a Z Factor review packet with an objective, certificate, and sources")
+        raise ValueError("expected a Z-Factor review packet with an objective, certificate, and sources")
     if packet.get("review_mode") == "evidence_first":
         if (packet.keys() - FIRST_READ_FIELDS - {"review_mode", "instructions", "evidence_sha256"}
                 or ("later_researcher_context" in packet and packet["later_researcher_context"] is not True)

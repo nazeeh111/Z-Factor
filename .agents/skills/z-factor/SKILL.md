@@ -3,7 +3,7 @@ name: z-factor
 description: Solve or investigate hard problems in mathematics, physics, engineering and science. Reproduce results, test conjectures, optimize designs, plan experiments or resume an open investigation.
 ---
 
-# Z Factor
+# Z-Factor
 
 Use the researcher's tools and budget. Keep the original question in view. Find the strongest relevant result, check its assumptions and choose a test that could change your conclusion.
 

@@ -261,7 +261,7 @@ def certificate_html(certificate, number, include):
             summary = field("Submitted certificate", "The full certificate exceeds the 2 KiB inline limit.")
     return (summary + '<dt>Full certificate and current assessment</dt><dd>'
             f'<code>python3 xfactor.py status RUN --attempt {number}</code><br>'
-            'From the Z Factor checkout, replace RUN with the original run directory.</dd>')
+            'From the Z-Factor checkout, replace RUN with the original run directory.</dd>')
 
 
 def render(state, check, exported_at, include_certificates=()):

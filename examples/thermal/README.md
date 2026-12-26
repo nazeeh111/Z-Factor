@@ -91,7 +91,7 @@ python3 -IBS examples/thermal/search.py > "$out/rebuilt.json"
 python3 -IBS examples/thermal/search.py --compare
 ```
 
-[The proposal](search.py) mixes two candidate parameter vectors and perturbs a few coordinates. [Z Factor](../../docs/discovery.md) keeps up to twelve feasible designs distinguished by the third mode component rounded to bins of width 0.005. One call scores 5,000 proposals, plus the initial design. The search uses floating point. The [exact check](check.py) works from the resulting rational chain and never calls the search routine.
+[The proposal](search.py) mixes two candidate parameter vectors and perturbs a few coordinates. [Z-Factor](../../docs/discovery.md) keeps up to twelve feasible designs distinguished by the third mode component rounded to bins of width 0.005. One call scores 5,000 proposals, plus the initial design. The search uses floating point. The [exact check](check.py) works from the resulting rational chain and never calls the search routine.
 
 | Development seed | Only the best design | Up to twelve designs |
 |---:|---:|---:|

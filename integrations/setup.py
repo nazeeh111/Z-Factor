@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Register a trusted Z Factor checkout and save defaults for one project."""
+"""Register a trusted Z-Factor checkout and save defaults for one project."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ PROFILES = (PREFERENCES, *(Path("." + name, "preferences.json") for name in OLD_
 MODES = {"involvement": involvement.MODES}
 QUESTIONS = {
     "involvement": ("How involved would you like to be in the research?",
-                    ("Let Z Factor run independently", "Send me updates", "Ask me when you need me to choose")),
+                    ("Let Z-Factor run independently", "Send me updates", "Ask me when you need me to choose")),
 }
 
 ROUND_LIMITS = {"efficient": 2, "balanced": 4, "maximum": 12}
@@ -40,7 +40,7 @@ ADVANCED_MODES = {
 ADVANCED_QUESTIONS = {
     "effort": ("How much effort should a new investigation use?",
                tuple(f"{mode.title()} ({limit} rounds)" for mode, limit in ROUND_LIMITS.items()) + ("Custom round limit",)),
-    "follow_up": ("If the question remains unresolved, what should Z Factor pursue?",
+    "follow_up": ("If the question remains unresolved, what should Z-Factor pursue?",
                   ("Stay focused on the original question", "Investigate related questions", "Choose based on the evidence")),
     "knowledge": ("Which past research may a new investigation use?",
                   ("Only this investigation", "Other investigations in this project", "This project and specific projects I authorize")),
@@ -349,7 +349,7 @@ def setup_project(project, *, involvement=None, interactive=False, skills_dir=SK
     optional = {"effort": effort, "follow_up": follow_up, "knowledge": knowledge}
     source = (ENGINE / SKILL).resolve()
     if destination is not None and not (source / "SKILL.md").is_file():
-        raise ValueError("This checkout is missing its Z Factor skill.")
+        raise ValueError("This checkout is missing its Z-Factor skill.")
     initial = project_preferences(project)
     directory = os.open(project, os.O_RDONLY | os.O_DIRECTORY)
     try:
@@ -438,7 +438,7 @@ def setup_stack_tools(project, folder, names, interactive):
                 args = [str(ENGINE / "research"), "--setup", "--project", str(project), "--skills-dir", str(folder)]
                 for name in selected:
                     args.extend(["--stack-tool", name])
-                raise ValueError(f"Z Factor is ready. Stack+ installation did not finish. {error}\n"
+                raise ValueError(f"Z-Factor is ready. Stack+ installation did not finish. {error}\n"
                                  f"Retry with {shlex.join(args)}") from error
         if not answered:
             with NamedTemporaryFile(dir=marker.parent, mode="w", encoding="utf-8") as out:
@@ -495,7 +495,7 @@ def main():
             extras.update(vault.configure(project.resolve(), mode, args.vault or args.create_vault,
                                           interactive and extras["stack_offer_answered"]))
         except (OSError, ValueError) as error:
-            raise ValueError(f"Z Factor is ready. Could not configure the vault. {error}") from error
+            raise ValueError(f"Z-Factor is ready. Could not configure the vault. {error}") from error
     except (EOFError, KeyboardInterrupt):
         parser.exit(1, "Setup stopped. Run setup again when you are ready.\n")
     except (OSError, ValueError) as error:

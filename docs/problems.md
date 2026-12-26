@@ -8,9 +8,9 @@ Start with a question and the tools you already trust. A proof assistant, a simu
 
 ## Start with a question
 
-You can ask a host with the [Z Factor skill](../.agents/skills/z-factor/SKILL.md) to do the work directly.
+You can ask a host with the [Z-Factor skill](../.agents/skills/z-factor/SKILL.md) to do the work directly.
 
-> Use Z Factor to test whether our approximation still holds at the boundary. Reproduce a known interior case. Look for the smallest counterexample. Leave a script I can run and identify which parameter range is still unchecked.
+> Use Z-Factor to test whether our approximation still holds at the boundary. Reproduce a known interior case. Look for the smallest counterexample. Leave a script I can run and identify which parameter range is still unchecked.
 
 To keep a run on disk, use `./research --native --run research-runs/boundary --goal-file question.md`. The command gives the active agent a request. It does not start a second model. Use the [model interface](connect.md#run-a-model-command) for an unattended command-line agent.
 

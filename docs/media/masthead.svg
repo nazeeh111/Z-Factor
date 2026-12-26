@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="250" viewBox="0 0 960 250" aria-labelledby="masthead-title masthead-desc" role="img">
-  <title id="masthead-title">Z Factor</title>
+  <title id="masthead-title">Z-Factor</title>
   <desc id="masthead-desc">Slow-mode amplitudes of reversible chains with five to nineteen levels, offset for comparison. Dots locate the two preparations on the five-level curve.</desc>
   <rect width="960" height="250" fill="#071d48"/>
   <g font-family="Helvetica Neue,Arial,sans-serif">
-    <text x="40" y="137" fill="#fff" font-size="88" font-weight="bold" letter-spacing="-4">Z Factor</text>
+    <text x="40" y="137" fill="#fff" font-size="88" font-weight="bold" letter-spacing="-4">Z-Factor</text>
     <text x="44" y="181" fill="#bcd7ff" font-size="22" letter-spacing="-.4">Autonomous scientific discovery</text>
   </g>
 <g fill="none" stroke-linecap="round" stroke-linejoin="round">

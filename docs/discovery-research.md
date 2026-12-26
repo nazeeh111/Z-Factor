@@ -2,15 +2,15 @@
 
 December 2026 · [Native workflow](discovery.md) · [Evidence archive](../evaluation/README.md) · [Paired Astra study](../evaluation/astra/README.md)
 
-Z Factor began with a question that is still useful as models improve. What would a second researcher need in order to challenge or continue this result? The [first release](https://github.com/nazeeh111/Z-Factor/tree/ea54955) coupled an investigation loop with explicit focused and exploratory paths. In [later trials](../evaluation/skill-transfer/README.md) a much shorter skill preserved the tested operational outcomes. Elaborate prompting was expensive to defend. The evidence record proved useful when a premise changed or a search ended without a complete answer.
+Z-Factor began with a question that is still useful as models improve. What would a second researcher need in order to challenge or continue this result? The [first release](https://github.com/nazeeh111/Z-Factor/tree/ea54955) coupled an investigation loop with explicit focused and exploratory paths. In [later trials](../evaluation/skill-transfer/README.md) a much shorter skill preserved the tested operational outcomes. Elaborate prompting was expensive to defend. The evidence record proved useful when a premise changed or a search ended without a complete answer.
 
 ## What changed with persistent reasoning?
 
-[OpenAI's Astra report](https://openai.com/index/introducing-gpt-6-3-astra/) describes GPT-6.3 Astra with persistent reasoning revisiting its own assumptions for hours. The authors report 78.5% on an internal mathematical set with up to a day per problem, compared with 67.3% at max effort. Those are provider results with different resource allowances. They support taking sustained native work seriously as the starting point. They tell us little about a five-minute comparison, other models, or the effect of Z Factor.
+[OpenAI's Astra report](https://openai.com/index/introducing-gpt-6-3-astra/) describes GPT-6.3 Astra with persistent reasoning revisiting its own assumptions for hours. The authors report 78.5% on an internal mathematical set with up to a day per problem, compared with 67.3% at max effort. Those are provider results with different resource allowances. They support taking sustained native work seriously as the starting point. They tell us little about a five-minute comparison, other models, or the effect of Z-Factor.
 
 A capable agent can already pick a solver, write its own tests and replace a failing idea. Let it. External support matters when the research state is outside the context window, the agent cannot reliably judge its own answer, an intermediate witness is about to be lost, or changing a file silently weakens an old conclusion. Elapsed time alone cannot provide an independently specified decision rule.
 
-[AlienLab](https://arxiv.org/abs/2612.37602) reports that Astra completed 80.2% of 348 instances of simulated experimental discovery. The evaluation asks whether a law predicts unseen tests and whether the agent's observations actually support it. The result is specific to those laboratories and their budget. It strengthens the case for a short skill, optional tools and an independent check. It gives no estimate of Z Factor's effect.
+[AlienLab](https://arxiv.org/abs/2612.37602) reports that Astra completed 80.2% of 348 instances of simulated experimental discovery. The evaluation asks whether a law predicts unseen tests and whether the agent's observations actually support it. The result is specific to those laboratories and their budget. It strengthens the case for a short skill, optional tools and an independent check. It gives no estimate of Z-Factor's effect.
 
 ## Measuring what to test next
 
@@ -18,7 +18,7 @@ A capable agent can already pick a solver, write its own tests and replace a fai
 
 The [two materials replays](../evaluation/materials/README.md) exposed a real failure. The default missed the prediction gate on both tasks. A prespecified taper helped on oxides, yet its alloy ranking was worse than the default. The [budget option](experiments.md) implements that taper. The default remains available without a budget. Neither can substitute for a natural baseline or for a reserved test of the final scientific claim.
 
-[Desautels, Krause and Burdick](https://www.jmlr.org/papers/v15/desautels14a.html) give a principled treatment of delayed observations in batch Gaussian process optimization. Z Factor uses the useful distinction between updating coverage when a location is chosen and updating the mean when a measurement arrives. Its finite length search, regularization and weights are practical choices. The original convergence analysis does not certify this implementation.
+[Desautels, Krause and Burdick](https://www.jmlr.org/papers/v15/desautels14a.html) give a principled treatment of delayed observations in batch Gaussian process optimization. Z-Factor uses the useful distinction between updating coverage when a location is chosen and updating the mean when a measurement arrives. Its finite length search, regularization and weights are practical choices. The original convergence analysis does not certify this implementation.
 
 A second kind of progress needs no new predictor. In the [thermal construction](../examples/thermal/README.md#what-blocked-the-old-search), two rates prove that continuing the old search at fixed energy levels cannot improve its result. Freeing one conductance changes the feasible set. This is the kind of intervention left to the investigator.
 

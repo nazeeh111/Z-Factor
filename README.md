@@ -19,6 +19,8 @@ You know the strength of six concrete mixtures. You have 97 more to choose from 
 ./research --demo --table 0 | ./research --suggest - --batch 4 --remaining 16
 ```
 
+Built by [Nazeeh Abdul-Hadi](https://nazeeh111.github.io/).
+
 The second command rebuilds the first decision from the six readings alone. Each pick includes its estimated strength, rank and novelty under the fitted model. These are [recorded UCI measurements](examples/mixtures/README.md) in a simulated order. This example was used in development.
 
 ## Install

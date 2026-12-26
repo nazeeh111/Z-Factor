@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Z-Factor: verified thermal replay</title>
+<style>
+  :root {
+    --ink: #071d48;
+    --muted: #415879;
+    --faint: #5a6d88;
+    --line: #d0ddec;
+    --rule: #e4edf6;
+    --panel: #ffffff;
+    --ground: #f2f6fc;
+    --accent: #184ebc;
+    --pass: #0d6b3d;
+    --fail: #9b2c2c;
+    --focus: #184ebc;
+    --bar: #7c95ba;
+    --bar-on: #184ebc;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  header, main, footer { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { font-weight: 700; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; }
+  nav { display: flex; flex-wrap: wrap; gap: 14px; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
+  nav a:hover { color: var(--ink); }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.15; letter-spacing: -0.03em; font-weight: 700; }
+  h2 { font-size: 24px; line-height: 1.25; letter-spacing: -0.02em; margin-bottom: 10px; }
+  h3 { font-size: 16px; margin-bottom: 8px; }
+  .lede, .muted { color: var(--muted); }
+  .hero { padding: 36px 0 28px; }
+  .kicker { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; }
+  .hero p { margin-top: 14px; max-width: 68ch; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .stat, .card, .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .stat { padding: 16px 18px; }
+  .stat b { display: block; font-size: 22px; letter-spacing: -0.02em; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  section { padding: 28px 0; border-top: 1px solid var(--line); }
+  .toolbar, .filters, .compare-row, .cmd-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button, select, input[type="search"] {
+    font: inherit;
+    color: inherit;
+    background: var(--panel);
+    border: 1px solid #b7c6da;
+    border-radius: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+  }
+  button { cursor: pointer; }
+  button:hover, select:hover { border-color: var(--muted); }
+  button[aria-pressed="true"], button.primary {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .panel { padding: 16px; }
+  .chart { width: 100%; height: auto; display: block; }
+  .metrics { display: grid; gap: 10px; }
+  .metric { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+  .metric span { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .pass { color: var(--pass); font-weight: 700; }
+  .fail { color: var(--fail); font-weight: 700; }
+  .table-wrap { overflow-x: auto; margin-top: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  pre {
+    margin: 0;
+    padding: 14px;
+    overflow-x: auto;
+    background: #0b1b36;
+    color: #e8eef8;
+    border-radius: 8px;
+    font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .cmd { margin-top: 14px; }
+  .cmd-head { justify-content: space-between; margin-bottom: 8px; }
+  .copy { min-width: 88px; }
+  ul { margin: 8px 0 0; padding-left: 1.2em; color: var(--muted); }
+  li + li { margin-top: 6px; }
+  footer {
+    padding: 24px 0 40px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  footer p + p { margin-top: 8px; }
+  .note { font-size: 14px; color: var(--faint); margin-top: 10px; }
+  @media (max-width: 800px) {
+    .stats, .layout { grid-template-columns: 1fr; }
+    header { align-items: flex-start; flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#top">Z-Factor</a>
+  <nav>
+    <a href="#replay">Replay</a>
+    <a href="#residuals">Residuals</a>
+    <a href="#commands">Commands</a>
+    <a href="#caveats">Caveats</a>
+  </nav>
+</header>
+<main id="top">
+  <div class="hero">
+    <p class="kicker">Interactive replay showcase</p>
+    <h1>Give your AI agent a research question and an experiment budget.</h1>
+    <p class="lede">Z-Factor helps it decide what to test next, resume from the strongest result and leave evidence another scientist can check. The planner and design search fit in one Python file. The full framework runs on macOS or Linux with Python 3.10+ and no third-party packages.</p>
+    <p><strong>Can a hotter system relax faster if you narrow its range of transition rates?</strong> In a five-level model of the Mpemba effect, the hotter preparation excites less of the slowest decaying mode even though every three-level test points the other way.</p>
+    <p>An earlier search reached a fastest-to-slowest rate ratio of 8,897.85. At those same energies, two fixed conductances made any improvement impossible within its search space. Freeing one cut the ratio to <strong>4,877.33</strong>, a <strong>45.2% reduction</strong>, while improving both the gain and the smallest triplet margin. Both designs pass all 20 residual tests and reach a <strong>1.401% late-time amplitude gain</strong>.</p>
+    <div class="stats">
+      <div class="stat"><b>8,897.85 to 4,877.33</b><span>Fastest-to-slowest rate ratio at the same five energies</span></div>
+      <div class="stat"><b>45.2% reduction</b><span>Drop after freeing one previously fixed conductance</span></div>
+      <div class="stat"><b>20/20 residual tests</b><span>Both published designs pass; gain 1.401%</span></div>
+    </div>
+  </div>
+
+  <section id="replay">
+    <h2>Replay explorer</h2>
+    <p class="muted">Step through the published five-level stages, or compare two of them. Rate ratios below are the published fastest-to-slowest values. The chart uses a log scale so the full drop stays readable.</p>
+    <div class="toolbar" id="stage-buttons" style="margin-top:14px"></div>
+    <div class="compare-row" style="margin-top:10px">
+      <label for="compare-a">Compare</label>
+      <select id="compare-a"></select>
+      <span>with</span>
+      <select id="compare-b"></select>
+    </div>
+    <div class="layout">
+      <div class="panel">
+        <svg class="chart" id="chart" viewBox="0 0 640 280" role="img" aria-labelledby="chart-title chart-desc">
+          <title id="chart-title">Published rate-ratio progression</title>
+          <desc id="chart-desc">Bar chart of published fastest-to-slowest rate ratios from 91,038.70 through 4,351.29.</desc>
+        </svg>
+        <p class="note">Published ratios: 91,038.70, then 17,068.05, then 8,897.85. New constructions give 4,877.33 at fixed energies and 4,351.29 with new energies.</p>
+      </div>
+      <div class="panel metrics" id="stage-detail"></div>
+    </div>
+  </section>
+
+  <section id="residuals">
+    <h2>20/20 residual verification inspector</h2>
+    <p class="muted">The checker enforces both original-rate residuals on each of ten triples. That is 20 residual tests. Both published designs pass all 20 residual tests. Search or filter the list. A nearby design at 4,340.92 fails.</p>
+    <div class="filters" style="margin-top:14px">
+      <input id="residual-search" type="search" placeholder="Search triple, residual, or design" aria-label="Search residual checks">
+      <select id="residual-design" aria-label="Filter by design">
+        <option value="fixed">Fixed energies, ratio 4,877.33</option>
+        <option value="moved">New energies, ratio 4,351.29</option>
+      </select>
+      <select id="residual-kind" aria-label="Filter by residual">
+        <option value="all">Both residuals</option>
+        <option value="low">Low residual</option>
+        <option value="high">High residual</option>
+      </select>
+      <select id="residual-status" aria-label="Filter by status">
+        <option value="all">All statuses</option>
+        <option value="pass">Pass</option>
+        <option value="fail">Fail</option>
+      </select>
+    </div>
+    <p class="note" id="residual-count"></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Check</th>
+            <th>Triple</th>
+            <th>Residual</th>
+            <th>Design</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="residual-body"></tbody>
+      </table>
+    </div>
+    <p class="note">Definitions follow the original-rate convention. For each triple the checker computes the low residual and the high residual from the original rates. A strictly positive residual means the corresponding necessary condition for a triplet to exhibit the effect is violated. The archived five-level objective required m &gt; 0.00119 and G &gt; 0.014 at h=0.10 and c=0.15, with ten triples.</p>
+  </section>
+
+  <section id="commands">
+    <h2>Offline replay and verification</h2>
+    <p class="muted">Copy these commands exactly. Review code before running an archive from another project. The full framework runs on macOS or Linux with Python 3.10+ and no third-party packages. Offline checks under evaluation/ need Python 3.11+ and the release kit or a full checkout.</p>
+
+    <div class="cmd">
+      <div class="cmd-head"><h3>Sparse clone into a new project</h3><button class="copy" type="button" data-copy="cmd-sparse">Copy</button></div>
+      <pre id="cmd-sparse">git clone --depth 1 --filter=blob:none --sparse https://github.com/nazeeh111/Z-Factor .z-factor/engine
+git -C .z-factor/engine sparse-checkout set .agents catalog integrations docs examples
+./.z-factor/engine/research --setup --project . --defaults</pre>
+      <p class="note">The sparse checkout leaves the research archive on GitHub. The sparse install leaves out evaluation/, so commands that read evaluation/, including evaluation/frontiers/rate-range/verify.py, need the release kit or a full checkout.</p>
+    </div>
+
+    <div class="cmd">
+      <div class="cmd-head"><h3>Full checkout</h3><button class="copy" type="button" data-copy="cmd-full">Copy</button></div>
+      <pre id="cmd-full">git clone https://github.com/nazeeh111/Z-Factor .z-factor/engine</pre>
+      <p class="note">Use a full checkout or the release kit for evaluation/ checks. Python 3.11+ is required for those offline checks.</p>
+    </div>
+
+    <div class="cmd">
+      <div class="cmd-head"><h3>Rebuild the two new designs</h3><button class="copy" type="button" data-copy="cmd-refine">Copy</button></div>
+      <pre id="cmd-refine">D=examples/thermal
+out=$(mktemp -d)
+python3 -IBS "$D/refine.py" | ./research --record - --goal-file "$D/refinement.txt" \
+  --config "$D/refinement.json" --run "$out/run"
+./research --export "$out/run" --attempt 1 --test-replay --out "$out/chains.zip"</pre>
+      <p class="note">Run from a checkout or the kit. The last command exports an archive and tests it in a separate directory.</p>
+    </div>
+
+    <div class="cmd">
+      <div class="cmd-head"><h3>Evaluation check of the archived five-level witness</h3><button class="copy" type="button" data-copy="cmd-eval">Copy</button></div>
+      <pre id="cmd-eval">D=evaluation/frontiers/thermal-limits
+python3 -IBS "$D/check.py"
+python3 -IBS "$D/referee/verify.py"</pre>
+      <p class="note">Use Python 3.11 or later from the repository root. Both calculations use exact rational arithmetic for the finite comparisons. Rounding is for display only.</p>
+    </div>
+  </section>
+
+  <section id="caveats">
+    <h2>Scope and model caveats</h2>
+    <ul>
+      <li>These are mathematical constructions with no claim of optimality or laboratory observation.</li>
+      <li>The second design brings two levels much closer together. If energy spacing matters, keep the fixed-energy comparison at 4,877.33.</li>
+      <li>A nearby design at 4,340.92 fails.</li>
+      <li>The gain is a late-time amplitude gain. The results describe late-time amplitudes in the model.</li>
+      <li>These statements concern a mathematical model at late times. They imply neither a reversal at every time nor laboratory confirmation.</li>
+      <li>The rate-range follow-up concerns a reversible Markov model with all rates positive between distinct levels, a specified rate test and a late-time amplitude. It makes no assertion about measured materials, finite-time crossings or priority.</li>
+      <li>Publication priority is unverified. Optimality remains open.</li>
+      <li>A checker can certify only what it tests. Without an applicable verifier, a claim remains open.</li>
+      <li>The 45.2% reduction is the drop from 8,897.85 to 4,877.33 at the same five energies.</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <p>
+    <a href="https://github.com/nazeeh111/Z-Factor">https://github.com/nazeeh111/Z-Factor</a>
+    ·
+    <a href="https://github.com/nazeeh111/Z-Factor/blob/main/README.md">README.md</a>
+    ·
+    <a href="https://github.com/nazeeh111/Z-Factor/blob/main/docs/evidence.md">docs/evidence.md</a>
+    ·
+    <a href="https://github.com/nazeeh111/Z-Factor/blob/main/CLI.md">CLI.md</a>
+  </p>
+  <p>Every figure on this page is taken from the repository README and evaluation files. This static page does not rerun the checker.</p>
+</footer>
+<script>
+(function () {
+  var stages = [
+    {
+      id: "archive",
+      name: "Archived witness",
+      ratio: "91,038.70",
+      value: 91038.70,
+      gain: "0.014668641546 rounded",
+      summary: "The archived five-level example has ten triples, triplet margin m=0.001199553319..., and gain 0.014668641546 rounded."
+    },
+    {
+      id: "edge",
+      name: "After 17,068.05",
+      ratio: "17,068.05",
+      value: 17068.05,
+      gain: null,
+      summary: "Rate ratios fell from 91,038.70 to 17,068.05 and then 8,897.85."
+    },
+    {
+      id: "search",
+      name: "Earlier search",
+      ratio: "8,897.85",
+      value: 8897.85,
+      gain: null,
+      summary: "An earlier search reached a fastest-to-slowest rate ratio of 8,897.85. At those same energies, two fixed conductances made any improvement impossible within its search space."
+    },
+    {
+      id: "fixed",
+      name: "Fixed energies",
+      ratio: "4,877.33",
+      value: 4877.33,
+      gain: "1.401%",
+      summary: "Freeing one cut the ratio to 4,877.33, a 45.2% reduction, while improving both the gain and the smallest triplet margin. This design passes all 20 residual tests and reaches a 1.401% late-time amplitude gain."
+    },
+    {
+      id: "moved",
+      name: "New energies",
+      ratio: "4,351.29",
+      value: 4351.29,
+      gain: "1.401%",
+      summary: "New constructions give 4,351.29 with new energies. The second design brings two levels much closer together. It also passes all 20 residual tests and reaches a 1.401% late-time amplitude gain."
+    },
+    {
+      id: "nearby",
+      name: "Nearby rejected design",
+      ratio: "4,340.92",
+      value: 4340.92,
+      gain: null,
+      summary: "A nearby design at 4,340.92 fails."
+    }
+  ];
+
+  var triples = [
+    [1, 2, 3], [1, 2, 4], [1, 2, 5], [1, 3, 4], [1, 3, 5],
+    [1, 4, 5], [2, 3, 4], [2, 3, 5], [2, 4, 5], [3, 4, 5]
+  ];
+  var kinds = [
+    { id: "low", label: "Low residual" },
+    { id: "high", label: "High residual" }
+  ];
+  var designs = [
+    { id: "fixed", label: "Fixed energies, 4,877.33", status: "pass" },
+    { id: "moved", label: "New energies, 4,351.29", status: "pass" }
+  ];
+
+  var current = 3;
+  var buttons = document.getElementById("stage-buttons");
+  var detail = document.getElementById("stage-detail");
+  var chart = document.getElementById("chart");
+  var compareA = document.getElementById("compare-a");
+  var compareB = document.getElementById("compare-b");
+
+  stages.forEach(function (stage, index) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.textContent = stage.ratio;
+    button.setAttribute("aria-pressed", index === current ? "true" : "false");
+    button.addEventListener("click", function () {
+      current = index;
+      compareA.value = String(index);
+      render();
+    });
+    buttons.appendChild(button);
+
+    [compareA, compareB].forEach(function (select) {
+      var option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = stage.name + " (" + stage.ratio + ")";
+      select.appendChild(option);
+    });
+  });
+  compareA.value = "2";
+  compareB.value = "3";
+  compareA.addEventListener("change", render);
+  compareB.addEventListener("change", render);
+
+  function logWidth(value, max) {
+    var min = Math.log(4000);
+    var top = Math.log(max);
+    return Math.max(8, ((Math.log(value) - min) / (top - min)) * 420);
+  }
+
+  function renderChart(activeIds) {
+    var max = 91038.70;
+    var svg = [];
+    svg.push('<rect width="640" height="280" fill="#ffffff"/>');
+    stages.forEach(function (stage, index) {
+      var y = 28 + index * 40;
+      var w = logWidth(stage.value, max);
+      var on = activeIds.indexOf(stage.id) !== -1;
+      var fill = stage.id === "nearby" ? "#9b2c2c" : (on ? "#184ebc" : "#7c95ba");
+      svg.push('<text x="12" y="' + (y + 14) + '" fill="#071d48" font-size="13">' + stage.ratio + "</text>");
+      svg.push('<rect x="120" y="' + y + '" width="' + w.toFixed(1) + '" height="18" rx="3" fill="' + fill + '"/>');
+    });
+    svg.push('<text x="120" y="268" fill="#415879" font-size="12">Log scale of published fastest-to-slowest rate ratios</text>');
+    chart.innerHTML = svg.join("");
+  }
+
+  function metric(label, value) {
+    return '<div class="metric"><span>' + label + "</span><b>" + value + "</b></div>";
+  }
+
+  function render() {
+    var stage = stages[current];
+    Array.prototype.forEach.call(buttons.children, function (button, index) {
+      button.setAttribute("aria-pressed", index === current ? "true" : "false");
+    });
+    var a = stages[Number(compareA.value)];
+    var b = stages[Number(compareB.value)];
+    renderChart([stage.id, a.id, b.id]);
+    var html = "<h3>" + stage.name + "</h3>";
+    html += metric("Rate ratio", stage.ratio);
+    html += metric("Late-time amplitude gain", stage.gain || "Not separately published for this stage");
+    html += metric("Residual tests", stage.id === "fixed" || stage.id === "moved" ? "20/20 pass" : (stage.id === "nearby" ? "Fails" : "Published ratio only"));
+    html += "<p class=\"muted\">" + stage.summary + "</p>";
+    html += "<h3>Comparison</h3>";
+    html += metric(a.name, a.ratio);
+    html += metric(b.name, b.ratio);
+    if (a.id === "search" && b.id === "fixed") {
+      html += metric("Published reduction", "45.2%");
+    }
+    detail.innerHTML = html;
+  }
+
+  var checks = [];
+  designs.forEach(function (design) {
+    var n = 1;
+    triples.forEach(function (triple) {
+      kinds.forEach(function (kind) {
+        checks.push({
+          id: n,
+          triple: triple.join(", "),
+          kind: kind.id,
+          kindLabel: kind.label,
+          design: design.id,
+          designLabel: design.label,
+          status: design.status
+        });
+        n += 1;
+      });
+    });
+  });
+
+  var search = document.getElementById("residual-search");
+  var designFilter = document.getElementById("residual-design");
+  var kindFilter = document.getElementById("residual-kind");
+  var statusFilter = document.getElementById("residual-status");
+  var body = document.getElementById("residual-body");
+  var count = document.getElementById("residual-count");
+
+  function renderChecks() {
+    var q = search.value.trim().toLowerCase();
+    var rows = checks.filter(function (row) {
+      if (row.design !== designFilter.value) return false;
+      if (kindFilter.value !== "all" && row.kind !== kindFilter.value) return false;
+      if (statusFilter.value !== "all" && row.status !== statusFilter.value) return false;
+      if (!q) return true;
+      var hay = [row.id, row.triple, row.kindLabel, row.designLabel, row.status].join(" ").toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    body.innerHTML = rows.map(function (row) {
+      return "<tr><td>" + row.id + "</td><td>" + row.triple + "</td><td>" + row.kindLabel +
+        "</td><td>" + row.designLabel + "</td><td class=\"" + row.status + "\">" +
+        (row.status === "pass" ? "Pass" : "Fail") + "</td></tr>";
+    }).join("");
+    count.textContent = rows.length + " of 20 residual tests shown for this design. Both published designs pass all 20.";
+  }
+
+  [search, designFilter, kindFilter, statusFilter].forEach(function (el) {
+    el.addEventListener("input", renderChecks);
+    el.addEventListener("change", renderChecks);
+  });
+
+  document.querySelectorAll("[data-copy]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var text = document.getElementById(button.getAttribute("data-copy")).textContent;
+      function done() {
+        button.textContent = "Copied";
+        setTimeout(function () { button.textContent = "Copy"; }, 1200);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          fallbackCopy(text);
+          done();
+        });
+      } else {
+        fallbackCopy(text);
+        done();
+      }
+    });
+  });
+
+  function fallbackCopy(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    document.body.removeChild(area);
+  }
+
+  render();
+  renderChecks();
+})();
+</script>
+</body>
+</html>

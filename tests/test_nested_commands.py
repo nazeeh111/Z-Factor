@@ -29,6 +29,18 @@ class NestedCommands(unittest.TestCase):
     DEADLINE = 60
     LEASE = 180
 
+    def test_group_probe_waits_through_permission_error_but_stays_bounded(self):
+        with mock.patch.object(adapter_io.os, "killpg") as probe, mock.patch.object(adapter_io, "time") as clock:
+            probe.side_effect = [PermissionError, None, ProcessLookupError]
+            clock.monotonic.side_effect = [0, 0, .01, .02]
+            adapter_io.wait_for_group_exit(17)
+            self.assertEqual(probe.call_args_list, [mock.call(17, 0)] * 3)
+            probe.reset_mock()
+            probe.side_effect = PermissionError
+            clock.monotonic.side_effect = [0, 0, 1]
+            adapter_io.wait_for_group_exit(17)
+            probe.assert_called_once_with(17, 0)
+
     def test_outer_deadline_stops_a_worker_of_a_nested_verifier(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

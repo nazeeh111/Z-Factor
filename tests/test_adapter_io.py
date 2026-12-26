@@ -10,6 +10,10 @@ from integrations.adapter_io import exchange
 
 
 class AdapterIO(unittest.TestCase):
+    # Give both interpreters time to start on a busy host. The short deadline
+    # test exercises timeouts separately from these transport assertions.
+    COMMAND_TIMEOUT = 60
+
     def test_full_duplex_keeps_prefix_and_counts_complete_output(self):
         program = (
             "import sys\n"
@@ -20,7 +24,7 @@ class AdapterIO(unittest.TestCase):
         )
         payload = b"y" * (2**20 + 13)
         result, head, size = exchange([sys.executable, "-c", program], payload, cwd=Path.cwd(),
-                                      env=None, timeout=5, limit=19)
+                                      env=None, timeout=self.COMMAND_TIMEOUT, limit=19)
         result.check_returncode()
         self.assertEqual(head, b"first" + b"x" * 14)
         self.assertEqual(size, 5 + 2**20 + len(payload))
@@ -28,14 +32,14 @@ class AdapterIO(unittest.TestCase):
     def test_adapter_that_ignores_input_returns_its_verdict(self):
         program = "import os; os.close(0); print('{}')"
         result, output, size = exchange([sys.executable, "-c", program], b"z" * 2**20, cwd=Path.cwd(),
-                                        env=None, timeout=5, limit=20)
+                                        env=None, timeout=self.COMMAND_TIMEOUT, limit=20)
         self.assertEqual((result.returncode, json.loads(output), size), (0, {}, 3))
 
     def test_cancellation_before_launch_and_during_stdout_drain(self):
         with tempfile.TemporaryDirectory() as folder:
             marker = Path(folder) / "cancel"
             marker.touch()
-            options = dict(cwd=folder, env=None, timeout=5, limit=8, cancel_marker=marker)
+            options = dict(cwd=folder, env=None, timeout=self.COMMAND_TIMEOUT, limit=8, cancel_marker=marker)
             # No process should start when a cancellation is already pending.
             self.assertIsNone(exchange(["./absent"], b"", **options))
             marker.unlink()

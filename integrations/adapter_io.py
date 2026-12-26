@@ -54,6 +54,23 @@ def reap(child, timeout=1):
         pass
 
 
+def wait_for_group_exit(pid):
+    """A killed worker may still own a file lock after its leader is reaped."""
+    deadline = time.monotonic() + 1
+    while time.monotonic() < deadline:
+        try:
+            # Only probe after releasing the leader's PID. Never signal a
+            # possibly reused group again.
+            os.killpg(pid, 0)
+        except ProcessLookupError:
+            return
+        except PermissionError:
+            # Darwin can report EPERM during exit, before locks are released.
+            # It is not evidence that the group no longer exists.
+            pass
+        time.sleep(.01)
+
+
 def guard_command(owner, launch_status, argv):
     """Own the command group until its leader exits or the caller disappears."""
     wake, notify = os.pipe()
@@ -85,16 +102,7 @@ def guard_command(owner, launch_status, argv):
             finally:
                 stop_group(child)
                 reap(child)
-                # The leader may be gone while a killed worker still owns a
-                # file lock. Signal zero only probes for the group. Never send
-                # another real signal after releasing the leader's PID.
-                end = time.monotonic() + 1
-                while time.monotonic() < end:
-                    try:
-                        os.killpg(child.pid, 0)
-                    except (ProcessLookupError, PermissionError):
-                        break
-                    time.sleep(.01)
+                wait_for_group_exit(child.pid)
     finally:
         signal.set_wakeup_fd(-1)
         os.close(notify)

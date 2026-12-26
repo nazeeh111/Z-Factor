@@ -15,7 +15,7 @@ git -C .z-factor/engine sparse-checkout set .agents catalog integrations docs ex
 ./.z-factor/engine/research --setup --project . --defaults
 ```
 
-For the entire repository or a Git client without sparse checkout, use `git clone https://github.com/nazeeh111/Z-Factor .z-factor/engine` in place of the two Git commands. To restore the test suite and research history in a sparse installation later, run `git -C .z-factor/engine sparse-checkout disable` and `git -C .z-factor/engine fetch --unshallow`. The project and saved runs stay in place. [Git clone options](https://git-scm.com/docs/git-clone) · [Measured installation sizes and replay](../evaluation/installation/README.md)
+For the entire repository or a Git client without sparse checkout, use `git clone https://github.com/nazeeh111/Z-Factor .z-factor/engine` in place of the two Git commands. To restore the test suite and research history in a sparse installation later, run `git -C .z-factor/engine sparse-checkout disable` and `git -C .z-factor/engine fetch --unshallow`. The project and saved runs stay in place. [Git clone options](https://git-scm.com/docs/git-clone) · [Measured installation sizes and replay](https://github.com/nazeeh111/Z-Factor/blob/main/evaluation/installation/README.md)
 
 Choose the registration your host reads. From the same project, pass `--host codex` or `--host opencode` for `.agents/skills/z-factor` (the default), or `--host claude-code` for `.claude/skills/z-factor`. For another skill directory, use `--skills-dir DIR` with a project-relative path. Multiple hosts can register the same checkout and share the project’s choices. [OpenCode skill discovery](https://opencode.ai/docs/skills/#discovery) · [Claude Code skill locations](https://code.claude.com/docs/en/skills)
 
@@ -105,7 +105,7 @@ git -C .x-factor/engine pull --ff-only origin main
 ./.x-factor/engine/research --setup --project . --host codex --defaults
 ```
 
-If several directories contain profiles, setup stops so you can review the two sets of permissions. Opening a run keeps its original objective, attempt budget and pending request when the evidence is unchanged. Use `--trace RUN` to inspect it before authorizing any verifier. The [upgrade replay](../evaluation/upgrade.py) exercises the three host registrations in disposable projects.
+If several directories contain profiles, setup stops so you can review the two sets of permissions. Opening a run keeps its original objective, attempt budget and pending request when the evidence is unchanged. Use `--trace RUN` to inspect it before authorizing any verifier. The [upgrade replay](https://github.com/nazeeh111/Z-Factor/blob/main/evaluation/upgrade.py) exercises the three host registrations in disposable projects.
 
 An older inference that used a conditional premise may need one retest because earlier checkers received only its statement and assumptions. Inspect `./research --trace RUN --impact`. After reviewing the checker, use `./research --retest RUN --claims` to supply the full qualification. This preserves the original submissions and spends no model rounds.
 
@@ -214,7 +214,7 @@ A model such as Leanstral can propose a Lean term or tactic proof. Lean checks t
 
 For iterative proving, expose the project compiler as a local capability. Return the relevant compiler diagnostic so the model can revise its next proposal. Keep a separate final check of the exact target. The [included proof example](../examples/passes/README.md) exercises this boundary with a small term vocabulary. Its accepted terms establish the chessboard theorem. A project accepting general tactic scripts needs a checker and execution environment appropriate to those scripts. The example does not benchmark a particular model's ability to generate proofs.
 
-For a proof across several files, [the small-residue replay](../evaluation/frontiers/eliahou/README.md#verification) checks a mathlib argument in a fresh directory and registers its inputs. The original proof remains in history if a new hypothesis invalidates the evidence.
+For a proof across several files, [the small-residue replay](https://github.com/nazeeh111/Z-Factor/blob/main/evaluation/frontiers/eliahou/README.md#verification) checks a mathlib argument in a fresh directory and registers its inputs. The original proof remains in history if a new hypothesis invalidates the evidence.
 
 ## Resume a run
 

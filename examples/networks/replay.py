@@ -115,6 +115,7 @@ def main(argv, launcher, shell_argument):
               f"and {bounds['upper']['value']}.")
         print("\nPrior work to inspect separately")
         print("  The public range is 41 to 47. The upper bound has a separate Lean proof.")
+        print("  Separate searches rule out losing seven or fewer links from this graph.")
         guide = HERE / "README.md"
         if guide.is_relative_to(Path.cwd()):
             guide = guide.relative_to(Path.cwd())

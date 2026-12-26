@@ -98,6 +98,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
       - name: Verify 96 delivery logs and independently score all 768 decisions
         run: |
           A=evaluation/recall/application
@@ -165,6 +167,20 @@ jobs:
           out="$(mktemp -d)"
           ./research --record "$D/answer.json" --goal-file "$D/objective.txt" --config "$D/project.json" --run "$out/run"
           ./research --export "$out/run" --attempt 1 --test-replay --out "$out/chain.zip"
+      - name: Check seven-link network upgrades and replay changed search inputs
+        env:
+          BEFORE: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: |
+          D=evaluation/frontiers
+          python3 -IBS "$D/network-upgrade/audit.py"
+          if [[ -n "$BEFORE" ]] && git diff --quiet "$BEFORE" HEAD -- \
+              "$D/network-upgrade" "$D/limits/engineering/ports.txt" \
+              "$D/limits/results/engineering/paper-19/evidence/loss.cpp" \
+              "$D/limits/results/engineering/paper-20/evidence/upgrade.cpp"; then
+            python3 -IBS "$D/network-upgrade/replay.py" --controls
+          else
+            python3 -IBS "$D/network-upgrade/replay.py"
+          fi
       - name: Regenerate the graph bound and challenge it with independent searches
         run: |
           D=evaluation/frontiers/network48

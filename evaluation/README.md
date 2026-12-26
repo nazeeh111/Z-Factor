@@ -4,6 +4,7 @@ A checked witness, an improvement over an earlier result and an advantage over a
 
 ## Current release
 
+- [Network lab](../examples/networks/README.md) · [Seven-link exclusion](frontiers/network-upgrade/README.md) · [All search counters](frontiers/network-upgrade/counts.txt) · [Unfiltered small-instance audit](frontiers/network-upgrade/audit.py)
 - [Two materials campaigns](materials/README.md) · [Plan and controls](materials/plan.md) · [Results and order digests](materials/results.json) · [Replay all eight runs](materials/check.py)
 - [Five-level chains with narrower rates](../examples/thermal/README.md#check-the-two-new-designs) · [Constructor](../examples/thermal/refine.py) · [Negative controls and exact inertia check](../tests/test_refinement.py)
 - [Offline development example](../examples/mixtures/README.md) · [Planner assumptions](../docs/experiments.md) · [Research behind the design](../docs/discovery-research.md)

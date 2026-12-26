@@ -11,7 +11,7 @@ The [thermal example](examples/thermal/README.md) shows one search and an exact 
 
 ## Build a better network
 
-Can 42 nodes connect in at most three hops with only four ports each? [Replay the seed and one failed upgrade](examples/networks/README.md) and inspect the archived exclusions before choosing a search space. A construction needs a full edge list. A nonexistence result needs an argument covering every case it claims to exclude. A new [problem folder](docs/problems.md) with a known answer, a near miss and an unresolved extension is also useful.
+Can 42 nodes connect in at most three hops with only four ports each? [Replay the seed and one failed upgrade](examples/networks/README.md) and inspect the [seven-link exclusion](evaluation/frontiers/network-upgrade/README.md) before choosing a search space. A construction needs a full edge list. A nonexistence result needs an argument covering every case it claims to exclude. A new [problem folder](docs/problems.md) with a known answer, a near miss and an unresolved extension is also useful.
 
 ## Improve the five-level chain
 
@@ -35,4 +35,4 @@ python3 -IBS evaluation/astra/replay.py
 python3 -BS -m unittest discover -s tests -q
 ```
 
-Some historical or formal replays use separate toolchains. See the [archive](evaluation/README.md) for their instructions. Keep original results and corrections distinguishable. Treat commands, model configurations and submitted programs as executable code and review them before use.
+Some historical or formal replays use separate toolchains. See the [archive](https://github.com/nazeeh111/Z-Factor/blob/main/evaluation/README.md) for their instructions. Keep original results and corrections distinguishable. Treat commands, model configurations and submitted programs as executable code and review them before use.

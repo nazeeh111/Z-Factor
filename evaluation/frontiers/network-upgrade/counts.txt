@@ -1,0 +1,12 @@
+k=2 representatives=1687 weighted=3321 pass=0 calls=0 leaves=0
+k=3 representatives=44404 weighted=88560 pass=5 calls=10 leaves=0
+k=4 representatives=875174 weighted=1749060 pass=80 calls=401 leaves=0
+k=5 representatives=13645160 weighted=27285336 pass=1873 calls=8369 leaves=10
+k=6 representatives=175090682 weighted=350161812 pass=109549 calls=578593 leaves=32
+k=7 representatives=1900910860 weighted=3801756816 pass=6698702 calls=55976097 leaves=144
+k=2 D=3321 pass=0 nodes=0 leaves=0 hit=0
+k=3 D=88560 pass=8 nodes=8 leaves=0 hit=0
+k=4 D=1749060 pass=146 nodes=194 leaves=0 hit=0
+k=5 D=27285336 pass=3675 nodes=5714 leaves=0 hit=0
+k=6 D=350161812 pass=218451 nodes=399510 leaves=0 hit=0
+k=7 D=3801756816 pass=13394365 nodes=27483005 leaves=0 hit=0

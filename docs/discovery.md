@@ -4,11 +4,11 @@ Which observation would make you abandon your favorite explanation? Sometimes th
 
 | What keeps happening | Move worth trying | Test the transfer |
 |---|---|---|
-| Different searches reach the same result | Compare what the results **do** under transformations the problem permits. | A permutation can preserve an objective while changing which moves are nearby. [Three different paths to equivalent matrices](../evaluation/search-decisions/continuation/README.md#two-notions-of-distance) |
+| Different searches reach the same result | Compare what the results **do** under transformations the problem permits. | A permutation can preserve an objective while changing which moves are nearby. [Three different paths to equivalent matrices](https://github.com/nazeeh111/Z-Factor/blob/main/evaluation/search-decisions/continuation/README.md#two-notions-of-distance) |
 | Most candidates fail the same hard condition | Prescribe the observable you want and solve backwards for compatible inputs. | Recover the original equations and rule out a competing mode. [Constructing a relaxation mode](../evaluation/frontiers/thermal-limits/construction.md) |
 | Improving one component spoils another | Vary something the successful measurement cannot see. | Check what else the change affects. An edge between equal mode values leaves that mode intact but can change its spectral order. [Rate range proof](../evaluation/frontiers/rate-range/README.md) |
-| A candidate fits every observation | Find two incompatible explanations and design an observation on which they disagree. | Check whether the instrument actually resolves that difference. [Corrected orientation](../evaluation/identifiability-audit/README.md#scientific-result) |
-| A record appears within reach | Translate the claim into a neighboring field's usual units and assumptions. | Apply the strongest prior bound before claiming an advance. [A shorter path already implied by a forest table](../evaluation/prior-credit/README.md) |
+| A candidate fits every observation | Find two incompatible explanations and design an observation on which they disagree. | Check whether the instrument actually resolves that difference. [Corrected orientation](https://github.com/nazeeh111/Z-Factor/blob/main/evaluation/identifiability-audit/README.md#scientific-result) |
+| A record appears within reach | Translate the claim into a neighboring field's usual units and assumptions. | Apply the strongest prior bound before claiming an advance. [A shorter path already implied by a forest table](https://github.com/nazeeh111/Z-Factor/blob/main/evaluation/prior-credit/README.md) |
 
 For a saved investigation, search permitted local results with `./research --recall RUN --find "shared condition"`. Reopen a lead with `--pick REF`. Check the missing hypothesis or counterexample before carrying a method across. Similar words alone are weak evidence.
 

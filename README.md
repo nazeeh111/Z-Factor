@@ -24,7 +24,9 @@ The demo first solves a smaller case. With three ports and two hops, **10 nodes*
 
 <a href="examples/networks/README.md"><picture><source media="(max-width: 600px)" srcset="docs/media/network-small.svg"><img width="960" src="docs/media/network.svg" alt="A shortest-path tree from the added node, 41. Nodes 0 and 26 lie outside the dashed three-hop limit. A shortest path to 0 goes through 6, 9 and 10."></picture></a>
 
-The search rules out that family of upgrades. **Whether 42 nodes are possible remains open.** The run keeps the working graph, the counting argument and the failed candidate. A different agent can pick up all three.
+**How much has to change?** A [larger computer-assisted search](evaluation/frontiers/network-upgrade/README.md) excludes upgrades that lose seven or fewer of the original 82 links, even after relabeling. Two programs covered all 3,801,756,816 seven-link deletion sets. Any successful upgrade would have to replace **at least eight old links**. Whether 42 nodes are possible remains open.
+
+Your run keeps the working graph, the counting argument and the failed candidate. A different agent can pick up all three.
 
 ```sh
 ./research --handoff research-runs/network
@@ -155,7 +157,7 @@ GPT-6.3 Astra at **high** reasoning effort ran once per problem per workflow, wi
 
 Two pairs tied. All 12 submissions passed both the exact checks and the upstream validators. The sample is small, the [timing order depends on one late capture](evaluation/astra/README.md#what-was-matched), and persistent reasoning was outside this comparison. The results do not establish a general advantage.
 
-[Inspect both packings](evaluation/astra/packing.svg) · [All submissions, timings and scores](evaluation/astra/README.md) · [Benchmark selection](evaluation/astra/selection.md) · [Historical comparisons](evaluation/README.md#historical-comparisons)
+[Inspect both packings](evaluation/astra/packing.svg) · [All submissions, timings and scores](evaluation/astra/README.md) · [Benchmark selection](evaluation/astra/selection.md) · [Historical comparisons](https://github.com/nazeeh111/Z-Factor/blob/main/evaluation/README.md#historical-comparisons)
 
 ### Selecting experiments on Autonomous Science Bench
 
@@ -173,6 +175,6 @@ The default was the primary comparison. It missed both campaigns. The prespecifi
 
 [Frozen plan](evaluation/materials/plan.md) · [All scores and order digests](evaluation/materials/results.json) · [Replay and limitations](evaluation/materials/README.md#replay)
 
-[More research to challenge](evaluation/README.md#investigations-to-reproduce) · [Research behind the design](docs/discovery-research.md) · [Contribute](CONTRIBUTING.md) · [Cite](CITATION.cff) · [MIT license](LICENSE)
+[More research to challenge](https://github.com/nazeeh111/Z-Factor/blob/main/evaluation/README.md#investigations-to-reproduce) · [Research behind the design](docs/discovery-research.md) · [Contribute](CONTRIBUTING.md) · [Cite](CITATION.cff) · [MIT license](LICENSE)
 
 <sub>The header shows [slow-mode amplitudes](evaluation/frontiers/rate-range/README.md) for five through nineteen levels, offset for comparison.</sub>

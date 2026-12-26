@@ -7,6 +7,6 @@
     "Use certificate {nodes: n, edges: [[u, v], ...]} with labels 0 through n-1, or {moore: n} for the branching bound. The bundled checker handles these two arguments only.",
     "The reference graph is in open/ports.txt. Seek 42 or more nodes. Above 40, every node needs exactly four links by counting reachable nodes.",
     "Prior work to verify before claiming an advance. The public range is 41 to 47 at https://leapsinbounds.org/constants/degree-diameter-4-3/. See the separate Lean proof by calderaprime and Claude at https://github.com/daniel-munro/leaps-in-bounds/pull/825 and the earlier conditional computer-assisted bound at https://github.com/nazeeh111/Z-Factor/tree/main/evaluation/frontiers/network48.",
-    "On this specific graph an archived exhaustive search rules out losing at most six old edges, even with rewiring and relabeling. Check the reduction before excluding this family. https://github.com/nazeeh111/Z-Factor/blob/main/evaluation/frontiers/limits/results/engineering/paper-19/report.md"
+    "For this particular graph, two computer searches exclude upgrades losing at most seven old links, including all rewiring and relabeling. Review the reductions before relying on them. Try another starting graph or a substantially different construction. https://github.com/nazeeh111/Z-Factor/tree/main/evaluation/frontiers/network-upgrade"
   ]
 }
